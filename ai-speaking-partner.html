@@ -301,6 +301,9 @@ textarea.code-out{width:100%;font-family:var(--mono);font-size:12px;padding:10px
 .divider{height:1px;background:var(--border);margin:14px 0}
 .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .empty{text-align:center;color:var(--text-3);padding:24px;font-size:14px}
+.empty-icon{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent-2);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+.empty-icon svg{width:28px;height:28px}
+.class-seg .seg{flex-wrap:wrap}
 .phoneme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .ph-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
 .ph-item .ipa{font-family:var(--mono);font-weight:700;color:var(--accent-ink)}
@@ -589,10 +592,9 @@ window.KY_DATA = (function () {
     { key: 'hw2', name: '作业二', label: 'Unit 2 对话', date: '9月9日' },
     { key: 'hw3', name: '作业三', label: 'Unit 3 对话', date: '9月15日' }
   ];
-  const CLASS_NAME = '七年级 2 班';
   const STUDENTS = [{"id":"学生1","hw":[72.0,72.0,69.0],"count":3.0},{"id":"学生2","hw":[null,null,80.0],"count":1.0},{"id":"学生3","hw":[null,72.0,80.0],"count":2.0},{"id":"学生4","hw":[80.0,84.0,74.0],"count":3.0},{"id":"学生5","hw":[80.0,81.0,86.0],"count":3.0},{"id":"学生6","hw":[null,null,null],"count":0.0},{"id":"学生7","hw":[null,63.0,66.0],"count":2.0},{"id":"学生8","hw":[null,null,null],"count":0.0},{"id":"学生9","hw":[null,null,null],"count":0.0},{"id":"学生10","hw":[80.0,73.0,82.0],"count":3.0},{"id":"学生11","hw":[77.0,81.0,74.0],"count":3.0},{"id":"学生12","hw":[78.0,85.0,77.0],"count":3.0},{"id":"学生13","hw":[85.0,86.0,87.0],"count":3.0},{"id":"学生14","hw":[null,null,64.0],"count":1.0},{"id":"学生15","hw":[null,null,null],"count":0.0},{"id":"学生16","hw":[null,null,76.0],"count":1.0},{"id":"学生17","hw":[83.0,76.0,76.0],"count":3.0},{"id":"学生18","hw":[null,81.0,75.0],"count":2.0},{"id":"学生19","hw":[89.0,82.0,85.0],"count":3.0},{"id":"学生20","hw":[81.0,92.0,81.0],"count":3.0},{"id":"学生21","hw":[71.0,68.0,64.0],"count":3.0},{"id":"学生22","hw":[68.0,77.0,70.0],"count":3.0},{"id":"学生23","hw":[68.0,72.0,78.0],"count":3.0},{"id":"学生24","hw":[82.0,76.0,79.0],"count":3.0},{"id":"学生25","hw":[81.0,86.0,82.0],"count":3.0},{"id":"学生26","hw":[83.0,82.0,88.0],"count":3.0},{"id":"学生27","hw":[87.0,87.0,83.0],"count":3.0},{"id":"学生28","hw":[null,72.0,73.0],"count":2.0},{"id":"学生29","hw":[75.0,77.0,72.0],"count":3.0},{"id":"学生30","hw":[74.0,76.0,68.0],"count":3.0},{"id":"学生31","hw":[75.0,81.0,80.0],"count":3.0},{"id":"学生32","hw":[78.0,85.0,85.0],"count":3.0},{"id":"学生33","hw":[88.0,80.0,85.0],"count":3.0},{"id":"学生34","hw":[89.0,81.0,83.0],"count":3.0},{"id":"学生35","hw":[null,66.0,63.0],"count":2.0},{"id":"学生36","hw":[null,null,77.0],"count":1.0},{"id":"学生37","hw":[72.0,69.0,68.0],"count":3.0},{"id":"学生38","hw":[null,null,null],"count":0.0},{"id":"学生39","hw":[81.0,83.0,79.0],"count":3.0},{"id":"学生40","hw":[null,null,80.0],"count":1.0},{"id":"学生41","hw":[null,84.0,92.0],"count":2.0},{"id":"学生42","hw":[null,68.0,67.0],"count":2.0},{"id":"学生43","hw":[69.0,74.0,68.0],"count":3.0},{"id":"学生44","hw":[null,null,80.0],"count":1.0},{"id":"学生45","hw":[71.0,76.0,74.0],"count":3.0},{"id":"学生46","hw":[null,null,77.0],"count":1.0},{"id":"学生47","hw":[null,79.0,82.0],"count":2.0},{"id":"学生48","hw":[90.0,88.0,88.0],"count":3.0},{"id":"学生49","hw":[69.0,74.0,66.0],"count":3.0}];
 
-  /* 摸底 vs 复测（附件2：班级得分率分布图） */
+  /* 摸底 vs 复测（附件2：班级得分率分布图，13 班） */
   const STAGE = {
     labels: ['0分\n(未提交)', '1–40%', '41–50%', '51–60%', '61–70%', '71–80%', '81–90%', '91–100%'],
     baseline: [12, 3, 4, 6, 9, 9, 6, 0],
@@ -605,13 +607,33 @@ window.KY_DATA = (function () {
     }
   };
 
-  /* 抽听记录种子（来源：9 月学生对话记录截图，附件4） */
+  /* 抽听记录种子（来源：13 班 9 月学生对话记录截图，附件4） */
   const SEED_CHECKS = [
     { id: '学生07', date: '2026-09-02', tags: ['ng'], note: '第1次对话：问候语练习，纠音 morning 的鼻音 /ŋ/' },
     { id: '学生23', date: '2026-09-09', tags: ['ei'], note: '第2次对话：补全自我介绍，纠音 name 的元音 /eɪ/' },
     { id: '学生15', date: '2026-09-15', tags: ['rl'], note: '第3次对话：分角色朗读教材对话，区分 /r/ 与 /l/' },
     { id: '学生38', date: '2026-09-17', tags: ['ts'], note: '第4次对话：班级与同学问答，强化辅音串 /ts/' }
   ];
+
+  /* ---------- 班级配置（可增删；students 为空时由教师在“数据导入”里粘贴平台导出数据） ---------- */
+  const STUDENTS14 = [{"id":"学生1","hw":[null,79,79],"count":2},{"id":"学生2","hw":[91,94,86],"count":3},{"id":"学生3","hw":[82,83,79],"count":3},{"id":"学生4","hw":[82,78,76],"count":3},{"id":"学生5","hw":[null,null,null],"count":0},{"id":"学生6","hw":[77,82,77],"count":3},{"id":"学生7","hw":[68,71,68],"count":3},{"id":"学生8","hw":[64,67,71],"count":3},{"id":"学生9","hw":[86,86,92],"count":3},{"id":"学生10","hw":[null,null,84],"count":1},{"id":"学生11","hw":[73,68,62],"count":3},{"id":"学生12","hw":[null,null,null],"count":0},{"id":"学生13","hw":[79,82,81],"count":3},{"id":"学生14","hw":[80,83,80],"count":3},{"id":"学生15","hw":[73,72,73],"count":3},{"id":"学生16","hw":[88,93,94],"count":3},{"id":"学生17","hw":[81,83,80],"count":3},{"id":"学生18","hw":[null,null,null],"count":0},{"id":"学生19","hw":[null,null,null],"count":0},{"id":"学生20","hw":[76,83,84],"count":3},{"id":"学生21","hw":[null,86,89],"count":2},{"id":"学生22","hw":[null,null,79],"count":1},{"id":"学生23","hw":[72,71,71],"count":3},{"id":"学生24","hw":[88,86,88],"count":3},{"id":"学生25","hw":[null,null,null],"count":0},{"id":"学生26","hw":[null,null,null],"count":0},{"id":"学生27","hw":[86,90,89],"count":3},{"id":"学生28","hw":[87,91,85],"count":3},{"id":"学生29","hw":[83,76,84],"count":3},{"id":"学生30","hw":[92,92,93],"count":3},{"id":"学生31","hw":[null,null,64],"count":1},{"id":"学生32","hw":[null,null,87],"count":1},{"id":"学生33","hw":[84,85,80],"count":3},{"id":"学生34","hw":[null,77,77],"count":2},{"id":"学生35","hw":[81,76,75],"count":3},{"id":"学生36","hw":[null,90,93],"count":2},{"id":"学生37","hw":[80,78,85],"count":3},{"id":"学生38","hw":[86,88,94],"count":3},{"id":"学生39","hw":[75,76,85],"count":3},{"id":"学生40","hw":[null,null,71],"count":1},{"id":"学生41","hw":[71,64,67],"count":3},{"id":"学生42","hw":[70,69,67],"count":3},{"id":"学生43","hw":[78,76,78],"count":3},{"id":"学生44","hw":[null,null,null],"count":0},{"id":"学生45","hw":[65,66,62],"count":3},{"id":"学生46","hw":[71,73,66],"count":3},{"id":"学生47","hw":[null,76,82],"count":2},{"id":"学生48","hw":[91,90,91],"count":3},{"id":"学生49","hw":[null,80,77],"count":2},{"id":"学生50","hw":[66,65,66],"count":3}];
+  /* 14 班阶段测评（示例数据，模拟生成） */
+  const STAGE14 = {
+    labels: STAGE.labels,
+    baseline: [13, 4, 4, 7, 9, 8, 5, 0],
+    retest: [6, 3, 2, 4, 7, 13, 11, 4],
+    items: {
+      labels: STAGE.items.labels,
+      baseline: [84.9, 74.1, 71.6, 73.3],
+      retest: [91.4, 83.8, 80.9, 82.6],
+      target: 85
+    }
+  };
+  const CLASSES = [
+    { key: '13', name: '七年级13班', size: 49, students: STUDENTS, stage: STAGE, seeds: SEED_CHECKS, sample: false, source: '智能作业平台 2026 年 9 月导出（编号脱敏）' },
+    { key: '14', name: '七年级14班', size: 50, students: STUDENTS14, stage: STAGE14, seeds: [], sample: true, source: '示例数据（模拟生成，可在“数据导入”替换为平台导出）' }
+  ];
+  const classByKey = k => CLASSES.find(c => c.key === k) || CLASSES[0];
 
   /* ---------- 提示词（附件1） ---------- */
   const PROMPTS = {
@@ -664,7 +686,7 @@ window.KY_DATA = (function () {
     { t: '摸底与复测', d: '学期初、期中、期末用朗读评测提示词各测一次，留存分数形成前后对比数据。' }
   ];
 
-  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, CLASS_NAME, STAGE, SEED_CHECKS, PROMPTS, STEPS_USE };
+  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE };
 })();
 
 </script>
@@ -755,12 +777,32 @@ window.KY = (function () {
     set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { /* 存储满或隐私模式：静默 */ } },
     del(k) { try { localStorage.removeItem(NS + k); } catch (e) { /* ignore */ } }
   };
-  const studentKey = id => 's.' + id;
-  function loadStudent(id) {
-    return store.get(studentKey(id), { id: id, sessions: [], reads: [], pairs: {} });
+  const studentKey = (cls, id) => 's.' + cls + '.' + id;
+  function loadStudent(cls, id) {
+    const def = { id: id, sessions: [], reads: [], pairs: {} };
+    const v = store.get(studentKey(cls, id), null);
+    if (v) return v;
+    // 兼容单班旧版数据：只有 13 班继承
+    if (cls === '13') { const old = store.get('s.' + id, null); if (old) { store.set(studentKey(cls, id), old); return old; } }
+    return def;
   }
-  function saveStudent(data) { store.set(studentKey(data.id), data); }
-  const teacher = () => store.get('teacher', { checks: [], interventions: {}, reports: [] });
+  function saveStudent(cls, data) { store.set(studentKey(cls, data.id), data); }
+  /* 教师端数据按班级分开：{ v:2, cls:'13', data:{ '13':{checks,interventions,reports,seeded,students}, ... } } */
+  function teacher() {
+    let t = store.get('teacher', null);
+    if (!t) t = { v: 2, cls: '13', data: {} };
+    if (!t.data) {
+      t = { v: 2, cls: '13', data: { '13': { checks: t.checks || [], interventions: t.interventions || {}, reports: t.reports || [], seeded: !!t.seeded, students: null } } };
+      store.set('teacher', t);
+    }
+    D.CLASSES.forEach(c => { if (!t.data[c.key]) t.data[c.key] = { checks: [], interventions: {}, reports: [], seeded: false, students: null }; });
+    return t;
+  }
+  /* 某班当前使用的学生作业数据：教师导入的优先，其次内置数据 */
+  function classStudents(key) {
+    const imported = teacher().data[key] && teacher().data[key].students;
+    return imported || D.classByKey(key).students || [];
+  }
 
   /* ---------- 路由 ---------- */
   const views = {};
@@ -1040,7 +1082,7 @@ window.KY = (function () {
   }
 
   return { D, $, $$, esc, pad2, fmtTime, fmtDate, fmtDateTime, uid, clamp, shuffle, sample, avg, sum, debounce,
-    icon, toast, copyText, store, loadStudent, saveStudent, teacher, go, register, current: () => current,
+    icon, toast, copyText, store, loadStudent, saveStudent, teacher, classStudents, go, register, current: () => current,
     speechSupported, recognize, REC_ERR, speak, stopSpeak, pickVoice,
     tokenize, alignWords, scoreReading, phonemeAdvice, verdict, drawBars, drawLine, setupCanvas, FONT,
     encodeReport, decodeReport, download };
@@ -1057,13 +1099,15 @@ window.KY = (function () {
   const PRAISE = ['Great!', 'Good job!', 'Nice!', 'Well done!', 'Perfect!', 'Awesome!', 'Excellent!', 'Cool!', 'Lovely!', 'Wonderful!'];
   const SESSION_MINUTES = 10;
 
-  let cur = K.store.get('current', null);      // { id:'学生07', unit:3 }
+  let cur = K.store.get('current', null);      // { cls:'13', id:'学生07', unit:3 }
   let sub = 'home';                             // home | chat | read | pairs | report
   let chat = null;                              // 对话状态
   let rec = null;                               // 当前识别控制器
 
   const unitById = id => D.UNITS.find(u => u.id === id) || D.UNITS[0];
-  const studentData = () => cur ? K.loadStudent(cur.id) : null;
+  const clsName = () => D.classByKey(cur ? cur.cls : '13').name;
+  const studentData = () => cur ? K.loadStudent(cur.cls, cur.id) : null;
+  const saveData = d => K.saveStudent(cur.cls, d);
   const normId = raw => {
     let v = String(raw || '').trim().replace(/^学生\s*/i, '').replace(/\s+/g, '');
     if (!v) return '';
@@ -1092,12 +1136,16 @@ window.KY = (function () {
     </div>
     <div class="card login-card">
       <div class="card-title">${icon('user')}开始今天的练习</div>
-      <label class="field">学号编号（只用编号，不填真实姓名）</label>
-      <div class="field-row">
-        <input id="login-id" class="input" placeholder="例如：07 或 学生07" maxlength="12" autocomplete="off">
-        <button class="btn btn-primary" id="login-go">${icon('play')}开始</button>
+      <div class="grid grid-2" style="gap:10px">
+        <div><label class="field">班级</label>
+          <select class="input" id="login-cls">${D.CLASSES.map(c => '<option value="' + c.key + '">' + esc(c.name) + '</option>').join('')}</select></div>
+        <div><label class="field">学号编号（只用编号，不填真实姓名）</label>
+          <input id="login-id" class="input" placeholder="例如：07 或 学生07" maxlength="12" autocomplete="off"></div>
       </div>
-      <div class="help" id="login-help">班级：${esc(D.CLASS_NAME)} · 语音识别推荐使用 Edge / Chrome 浏览器</div>
+      <div class="field-row" style="margin-top:12px">
+        <button class="btn btn-primary btn-block" id="login-go">${icon('play')}开始</button>
+      </div>
+      <div class="help" id="login-help">语音识别推荐使用 Edge / Chrome 浏览器 · 数据只保存在本机</div>
       <div class="divider"></div>
       <label class="field">本周话题（对齐教材单元）</label>
       <div class="unit-grid" id="login-units">${units}</div>
@@ -1120,7 +1168,7 @@ window.KY = (function () {
       if (!id) { inp.classList.add('invalid'); K.toast('请输入学号编号，例如 07', 'warn'); return; }
       if (id === 'NAME') { inp.classList.add('invalid'); K.toast('不要填真实姓名，只用学号编号', 'warn'); return; }
       inp.classList.remove('invalid');
-      cur = { id, unit };
+      cur = { cls: root.querySelector('#login-cls').value, id, unit };
       K.store.set('current', cur);
       renderStudent();
     };
@@ -1136,7 +1184,7 @@ window.KY = (function () {
     root.innerHTML = `<div class="student-inner">
     <div class="page-head">
       <div>
-        <h1>你好，${esc(cur.id)} <span class="tag accent">${esc(D.CLASS_NAME)}</span></h1>
+        <h1>你好，${esc(cur.id)} <span class="tag accent">${esc(clsName())}</span></h1>
         <div class="desc">本周话题：<b>Unit ${u.id} ${esc(u.en)}</b> · ${esc(u.topic)} · 目标：${u.goals.map(esc).join(' / ')}</div>
       </div>
       <div class="field-row">
@@ -1192,7 +1240,7 @@ window.KY = (function () {
   function chatHeader(u) {
     return `<div class="chat-head">
       <div class="avatar">${icon('sparkles')}</div>
-      <div><div class="t">艾琳英语陪练</div><div class="s">AI英语口语学伴 · Unit ${u.id} ${esc(u.en)} · ${esc(cur.id)}</div></div>
+      <div><div class="t">艾琳英语陪练</div><div class="s">AI英语口语学伴 · Unit ${u.id} ${esc(u.en)} · ${esc(clsName())} ${esc(cur.id)}</div></div>
       <div class="timer" id="chat-timer">10:00</div>
       <button class="btn btn-sm" id="chat-back" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">返回</button>
     </div>`;
@@ -1404,7 +1452,7 @@ window.KY = (function () {
     const tips = chat.tips.slice(-4);
     const sid = K.uid();
     const session = { sid, id: cur.id, unit: u.id, unitEn: u.en, date: K.fmtDate(new Date(chat.start)), start: chat.start, dur, rounds: chat.rounds, words: chat.words, taught: taught.map(x => ({ en: x.en, zh: x.zh })), tips, reason };
-    const d = studentData(); d.sessions.push(session); K.saveStudent(d);
+    const d = studentData(); d.sessions.push(session); saveData(d);
     const el = $('#chat-timer'); if (el) el.textContent = K.fmtTime(dur);
     const el2 = $('#chat-mic'); if (el2) el2.disabled = true;
     const st = $('#chat-status'); if (st) st.textContent = '对话已结束，记录已保存到“我的报告”';
@@ -1436,7 +1484,7 @@ window.KY = (function () {
     scrollChat();
   }
   function sessionCode(s) {
-    return K.encodeReport({ v: 1, id: s.id, unit: s.unit, unitEn: s.unitEn, date: s.date, dur: s.dur, rounds: s.rounds, words: s.words, taught: s.taught.map(t => t.en), tips: s.tips, read: s.read || null, sentAt: Date.now() });
+    return K.encodeReport({ v: 1, cls: cur.cls, id: s.id, unit: s.unit, unitEn: s.unitEn, date: s.date, dur: s.dur, rounds: s.rounds, words: s.words, taught: s.taught.map(t => t.en), tips: s.tips, read: s.read || null, sentAt: Date.now() });
   }
 
   /* ================= 朗读评测 ================= */
@@ -1555,10 +1603,10 @@ window.KY = (function () {
     readState.result = r; readState.transcript = transcript; readState.seconds = seconds;
     const d = studentData();
     d.reads.push({ unit: u.id, unitEn: u.en, at: r.at, total: r.total, accuracy: r.accuracy, fluency: r.fluency, completeness: r.completeness, wpm: r.wpm, problems: r.problemWords, phonemes: r.advice.map(a => a.key) });
-    K.saveStudent(d);
+    saveData(d);
     // 把最近一次朗读得分挂到今天最近一次对话上，报告卡一起呈现
     const todaySess = d.sessions.filter(s => s.date === K.fmtDate(new Date()));
-    if (todaySess.length) { todaySess[todaySess.length - 1].read = { total: r.total, accuracy: r.accuracy, fluency: r.fluency, completeness: r.completeness }; K.saveStudent(d); }
+    if (todaySess.length) { todaySess[todaySess.length - 1].read = { total: r.total, accuracy: r.accuracy, fluency: r.fluency, completeness: r.completeness }; saveData(d); }
     renderStudent();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     K.toast('评测完成：' + r.total + ' 分（' + K.verdict(r.total).tier + '）', r.total >= 80 ? 'ok' : 'warn');
@@ -1635,7 +1683,7 @@ window.KY = (function () {
   }
   function recordPair(k, i, ok, text) {
     pairsState.results = pairsState.results.filter(r => !(r.ph === k && r.i === i)).concat([{ ph: k, i, ok, text }]);
-    const d = studentData(); d.pairs = d.pairs || {}; const x = d.pairs[k] || { ok: 0, tries: 0 }; x.tries++; if (ok) x.ok++; d.pairs[k] = x; K.saveStudent(d);
+    const d = studentData(); d.pairs = d.pairs || {}; const x = d.pairs[k] || { ok: 0, tries: 0 }; x.tries++; if (ok) x.ok++; d.pairs[k] = x; saveData(d);
     renderStudent();
     K.toast(ok ? '两个词都读清楚了！' : '再听一遍示范，注意嘴巴形状', ok ? 'ok' : 'warn');
   }
@@ -1684,7 +1732,7 @@ window.KY = (function () {
     </div>`;
     root.querySelector('#rep-back').addEventListener('click', () => { sub = 'home'; reportSel = null; renderStudent(); });
     const clr = root.querySelector('#rep-clear');
-    if (clr) clr.addEventListener('click', () => { if (!confirm('确定清空 ' + cur.id + ' 在本机的全部练习记录吗？')) return; K.store.del('s.' + cur.id); reportSel = null; renderStudent(); K.toast('已清空', 'ok'); });
+    if (clr) clr.addEventListener('click', () => { if (!confirm('确定清空 ' + cur.id + ' 在本机的全部练习记录吗？')) return; K.store.del('s.' + cur.cls + '.' + cur.id); reportSel = null; renderStudent(); K.toast('已清空', 'ok'); });
     const selEl = root.querySelector('#rep-sel');
     if (selEl) selEl.addEventListener('change', e => { reportSel = e.target.value; renderStudent(); });
     const dl = root.querySelector('#rep-download');
@@ -1698,7 +1746,7 @@ window.KY = (function () {
   function cardHtml(s, d) {
     const read = s.read || null;
     const tips = (s.tips || []).map(t => t.type === 'phoneme' ? '<b>' + K.esc(t.word) + '</b> ' + K.esc(D.PHONEMES[t.ph].ipa) : K.esc(t.text));
-    return `<h3>口语天天练 · 学习报告卡</h3><div class="sub">AI学伴「艾琳英语陪练」 · ${esc(D.CLASS_NAME)}</div>
+    return `<h3>口语天天练 · 学习报告卡</h3><div class="sub">AI学伴「艾琳英语陪练」 · ${esc(clsName())}</div>
       <div class="rc-stats">
         <div class="rc-stat"><b>${esc(s.id.replace('学生', ''))}</b><span>学生编号</span></div>
         <div class="rc-stat"><b>Unit ${s.unit}</b><span>${esc(s.unitEn)}</span></div>
@@ -1721,7 +1769,7 @@ window.KY = (function () {
     g.fillStyle = grad; g.fillRect(0, 0, 1000, 1180);
     g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(900, 80, 220, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(120, 1120, 180, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#fff'; g.font = 'bold 46px ' + K.FONT; g.fillText('口语天天练 · 学习报告卡', 70, 110);
-    g.font = '24px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillText('AI学伴「艾琳英语陪练」 · 晋江市养正中学英语教研组 · ' + D.CLASS_NAME, 70, 155);
+    g.font = '24px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillText('AI学伴「艾琳英语陪练」 · 晋江市养正中学英语教研组 · ' + clsName(), 70, 155);
     const read = s.read || null;
     const stats = [[s.id.replace('学生', ''), '学生编号'], ['Unit ' + s.unit, s.unitEn], [K.fmtTime(s.dur), '开口时长'], [read ? String(read.total) : String(s.rounds), read ? '朗读得分' : '对话轮次']];
     stats.forEach((st, i) => { const x = 70 + i * 230; g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, 200, 210, 120); g.fillStyle = '#fff'; g.font = 'bold 40px ' + K.FONT; g.fillText(String(st[0]).slice(0, 12), x + 20, 260); g.font = '20px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(st[1], x + 20, 295); });
@@ -1749,7 +1797,7 @@ window.KY = (function () {
   K.register('student', renderStudent);
   // 对外暴露（供教师端导入报告、截图脚本驱动演示使用）
   K.student = {
-    login(raw, unit) { cur = { id: normId(raw), unit: unit || 1 }; K.store.set('current', cur); sub = 'home'; },
+    login(raw, unit, cls) { cur = { cls: cls || '13', id: normId(raw), unit: unit || 1 }; K.store.set('current', cur); sub = 'home'; },
     go(name) { sub = name; renderStudent(); },
     say(text, voice, dur) { handleUtterance(text, { typed: !voice, dur: dur || 0 }); },
     end() { handleUtterance('bye', { typed: true, forceEnd: true }); },
@@ -1763,89 +1811,143 @@ window.KY = (function () {
 </script>
 <script>
 /* =====================================================================
-   教师端：班级看板 / 未提交干预 / 随机抽听 / 报告导入
+   教师端：班级看板 / 未提交干预 / 随机抽听 / 数据导入（多班级）
    ===================================================================== */
 (function () {
   'use strict';
   const K = window.KY, D = K.D, { $, $$, esc, icon } = K;
-  const NAVY = '#1f2a44', GREEN = '#2e9e5b', AMBER = '#f59e0b', RED = '#dc2626', TEAL = '#0f9d8a', BLUE = '#2563eb';
+  const NAVY = '#1f2a44', GREEN = '#2e9e5b', AMBER = '#f59e0b', RED = '#dc2626', TEAL = '#0f9d8a';
   let sub = 'dash';
   let tableFilter = 'all', tableSearch = '', tableSort = 'id';
   let sampleN = 8, sampleRiskFirst = true, picked = [];
-  let importPreview = null;
+  let importPreview = null, rosterPreview = null;
 
-  const hwCount = i => D.HOMEWORK.length;
+  /* ---------- 当前班级 ---------- */
+  const C = () => D.classByKey(K.teacher().cls);
+  const STU = () => K.classStudents(K.teacher().cls);
+  const CD = () => K.teacher().data[K.teacher().cls];
+  const setCur = k => { const t = K.teacher(); t.cls = k; K.store.set('teacher', t); picked = []; importPreview = null; rosterPreview = null; sub = 'dash'; };
+
   function hwStats(i) {
-    const sub = D.STUDENTS.filter(s => s.hw[i] != null);
+    const stu = STU(), sub = stu.filter(s => s.hw[i] != null);
     const scores = sub.map(s => s.hw[i]);
-    return { submitted: sub.length, rate: sub.length / D.STUDENTS.length * 100, missing: D.STUDENTS.filter(s => s.hw[i] == null), avg: K.avg(scores), scores };
+    return { submitted: sub.length, rate: stu.length ? sub.length / stu.length * 100 : 0, missing: stu.filter(s => s.hw[i] == null), avg: K.avg(scores), scores };
   }
-  const riskList = () => D.STUDENTS.filter(s => s.count <= 1);
+  const riskList = () => STU().filter(s => s.count <= 1);
   const bucket = v => v == null ? 0 : v < 60 ? 1 : v < 70 ? 2 : v < 80 ? 3 : v < 90 ? 4 : 5;
   const BUCKETS = ['未提交', '60以下', '61–70', '71–80', '81–90', '91–100'];
-  function dist(i) { const c = [0, 0, 0, 0, 0, 0]; D.STUDENTS.forEach(s => c[bucket(s.hw[i])]++); return c; }
+  function dist(i) { const c = [0, 0, 0, 0, 0, 0]; STU().forEach(s => c[bucket(s.hw[i])]++); return c; }
   function scoreTag(v) {
     if (v == null) return '<span class="score s-none">未提交</span>';
     return '<span class="score ' + (v >= 85 ? 's-good' : v >= 75 ? 's-mid' : 's-low') + '">' + v + '</span>';
   }
-  const phCount = () => {
-    const t = K.teacher(), c = {};
+  function phCount() {
+    const cd = CD(), c = {};
     const add = tags => (tags || []).forEach(k => { c[k] = (c[k] || 0) + 1; });
-    t.checks.forEach(ch => add(ch.tags));
-    t.reports.forEach(r => add((r.tips || []).filter(x => x && x.type === 'phoneme').map(x => x.ph)));
+    cd.checks.forEach(ch => add(ch.tags));
+    cd.reports.forEach(r => add((r.tips || []).filter(x => x && x.type === 'phoneme').map(x => x.ph)));
     return c;
-  };
+  }
+  function heatHtml(counts, max) {
+    const keys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, max || 6);
+    if (!keys.length) return '<div class="empty">还没有抽听记录</div>';
+    const m = counts[keys[0]];
+    return '<div class="heat">' + keys.map(k => `<div class="h-row"><span><b>${esc(D.PHONEMES[k].ipa)}</b> ${esc(D.PHONEMES[k].name)}</span><div class="hb"><i style="width:${Math.round(counts[k] / m * 100)}%"></i></div><b>${counts[k]}</b></div>`).join('') + '</div>';
+  }
   function ensureSeed() {
     const t = K.teacher();
-    if (!t.seeded) { t.seeded = true; t.checks = D.SEED_CHECKS.map(c => ({ ...c, at: Date.now(), seed: true })); t.interventions = t.interventions || {}; t.reports = t.reports || []; K.store.set('teacher', t); }
+    let changed = false;
+    D.CLASSES.forEach(c => {
+      const cd = t.data[c.key];
+      if (!cd.seeded && c.seeds.length) { cd.seeded = true; cd.checks = c.seeds.map(x => ({ ...x, at: Date.now(), seed: true })); changed = true; }
+    });
+    if (changed) K.store.set('teacher', t);
     return t;
+  }
+  /* 平台导出表 → 学生数组（表头、汇总行自动跳过；未提交 = 空） */
+  function parseRoster(text) {
+    const rows = [];
+    String(text || '').split(/\r?\n/).forEach(line => {
+      // 有分隔符（Excel 复制 / CSV）时保留空单元格以对齐列；纯空格分隔时忽略空格
+      let cells = /[\t,，;；]/.test(line) ? line.split(/[\t,，;；]+/).map(s => s.trim()) : line.split(/\s+/).map(s => s.trim()).filter(Boolean);
+      while (cells.length && !cells[0]) cells.shift();
+      if (cells.length < 2) return;
+      const first = cells[0].replace(/^学生\s*/i, '');
+      if (!/^\d{1,3}$/.test(first)) return;
+      const nums = cells.slice(1).map(c => { const m = c.match(/^\d+(\.\d+)?$/); return m ? parseFloat(m[0]) : null; });
+      const hw = nums.slice(0, 3); while (hw.length < 3) hw.push(null);
+      rows.push({ id: '学生' + first, hw, count: nums.length > 3 && nums[3] != null ? nums[3] : hw.filter(v => v != null).length });
+    });
+    return rows;
   }
 
   function renderTeacher() {
     ensureSeed();
     const root = $('#view-teacher');
-    const tabs = [['dash', '班级看板', 'chart'], ['intervene', '未提交干预', 'alert'], ['sample', '随机抽听', 'shuffle'], ['import', '报告导入', 'clipboard']];
+    const c = C(), has = STU().length > 0, usingBuiltin = !K.teacher().data[c.key].students;
+    const tabs = [['dash', '班级看板', 'chart'], ['intervene', '未提交干预', 'alert'], ['sample', '随机抽听', 'shuffle'], ['import', '数据导入', 'clipboard']];
+    if (sub !== 'import' && !has) sub = 'dash';
     root.innerHTML = `
     <div class="page-head">
-      <div><h1>教师端 · 教学数据看板 <span class="tag info">${esc(D.CLASS_NAME)} · ${D.STUDENTS.length} 人 · 编号脱敏</span></h1>
+      <div><h1>教师端 · 教学数据看板 <span class="tag info">${esc(c.name)} · ${has ? STU().length + ' 人' : c.size + ' 人（待导入）'} · 编号脱敏</span>${usingBuiltin && c.sample ? '<span class="tag warn" title="模拟生成，可在数据导入中替换为平台导出">示例数据</span>' : ''}</h1>
       <div class="desc">平台作业数据按周导出；学生报告码导入后与本机抽听记录自动汇总，形成“数据反馈—干预—复盘”闭环。</div></div>
     </div>
-    <div class="seg" style="margin-bottom:16px" id="t-tabs">${tabs.map(t => '<button data-sub="' + t[0] + '" class="' + (sub === t[0] ? 'active' : '') + '">' + icon(t[2]) + t[1] + '</button>').join('')}</div>
+    <div class="row-between" style="margin-bottom:12px">
+      <div class="seg" id="t-cls">${D.CLASSES.map(x => '<button data-cls="' + x.key + '" class="' + (x.key === c.key ? 'active' : '') + '">' + esc(x.name) + (K.classStudents(x.key).length ? '' : ' · 待导入') + '</button>').join('')}</div>
+      <div class="seg" id="t-tabs">${tabs.map(t => '<button data-sub="' + t[0] + '" class="' + (sub === t[0] ? 'active' : '') + '">' + icon(t[2]) + t[1] + '</button>').join('')}</div>
+    </div>
     <div id="t-body"></div>`;
+    root.querySelector('#t-cls').addEventListener('click', e => { const b = e.target.closest('[data-cls]'); if (!b || b.dataset.cls === c.key) return; setCur(b.dataset.cls); renderTeacher(); });
     root.querySelector('#t-tabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; sub = b.dataset.sub; renderTeacher(); });
     const body = root.querySelector('#t-body');
-    if (sub === 'intervene') renderIntervene(body);
-    else if (sub === 'sample') renderSample(body);
-    else if (sub === 'import') renderImport(body);
-    else renderDash(body);
+    if (sub === 'import') return renderImport(body);
+    if (!has) return renderEmpty(body, c);
+    if (sub === 'intervene') return renderIntervene(body);
+    if (sub === 'sample') return renderSample(body);
+    renderDash(body);
+  }
+  function renderEmpty(body, c) {
+    body.innerHTML = `
+    <div class="card" style="text-align:center;padding:40px 20px">
+      <div class="empty-icon">${icon('clipboard')}</div>
+      <h3 style="font-size:18px">${esc(c.name)} 还没有作业数据</h3>
+      <p class="note" style="max-width:560px;margin:8px auto 16px">把智能作业平台导出的“语音作业完成情况”表格复制粘贴到“数据导入”，系统会自动识别 ${c.size} 名学生的编号、三次作业得分与未提交情况，生成看板、干预清单和抽听名单。</p>
+      <button class="btn btn-primary btn-lg" id="empty-go">${icon('clipboard')}去导入平台数据</button>
+    </div>`;
+    body.querySelector('#empty-go').addEventListener('click', () => { sub = 'import'; renderTeacher(); });
   }
 
   /* ================= 班级看板 ================= */
   function chart(id, height) { return `<div class="chart-wrap"><canvas id="${id}" data-draw style="height:${height}px"></canvas></div>`; }
   function renderDash(body) {
-    const n = D.STUDENTS.length, s3 = hwStats(2), s2 = hwStats(1), s1 = hwStats(0);
-    const zero = D.STUDENTS.filter(s => s.count === 0).length;
-    const total = K.sum(D.STUDENTS.map(s => s.count));
-    const rows = D.STUDENTS.slice();
+    const c = C(), stu = STU();
+    const n = stu.length, s3 = hwStats(2), s2 = hwStats(1), s1 = hwStats(0);
+    const zero = stu.filter(s => s.count === 0).length;
+    const total = K.sum(stu.map(s => s.count));
     const risk = new Set(riskList().map(s => s.id));
-    const filtered = rows.filter(s => (tableFilter === 'all' || (tableFilter === 'miss' && s.hw[2] == null) || (tableFilter === 'risk' && s.count <= 1) || (tableFilter === 'good' && s.count === 3 && s.hw[2] >= 85)) && (!tableSearch || s.id.includes(tableSearch.replace(/^学生/, '')) || s.id === tableSearch))
+    const filtered = stu.slice()
+      .filter(s => (tableFilter === 'all' || (tableFilter === 'miss' && s.hw[2] == null) || (tableFilter === 'risk' && s.count <= 1) || (tableFilter === 'good' && s.count === 3 && s.hw[2] >= 85)) && (!tableSearch || s.id.includes(tableSearch.replace(/^学生/, '')) || s.id === tableSearch))
       .sort((a, b) => tableSort === 'id' ? +a.id.slice(2) - +b.id.slice(2) : tableSort === 'count' ? a.count - b.count : a.hw[2] == null ? -1 : b.hw[2] == null ? 1 : a.hw[2] - b.hw[2]);
-    const counts = phCount(); const heat = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 6);
-    const maxC = heat.length ? counts[heat[0]] : 1;
+    const counts = phCount();
+    const stage = c.stage;
+    const stageCards = stage ? `
+      <div class="card"><div class="card-title">${icon('up')}摸底 vs 复测 得分率分布 <span class="right">9月第1周 → 第3周</span></div>${chart('c-stage', 230)}
+        <div class="legend"><span><i style="background:${NAVY}"></i>摸底</span><span><i style="background:${GREEN}"></i>复测</span></div></div>
+      <div class="card"><div class="card-title">${icon('target')}分项平均得分率 <span class="right">虚线为 85% 达标线</span></div>${chart('c-items', 230)}
+        <div class="legend"><span><i style="background:${NAVY}"></i>摸底</span><span><i style="background:${GREEN}"></i>复测</span></div></div>` : `
+      <div class="card"><div class="card-title">${icon('up')}摸底 vs 复测 得分率分布</div><div class="empty">阶段测评数据待平台导出后更新</div></div>
+      <div class="card"><div class="card-title">${icon('target')}分项平均得分率</div><div class="empty">阶段测评数据待平台导出后更新</div></div>`;
     body.innerHTML = `
     <div class="grid grid-4" style="margin-bottom:16px">
       <div class="card kpi">${icon('users', 'top')}<div class="v">${n}<small>人</small></div><div class="l">班级人数</div><div class="d">编号脱敏，不含真实姓名</div></div>
       <div class="card kpi">${icon('up', 'top')}<div class="v">${s3.rate.toFixed(1)}<small>%</small></div><div class="l">作业三完成率（9月15日）</div><div class="d up">${icon('up')} 较作业二 +${(s3.rate - s2.rate).toFixed(1)} 个百分点</div></div>
       <div class="card kpi">${icon('file', 'top')}<div class="v">${total}<small>人次</small></div><div class="l">累计提交人次</div><div class="d">三次作业合计</div></div>
-      <div class="card kpi">${icon('alert', 'top')}<div class="v">${zero}<small>人</small></div><div class="l">零提交学生</div><div class="d ${zero ? 'down' : 'up'}">${icon('down')} 零提交由 ${s1.missing.length} 人降至 ${zero} 人</div></div>
+      <div class="card kpi">${icon('alert', 'top')}<div class="v">${zero}<small>人</small></div><div class="l">零提交学生</div><div class="d ${zero ? 'down' : 'up'}">${icon('down')} 单次未提交由 ${s1.missing.length} 人降至 ${s3.missing.length} 人</div></div>
     </div>
     <div class="grid grid-2" style="margin-bottom:16px">
-      <div class="card"><div class="card-title">${icon('chart')}作业完成率趋势 <span class="right">智能作业平台导出</span></div>${chart('c-trend', 230)}
-        <div class="legend"><span><i style="background:${TEAL}"></i>完成率（%）</span><span class="muted">零提交人数：${s1.missing.length} → ${s2.missing.length} → ${s3.missing.length}</span></div></div>
-      <div class="card"><div class="card-title">${icon('up')}摸底 vs 复测 得分率分布 <span class="right">9月第1周 → 第3周</span></div>${chart('c-stage', 230)}
-        <div class="legend"><span><i style="background:${NAVY}"></i>摸底</span><span><i style="background:${GREEN}"></i>复测</span></div></div>
-      <div class="card"><div class="card-title">${icon('target')}分项平均得分率 <span class="right">虚线为 85% 达标线</span></div>${chart('c-items', 230)}
-        <div class="legend"><span><i style="background:${NAVY}"></i>摸底</span><span><i style="background:${GREEN}"></i>复测</span></div></div>
+      <div class="card"><div class="card-title">${icon('chart')}作业完成率趋势 <span class="right">${esc(c.source || '平台数据导入')}</span></div>${chart('c-trend', 230)}
+        <div class="legend"><span><i style="background:${TEAL}"></i>完成率（%）</span><span class="muted">未提交人数：${s1.missing.length} → ${s2.missing.length} → ${s3.missing.length}</span></div></div>
+      ${stageCards}
       <div class="card"><div class="card-title">${icon('chart')}三次作业得分分布 <span class="right">按学生逐条统计</span></div>${chart('c-dist', 230)}
         <div class="legend"><span><i style="background:${NAVY}"></i>作业一</span><span><i style="background:${AMBER}"></i>作业二</span><span><i style="background:${GREEN}"></i>作业三</span></div></div>
     </div>
@@ -1864,25 +1966,24 @@ window.KY = (function () {
       </div>
       <div class="card">
         <div class="card-title">${icon('target')}班级发音共性问题 <span class="right">抽听 + 报告码汇总</span></div>
-        ${heat.length ? `<div class="heat">${heat.map(k => `<div class="h-row"><span><b>${esc(D.PHONEMES[k].ipa)}</b> ${esc(D.PHONEMES[k].name)}</span><div class="hb"><i style="width:${Math.round(counts[k] / maxC * 100)}%"></i></div><b>${counts[k]}</b></div>`).join('')}</div>` : '<div class="empty">还没有抽听记录</div>'}
-        <p class="note" style="margin-top:10px">记录来源：9 月学生对话记录截图（附件4）+ 教师本机抽听 + 学生报告码。下周备课按排名靠前的音素安排最小对立词专项。</p>
+        ${heatHtml(counts, 6)}
+        <p class="note" style="margin-top:10px">记录来源：学生对话记录截图 + 教师本机抽听 + 学生报告码。下周备课按排名靠前的音素安排最小对立词专项。</p>
         <div class="divider"></div>
         <div class="card-title">${icon('clipboard')}本周待办</div>
         <div class="check-list">
           <div class="check-item"><input type="checkbox" ${s3.missing.length ? 'checked' : ''} disabled><span class="n">反馈未提交名单</span><span class="m"><span class="tag bad">${s3.missing.length} 人</span></span></div>
           <div class="check-item"><input type="checkbox" disabled><span class="n">随机抽听 5–10 人</span><span class="m"><a href="#" data-goto="sample" class="tag info">去抽听</a></span></div>
           <div class="check-item"><input type="checkbox" disabled><span class="n">导入学生报告码</span><span class="m"><a href="#" data-goto="import" class="tag info">去导入</a></span></div>
-          <div class="check-item"><input type="checkbox" disabled><span class="n">调整下周重点音素</span><span class="m"><span class="tag">${heat.length ? esc(D.PHONEMES[heat[0]].name) : '—'}</span></span></div>
+          <div class="check-item"><input type="checkbox" disabled><span class="n">调整下周重点音素</span><span class="m"><span class="tag">${Object.keys(counts).length ? esc(D.PHONEMES[Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]].name) : '—'}</span></span></div>
         </div>
       </div>
     </div>`;
-    // 图表
-    const draw = (id, fn) => { const c = $('#' + id); if (c) { c._draw = fn; c._draw(); } };
-    draw('c-trend', () => {
-      K.drawLine($('#c-trend'), { labels: D.HOMEWORK.map(h => h.name + '\n' + h.date), values: [s1.rate, s2.rate, s3.rate], yMax: 100, yMin: 40, valFmt: v => v.toFixed(1) + '%' });
-    });
-    draw('c-stage', () => K.drawBars($('#c-stage'), { labels: D.STAGE.labels, series: [{ name: '摸底', color: NAVY, data: D.STAGE.baseline }, { name: '复测', color: GREEN, data: D.STAGE.retest }], height: 230 }));
-    draw('c-items', () => K.drawBars($('#c-items'), { labels: D.STAGE.items.labels, series: [{ color: NAVY, data: D.STAGE.items.baseline }, { color: GREEN, data: D.STAGE.items.retest }], yMax: 100, height: 230, valFmt: v => v.toFixed(1), markLines: [{ value: 85, color: AMBER, label: '' }] }));
+    const draw = (id, fn) => { const el = $('#' + id); if (el) { el._draw = fn; el._draw(); } };
+    draw('c-trend', () => K.drawLine($('#c-trend'), { labels: D.HOMEWORK.map(h => h.name + '\n' + h.date), values: [s1.rate, s2.rate, s3.rate], yMax: 100, yMin: 0, valFmt: v => v.toFixed(1) + '%' }));
+    if (stage) {
+      draw('c-stage', () => K.drawBars($('#c-stage'), { labels: stage.labels, series: [{ name: '摸底', color: NAVY, data: stage.baseline }, { name: '复测', color: GREEN, data: stage.retest }], height: 230 }));
+      draw('c-items', () => K.drawBars($('#c-items'), { labels: stage.items.labels, series: [{ color: NAVY, data: stage.items.baseline }, { color: GREEN, data: stage.items.retest }], yMax: 100, height: 230, valFmt: v => v.toFixed(1), markLines: [{ value: stage.items.target, color: AMBER, label: '' }] }));
+    }
     draw('c-dist', () => K.drawBars($('#c-dist'), { labels: BUCKETS, series: [{ color: NAVY, data: dist(0) }, { color: AMBER, data: dist(1) }, { color: GREEN, data: dist(2) }], height: 230 }));
     body.querySelector('#t-filter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; tableFilter = b.dataset.f; renderTeacher(); });
     const search = body.querySelector('#t-search');
@@ -1890,9 +1991,9 @@ window.KY = (function () {
     body.querySelector('#t-sort').addEventListener('change', e => { tableSort = e.target.value; renderTeacher(); });
     body.querySelector('#t-export').addEventListener('click', () => {
       const lines = ['编号,' + D.HOMEWORK.map(h => h.name).join(',') + ',累计提交次数'];
-      D.STUDENTS.forEach(s => lines.push([s.id].concat(s.hw.map(v => v == null ? '未提交' : v)).concat([s.count]).join(',')));
+      stu.forEach(s => lines.push([s.id].concat(s.hw.map(v => v == null ? '未提交' : v)).concat([s.count]).join(',')));
       const csv = '\ufeff' + lines.join('\n');
-      K.download('口语天天练_班级作业统计_' + K.fmtDate() + '.csv', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
+      K.download('口语天天练_' + c.name + '_作业统计_' + K.fmtDate() + '.csv', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
     });
     body.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); sub = a.dataset.goto; renderTeacher(); }));
   }
@@ -1900,42 +2001,42 @@ window.KY = (function () {
   /* ================= 未提交干预 ================= */
   let ivHW = 2;
   function renderIntervene(body) {
-    const t = K.teacher(); t.interventions = t.interventions || {};
+    const c = C(), cd = CD(); cd.interventions = cd.interventions || {};
     const st = hwStats(ivHW), h = D.HOMEWORK[ivHW];
-    const done = id => { const x = (t.interventions[id] || {})[h.key] || {}; return x; };
+    const done = id => (cd.interventions[id] || {})[h.key] || {};
     const allDone = st.missing.filter(s => { const x = done(s.id); return x.bz && x.jz; }).length;
     const trend = D.HOMEWORK.map((_, i) => hwStats(i).missing.length);
     body.innerHTML = `
     <div class="grid grid-2" style="margin-bottom:16px">
-      <div class="card"><div class="card-title">${icon('alert')}未提交名单 <span class="right">${esc(h.name)} ${esc(h.label)} · ${h.date}发布</span></div>
+      <div class="card"><div class="card-title">${icon('alert')}未提交名单 <span class="right">${esc(c.name)} · ${esc(h.name)} ${esc(h.label)} · ${h.date}发布</span></div>
         <div class="field-row" style="margin-bottom:12px"><div class="seg" id="iv-hw">${D.HOMEWORK.map((x, i) => '<button data-i="' + i + '" class="' + (i === ivHW ? 'active' : '') + '">' + x.name + ' · ' + hwStats(i).missing.length + '人</button>').join('')}</div></div>
         <div class="check-list">${st.missing.map(s => { const x = done(s.id); return `<div class="check-item"><span class="n">${esc(s.id)}</span><span class="tag ${s.count === 0 ? 'bad' : 'warn'}">${s.count === 0 ? '三次零提交' : '累计 ' + s.count + ' 次'}</span>
           <span class="m"><label class="tag ${x.bz ? 'ok' : ''}"><input type="checkbox" data-iv="bz" data-id="${s.id}" ${x.bz ? 'checked' : ''}> 反馈班主任</label><label class="tag ${x.jz ? 'ok' : ''}"><input type="checkbox" data-iv="jz" data-id="${s.id}" ${x.jz ? 'checked' : ''}> 联系家长</label><label class="tag ${x.bj ? 'ok' : ''}"><input type="checkbox" data-iv="bj" data-id="${s.id}" ${x.bj ? 'checked' : ''}> 已补交</label></span></div>`; }).join('') || '<div class="empty">本次作业全员提交！</div>'}</div>
         <div class="field-row" style="margin-top:14px"><button class="btn btn-primary" id="iv-copy">${icon('copy')}生成干预清单（复制）</button><span class="note">已反馈班主任 + 联系家长：${allDone}/${st.missing.length}</span></div>
       </div>
       <div>
-        <div class="card"><div class="card-title">${icon('down')}零提交人数变化 <span class="right">未提交名单干预机制</span></div>${chart('c-zero', 200)}</div>
-        <div class="card" style="margin-top:16px"><div class="card-title">${icon('megaphone')}干预清单预览</div><pre id="iv-text" style="white-space:pre-wrap;font-family:var(--font);font-size:14px;line-height:1.7;background:var(--surface-2);border-radius:10px;padding:12px">${esc(ivText(st, h))}</pre>
+        <div class="card"><div class="card-title">${icon('down')}未提交人数变化 <span class="right">未提交名单干预机制</span></div>${chart('c-zero', 200)}</div>
+        <div class="card" style="margin-top:16px"><div class="card-title">${icon('megaphone')}干预清单预览</div><pre id="iv-text" style="white-space:pre-wrap;font-family:var(--font);font-size:14px;line-height:1.7;background:var(--surface-2);border-radius:10px;padding:12px">${esc(ivText(st, h, c))}</pre>
           <p class="note" style="margin-top:8px">机制：完成率不靠感觉，零提交当日可见、当周干预；未提交名单反馈班主任并联系家长，次周跟踪补交。</p></div>
       </div>
     </div>`;
-    const c = $('#c-zero'); if (c) { const top = Math.max(5, Math.ceil(Math.max(...trend) * 1.25 / 5) * 5); c._draw = () => K.drawLine(c, { labels: D.HOMEWORK.map(x => x.name + '\n' + x.date), values: trend, yMax: top, yTicks: top / 5, valFmt: v => v + '人', color: RED, fill: 'rgba(220,38,38,.2)' }); c._draw(); }
+    const cz = $('#c-zero'); if (cz) { const top = Math.max(5, Math.ceil(Math.max(...trend) * 1.25 / 5) * 5); cz._draw = () => K.drawLine(cz, { labels: D.HOMEWORK.map(x => x.name + '\n' + x.date), values: trend, yMax: top, yTicks: top / 5, valFmt: v => v + '人', color: RED, fill: 'rgba(220,38,38,.2)' }); cz._draw(); }
     body.querySelector('#iv-hw').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; ivHW = +b.dataset.i; renderTeacher(); });
-    body.querySelector('#iv-copy').addEventListener('click', () => K.copyText(ivText(st, h, allDone), '干预清单已复制，可发班主任 / 家长群'));
+    body.querySelector('#iv-copy').addEventListener('click', () => K.copyText(ivText(st, h, c, allDone), '干预清单已复制，可发班主任 / 家长群'));
     body.querySelectorAll('input[data-iv]').forEach(cb => cb.addEventListener('change', () => {
-      const id = cb.dataset.id, key = cb.dataset.iv, tt = K.teacher(); tt.interventions[id] = tt.interventions[id] || {}; tt.interventions[id][h.key] = tt.interventions[id][h.key] || {}; tt.interventions[id][h.key][key] = cb.checked; K.store.set('teacher', tt); renderTeacher();
+      const id = cb.dataset.id, key = cb.dataset.iv, t = K.teacher(), d = t.data[t.cls];
+      d.interventions[id] = d.interventions[id] || {}; d.interventions[id][h.key] = d.interventions[id][h.key] || {}; d.interventions[id][h.key][key] = cb.checked; K.store.set('teacher', t); renderTeacher();
     }));
   }
-  function ivText(st, h, allDone) {
+  function ivText(st, h, c) {
     const ids = st.missing.map(s => s.id.replace('学生', '')).join('、');
-    return `【口语天天练】${D.CLASS_NAME} ${h.name}（${h.label}，${h.date}发布）未提交 ${st.missing.length} 人：学生 ${ids}。\n请班主任协助提醒，家长督促本周内补交；教师次周跟踪补交情况。`;
+    return `【口语天天练】${c.name} ${h.name}（${h.label}，${h.date}发布）未提交 ${st.missing.length} 人：学生 ${ids}。\n请班主任协助提醒，家长督促本周内补交；教师次周跟踪补交情况。`;
   }
 
   /* ================= 随机抽听 ================= */
   function renderSample(body) {
-    const t = K.teacher();
-    const counts = phCount(); const heat = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-    const maxC = heat.length ? counts[heat[0]] : 1;
+    const cd = CD();
+    const counts = phCount();
     const allPh = Object.keys(D.PHONEMES);
     body.innerHTML = `
     <div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
@@ -1944,7 +2045,7 @@ window.KY = (function () {
           <div class="card-title">${icon('shuffle')}随机抽听 <span class="right">每周 5—10 人</span></div>
           <div class="field-row">
             <label class="field" style="margin:0">抽听人数</label><div class="seg" id="sp-n">${[5, 8, 10].map(n => '<button data-n="' + n + '" class="' + (sampleN === n ? 'active' : '') + '">' + n + '</button>').join('')}</div>
-            <label class="tag ${sampleRiskFirst ? 'accent' : ''}"><input type="checkbox" id="sp-risk" ${sampleRiskFirst ? 'checked' : ''}> 零提交 / 低提交学生优先</label>
+            <label class="tag ${sampleRiskFirst ? 'accent' : ''}"><input type="checkbox" id="sp-risk" ${sampleRiskFirst ? 'checked' : ''}> 未提交 / 低提交学生优先</label>
             <button class="btn btn-primary" id="sp-go">${icon('shuffle')}抽取</button>
           </div>
           <p class="note" style="margin-top:8px">抽听时核对学生本人开口，记录发音共性问题；勾选的音素会计入班级热力图。</p>
@@ -1952,15 +2053,15 @@ window.KY = (function () {
           ${picked.length ? `<div class="field-row" style="margin-top:12px"><button class="btn btn-primary" id="sp-save">${icon('check')}保存抽听记录</button><button class="btn" id="sp-clear">${icon('refresh')}清空名单</button></div>` : ''}
         </div>
         <div class="card">
-          <div class="card-title">${icon('file')}抽听记录 <span class="right">${t.checks.length} 条</span></div>
+          <div class="card-title">${icon('file')}抽听记录 <span class="right">${cd.checks.length} 条</span></div>
           <div class="table-wrap" style="border:0;max-height:320px"><table class="hist-table" style="min-width:560px"><thead><tr><th>日期</th><th>编号</th><th>共性问题</th><th>备注</th><th></th></tr></thead><tbody>
-            ${t.checks.slice().reverse().map((c, i) => `<tr><td>${esc(c.date)}</td><td><b>${esc(c.id)}</b></td><td>${(c.tags || []).map(k => '<span class="tag warn">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') || '<span class="muted">—</span>'}</td><td style="white-space:normal">${esc(c.note || '')}${c.seed ? ' <span class="tag">对话截图</span>' : ''}</td><td>${c.seed ? '' : '<button class="btn btn-sm btn-danger" data-del="' + i + '">' + icon('trash') + '</button>'}</td></tr>`).join('')}
+            ${cd.checks.slice().reverse().map((ch, i) => `<tr><td>${esc(ch.date)}</td><td><b>${esc(ch.id)}</b></td><td>${(ch.tags || []).map(k => '<span class="tag warn">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') || '<span class="muted">—</span>'}</td><td style="white-space:normal">${esc(ch.note || '')}${ch.seed ? ' <span class="tag">对话截图</span>' : ''}</td><td>${ch.seed ? '' : '<button class="btn btn-sm btn-danger" data-del="' + i + '">' + icon('trash') + '</button>'}</td></tr>`).join('')}
           </tbody></table></div>
         </div>
       </div>
       <div class="card">
         <div class="card-title">${icon('target')}班级发音问题热力图 <span class="right">按出现次数</span></div>
-        ${heat.length ? `<div class="heat">${heat.map(k => `<div class="h-row"><span><b>${esc(D.PHONEMES[k].ipa)}</b> ${esc(D.PHONEMES[k].name)}</span><div class="hb"><i style="width:${Math.round(counts[k] / maxC * 100)}%"></i></div><b>${counts[k]}</b></div>`).join('')}` : '<div class="empty">保存抽听记录后生成</div>'}
+        ${heatHtml(counts, 13)}
         <p class="note" style="margin-top:10px">用途：按热力图排名安排下周最小对立词专项（如 think/sink、ship/sheep），并在提示词里加入对应纠音提示。</p>
         <div class="divider"></div>
         <div class="card-title">${icon('book')}抽听要点</div>
@@ -1974,7 +2075,7 @@ window.KY = (function () {
     body.querySelector('#sp-n').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; sampleN = +b.dataset.n; renderTeacher(); });
     body.querySelector('#sp-risk').addEventListener('change', e => { sampleRiskFirst = e.target.checked; });
     body.querySelector('#sp-go').addEventListener('click', () => {
-      const risks = riskList(), others = D.STUDENTS.filter(s => !risks.includes(s));
+      const risks = riskList(), others = STU().filter(s => !risks.includes(s));
       const k = sampleRiskFirst ? Math.min(Math.ceil(sampleN / 2), risks.length) : 0;
       picked = K.sample(risks, k).concat(K.sample(others, sampleN - k)).map(s => ({ id: s.id, hw: s.hw, count: s.count, tags: [], note: '' }));
       renderTeacher();
@@ -1985,13 +2086,13 @@ window.KY = (function () {
     body.querySelector('#sp-list').addEventListener('input', e => { if (e.target.dataset.note) { const p = picked.find(x => x.id === e.target.dataset.note); if (p) p.note = e.target.value; } });
     const sv = body.querySelector('#sp-save');
     if (sv) sv.addEventListener('click', () => {
-      const tt = K.teacher(); const date = K.fmtDate();
-      picked.forEach(p => tt.checks.push({ id: p.id, date, tags: p.tags, note: p.note, at: Date.now() }));
-      K.store.set('teacher', tt); picked = []; renderTeacher(); K.toast('已保存抽听记录', 'ok');
+      const t = K.teacher(), date = K.fmtDate();
+      picked.forEach(p => t.data[t.cls].checks.push({ id: p.id, date, tags: p.tags, note: p.note, at: Date.now() }));
+      K.store.set('teacher', t); picked = []; renderTeacher(); K.toast('已保存抽听记录', 'ok');
     });
     const cl = body.querySelector('#sp-clear');
     if (cl) cl.addEventListener('click', () => { picked = []; renderTeacher(); });
-    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const tt = K.teacher(); const idx = tt.checks.length - 1 - +b.dataset.del; tt.checks.splice(idx, 1); K.store.set('teacher', tt); renderTeacher(); }));
+    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const t = K.teacher(), d = t.data[t.cls]; const idx = d.checks.length - 1 - +b.dataset.del; d.checks.splice(idx, 1); K.store.set('teacher', t); renderTeacher(); }));
   }
   function sampleRow(p, allPh) {
     return `<div class="card" style="margin-bottom:10px;padding:12px 14px">
@@ -2002,71 +2103,104 @@ window.KY = (function () {
     </div>`;
   }
 
-  /* ================= 报告导入 ================= */
+  /* ================= 数据导入 ================= */
   function renderImport(body) {
-    const t = K.teacher(); const reps = t.reports || [];
+    const c = C(), cd = CD(); const reps = cd.reports || [];
     const avgDur = K.avg(reps.map(r => r.dur)), totalRounds = K.sum(reps.map(r => r.rounds || 0)), reads = reps.filter(r => r.read);
     const perUnit = {}; reps.forEach(r => { perUnit[r.unit] = (perUnit[r.unit] || 0) + 1; });
     const units = Object.keys(perUnit).sort((a, b) => a - b);
-    const c = {}; reps.forEach(r => (r.tips || []).forEach(x => { if (x && x.type === 'phoneme') c[x.ph] = (c[x.ph] || 0) + 1; }));
-    const heat = Object.keys(c).sort((a, b) => c[b] - c[a]); const maxC = heat.length ? c[heat[0]] : 1;
+    const cnt = {}; reps.forEach(r => (r.tips || []).forEach(x => { if (x && x.type === 'phoneme') cnt[x.ph] = (cnt[x.ph] || 0) + 1; }));
+    const imported = !!cd.students, builtin = !!c.students;
+    const sampleCsv = '学生编号\t作业一\t作业二\t作业三\t累计\n学生1\t72\t72\t69\t3\n学生2\t未提交\t未提交\t80\t1\n学生3\t未提交\t72\t80\t2';
     body.innerHTML = `
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)">
+    <div class="grid grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">${icon('clipboard')}导入平台作业数据 <span class="right">${esc(c.name)}</span></div>
+        <p class="note">在智能作业平台后台打开“语音作业完成情况”表格，全选复制（或另存为 CSV 后用记事本打开复制），粘贴到下面。每行一名学生：编号 + 三次作业得分，未提交留空或写“未提交”。</p>
+        <textarea class="code-box" id="ro-in" placeholder="${esc(sampleCsv)}">${esc(rosterPreview ? rosterPreview.raw : '')}</textarea>
+        <div class="field-row" style="margin-top:10px">
+          <button class="btn btn-primary" id="ro-go">${icon('check')}解析并导入</button>
+          ${builtin ? '<button class="btn" id="ro-reset">' + icon('refresh') + '恢复内置数据</button>' : ''}
+          ${imported ? '<button class="btn btn-danger" id="ro-clear">' + icon('trash') + '清除导入</button>' : ''}
+          <span class="note">当前数据：${imported ? '教师导入' : builtin ? (c.sample ? '内置（示例数据，建议替换为平台导出）' : '内置（2026 年 9 月平台导出）') : '无'}</span>
+        </div>
+        <div id="ro-out" style="margin-top:12px">${rosterPreview ? rosterPreview.html : ''}</div>
+      </div>
       <div class="card">
         <div class="card-title">${icon('clipboard')}粘贴学生报告码 <span class="right">每行一个</span></div>
-        <p class="note">学生端“我的报告”→“复制报告码”，把收到的报告码粘贴到下面（支持一次粘贴多行），系统自动汇总到看板。</p>
+        <p class="note">学生端“我的报告”→“复制报告码”，把收到的报告码粘贴到下面（支持一次粘贴多行），系统自动汇总到本班看板。</p>
         <textarea class="code-box" id="im-in" placeholder="KY1.eyJ2IjoxLCJpZCI6...">${esc(importPreview ? importPreview.raw : '')}</textarea>
         <div class="field-row" style="margin-top:10px"><button class="btn btn-primary" id="im-go">${icon('check')}解析并导入</button><button class="btn" id="im-demo">${icon('sparkles')}载入示例报告</button>${reps.length ? '<button class="btn btn-danger" id="im-clear">' + icon('trash') + '清空导入</button>' : ''}</div>
         <div id="im-out" style="margin-top:12px">${importPreview ? importPreview.html : ''}</div>
       </div>
-      <div>
-        <div class="grid grid-3" style="margin-bottom:16px">
-          <div class="card kpi">${icon('file', 'top')}<div class="v">${reps.length}<small>份</small></div><div class="l">已导入报告</div></div>
-          <div class="card kpi">${icon('clock', 'top')}<div class="v">${Math.round(avgDur)}<small>秒</small></div><div class="l">平均开口时长</div></div>
-          <div class="card kpi">${icon('award', 'top')}<div class="v">${reads.length ? Math.round(K.avg(reads.map(r => r.read.total))) : '—'}<small>${reads.length ? '分' : ''}</small></div><div class="l">平均朗读得分</div></div>
-        </div>
-        <div class="grid grid-2">
-          <div class="card"><div class="card-title">${icon('chart')}各单元练习人次 <span class="right">来自报告码</span></div>${chart('c-units', 200)}</div>
-          <div class="card"><div class="card-title">${icon('target')}报告中的发音提醒 <span class="right">按音素</span></div>
-            ${heat.length ? `<div class="heat">${heat.map(k => `<div class="h-row"><span><b>${esc(D.PHONEMES[k].ipa)}</b> ${esc(D.PHONEMES[k].name)}</span><div class="hb"><i style="width:${Math.round(c[k] / maxC * 100)}%"></i></div><b>${c[k]}</b></div>`).join('')}` : '<div class="empty">导入后生成</div>'}</div>
-        </div>
-        <div class="card" style="margin-top:16px"><div class="card-title">${icon('users')}已导入明细 <span class="right">${reps.length} 条</span></div>
-          ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:640px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th></tr></thead><tbody>${reps.slice().reverse().map(r => `<tr><td><b>${esc(r.id)}</b></td><td>Unit ${r.unit}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
-        </div>
-      </div>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:16px">
+      <div class="card kpi">${icon('file', 'top')}<div class="v">${reps.length}<small>份</small></div><div class="l">已导入报告</div></div>
+      <div class="card kpi">${icon('clock', 'top')}<div class="v">${Math.round(avgDur)}<small>秒</small></div><div class="l">平均开口时长</div></div>
+      <div class="card kpi">${icon('award', 'top')}<div class="v">${reads.length ? Math.round(K.avg(reads.map(r => r.read.total))) : '—'}<small>${reads.length ? '分' : ''}</small></div><div class="l">平均朗读得分</div></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><div class="card-title">${icon('chart')}各单元练习人次 <span class="right">来自报告码</span></div>${chart('c-units', 200)}</div>
+      <div class="card"><div class="card-title">${icon('target')}报告中的发音提醒 <span class="right">按音素</span></div>
+        ${heatHtml(cnt, 8).replace('还没有抽听记录', '导入后生成')}</div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-title">${icon('users')}已导入明细 <span class="right">${reps.length} 条</span></div>
+      ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:640px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th></tr></thead><tbody>${reps.slice().reverse().map(r => `<tr><td><b>${esc(r.id)}</b></td><td>Unit ${r.unit}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
     </div>`;
     const cu = $('#c-units'); if (cu) { cu._draw = () => K.drawBars(cu, { labels: units.map(u => 'Unit ' + u), series: [{ color: TEAL, data: units.map(u => perUnit[u]) }], height: 200, yMax: Math.max(4, ...units.map(u => perUnit[u])) * 1.3 }); cu._draw(); }
+    // ---- 平台作业数据 ----
+    body.querySelector('#ro-go').addEventListener('click', () => {
+      const raw = body.querySelector('#ro-in').value;
+      const rows = parseRoster(raw);
+      if (rows.length < 5) { K.toast('没有识别到足够的学生行，请检查粘贴内容', 'err', 3500); return; }
+      const t = K.teacher(); t.data[t.cls].students = rows; K.store.set('teacher', t);
+      const subs = [0, 1, 2].map(i => rows.filter(r => r.hw[i] != null).length);
+      rosterPreview = { raw: '', html: `<div class="note">已导入 <b>${rows.length}</b> 名学生：作业一提交 ${subs[0]} 人 · 作业二 ${subs[1]} 人 · 作业三 ${subs[2]} 人。数据保存在本机浏览器，换电脑需重新导入。</div>` };
+      renderTeacher(); K.toast('平台数据已导入', 'ok');
+    });
+    const rr = body.querySelector('#ro-reset');
+    if (rr) rr.addEventListener('click', () => { const t = K.teacher(); t.data[t.cls].students = null; K.store.set('teacher', t); rosterPreview = null; renderTeacher(); K.toast('已恢复内置数据', 'ok'); });
+    const rc = body.querySelector('#ro-clear');
+    if (rc) rc.addEventListener('click', () => { if (!confirm('确定清除本班导入的作业数据吗？')) return; const t = K.teacher(); t.data[t.cls].students = null; K.store.set('teacher', t); rosterPreview = null; renderTeacher(); });
+    // ---- 报告码 ----
     body.querySelector('#im-go').addEventListener('click', () => doImport(body.querySelector('#im-in').value));
     body.querySelector('#im-demo').addEventListener('click', () => {
       const demo = [['学生07', 1, 612, 7, ['Good morning!', "I'm fine, thanks.", 'Nice to meet you.'], [{ type: 'phoneme', word: 'morning', ph: 'ng' }], { total: 86, accuracy: 88, fluency: 84, completeness: 85 }],
         ['学生23', 2, 540, 6, ['My father is a doctor.', 'He works in a hospital.'], [{ type: 'phoneme', word: 'name', ph: 'ei' }, { type: 'phoneme', word: 'father', ph: 'dh' }], null],
         ['学生15', 3, 660, 8, ['My favorite subject is English.', "Because it's fun.", "I'm in the reading club."], [{ type: 'phoneme', word: 'from', ph: 'rl' }], { total: 79, accuracy: 80, fluency: 78, completeness: 78 }],
         ['学生38', 3, 480, 5, ['I often play basketball after class.'], [{ type: 'phoneme', word: 'class', ph: 'ts' }, { type: 'grammar', text: 'like + doing' }], null]];
-      const codes = demo.map(d => K.encodeReport({ v: 1, id: d[0], unit: d[1], unitEn: D.UNITS[d[1] - 1].en, date: '2026-09-22', dur: d[2], rounds: d[3], words: d[3] * 7, taught: d[4].map(en => ({ en })), tips: d[5], read: d[6], sentAt: Date.now() }));
+      const codes = demo.map(d => K.encodeReport({ v: 1, cls: t_cls(), id: d[0], unit: d[1], unitEn: D.UNITS[d[1] - 1].en, date: K.fmtDate(), dur: d[2], rounds: d[3], words: d[3] * 7, taught: d[4].map(en => ({ en })), tips: d[5], read: d[6], sentAt: Date.now() }));
       body.querySelector('#im-in').value = codes.join('\n');
       doImport(codes.join('\n'));
     });
-    const clr = body.querySelector('#im-clear'); if (clr) clr.addEventListener('click', () => { const tt = K.teacher(); tt.reports = []; K.store.set('teacher', tt); importPreview = null; renderTeacher(); });
+    const clr = body.querySelector('#im-clear'); if (clr) clr.addEventListener('click', () => { const t = K.teacher(); t.data[t.cls].reports = []; K.store.set('teacher', t); importPreview = null; renderTeacher(); });
   }
+  const t_cls = () => K.teacher().cls;
   function doImport(raw) {
     const lines = String(raw || '').split(/\s+/).filter(l => l.trim());
-    const tt = K.teacher(); tt.reports = tt.reports || [];
-    let ok = 0, dup = 0, bad = 0; const badLines = [];
+    const t = K.teacher(), reps = t.data[t.cls].reports;
+    let ok = 0, dup = 0, bad = 0, other = 0; const badLines = [];
     lines.forEach(l => {
       const r = K.decodeReport(l);
       if (!r) { bad++; if (l.length > 10) badLines.push(l.slice(0, 18) + '…'); return; }
-      if (tt.reports.some(x => x.id === r.id && x.date === r.date && x.dur === r.dur)) { dup++; return; }
-      tt.reports.push({ id: r.id, unit: r.unit, unitEn: r.unitEn, date: r.date, dur: r.dur, rounds: r.rounds, words: r.words, taught: r.taught, tips: r.tips, read: r.read, at: r.sentAt || Date.now() });
+      if (r.cls && r.cls !== t.cls) { other++; return; }
+      if (reps.some(x => x.id === r.id && x.date === r.date && x.dur === r.dur)) { dup++; return; }
+      reps.push({ id: r.id, unit: r.unit, unitEn: r.unitEn, date: r.date, dur: r.dur, rounds: r.rounds, words: r.words, taught: r.taught, tips: r.tips, read: r.read, at: r.sentAt || Date.now() });
       ok++;
     });
-    K.store.set('teacher', tt);
-    importPreview = { raw: '', html: `<div class="note">解析完成：新增 <b>${ok}</b> 份${dup ? '，重复跳过 ' + dup + ' 份' : ''}${bad ? '，无法识别 ' + bad + ' 行' : ''}${badLines.length ? '（如 ' + esc(badLines[0]) + '）' : ''}</div>` };
+    K.store.set('teacher', t);
+    importPreview = { raw: '', html: `<div class="note">解析完成：新增 <b>${ok}</b> 份${dup ? '，重复跳过 ' + dup + ' 份' : ''}${other ? '，其他班级 ' + other + ' 份（请切换班级后导入）' : ''}${bad ? '，无法识别 ' + bad + ' 行' : ''}${badLines.length ? '（如 ' + esc(badLines[0]) + '）' : ''}</div>` };
     renderTeacher();
     K.toast(ok ? '已导入 ' + ok + ' 份报告' : '没有可导入的报告码', ok ? 'ok' : 'warn');
   }
 
   K.register('teacher', renderTeacher);
-  K.teacherApi = { go(name) { sub = name; renderTeacher(); }, importCodes(raw) { sub = 'import'; doImport(raw); } };
+  K.teacherApi = {
+    go(name) { sub = name; renderTeacher(); },
+    cls(k) { setCur(k); renderTeacher(); },
+    importCodes(raw) { sub = 'import'; doImport(raw); },
+    importRoster(raw) { sub = 'import'; const rows = parseRoster(raw); const t = K.teacher(); t.data[t.cls].students = rows.length >= 5 ? rows : null; K.store.set('teacher', t); rosterPreview = null; renderTeacher(); return rows.length; }
+  };
 })();
 
 </script>
@@ -2155,7 +2289,7 @@ window.KY = (function () {
       <div class="card">
         <div class="card-title">${icon('user')}学生：每天 15 分钟</div>
         <div class="steps">
-          <div class="step"><div><b>编号登录</b><p>输入学号编号（如 07），选择本周话题。只用编号，不填真实姓名。</p></div></div>
+          <div class="step"><div><b>编号登录</b><p>选择班级（七年级 13 班 / 14 班），输入学号编号（如 07）。只用编号，不填真实姓名。</p></div></div>
           <div class="step"><div><b>和艾琳老师聊 10 分钟</b><p>点麦克风说话（或键盘输入）。每轮 AI 会先肯定、纠 1 个发音或语法、教 1 个新表达，再追问。说“今天到这里”结束并总结。</p></div></div>
           <div class="step"><div><b>朗读评测 + 纠音小练</b><p>朗读本单元短文得到三项评分和逐句标注；按推荐的最小对立词听示范、跟读、对比。</p></div></div>
           <div class="step"><div><b>提交报告卡</b><p>"我的报告"→ 导出报告卡图片或复制报告码，按编号提交到班级作业。</p></div></div>
