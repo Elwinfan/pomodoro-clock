@@ -126,6 +126,9 @@ label.field{display:block;font-size:13px;font-weight:600;color:var(--text-2);mar
 .unit-item .no{font-size:12px;font-weight:700;color:var(--accent-2)}
 .unit-item .en{font-weight:700;font-size:14px;margin:2px 0}
 .unit-item .zh{font-size:12px;color:var(--text-2)}
+.unit-group + .unit-group{margin-top:12px}
+.unit-group-head{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
+.unit-group-head small{font-weight:400;color:var(--text-2);font-size:12px}
 
 /* ============ 学生端：聊天 ============ */
 .chat-wrap{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
@@ -350,243 +353,332 @@ textarea.code-out{width:100%;font-family:var(--mono);font-size:12px;padding:10px
 <script>
 /* =====================================================================
    数据层：话题库 / 对话脚本 / 朗读短文 / 音素库 / 平台数据 / 提示词
+   单元依据：仁爱版（科普版）义务教育教科书 英语 七年级上册 Unit 1–6、下册 Unit 7–12
    ===================================================================== */
 window.KY_DATA = (function () {
   'use strict';
 
-  /* ---------- 音素库：每个音素配最小对立词 ---------- */
+  /* ---------- 教材配置 ---------- */
+  const BOOKS = [
+    { key: '7a', name: '七年级上册', short: '七上', from: 1, to: 6, term: '2026 秋季学期' },
+    { key: '7b', name: '七年级下册', short: '七下', from: 7, to: 12, term: '2027 春季学期' }
+  ];
+  const bookOf = u => BOOKS.find(b => u.id >= b.from && u.id <= b.to) || BOOKS[0];
+
+  /* ---------- 音素库：每个音素配最小对立词（对齐教材各单元语音板块） ---------- */
   const PHONEMES = {
     ng:  { ipa: '/ŋ/',  name: '鼻音 /ŋ/',       tip: '词尾 -ing、morning 的 /ŋ/ 要到位：舌后部抬起贴软腭，舌尖不碰上齿龈，不要读成 /n/。', pairs: [['sin', 'sing'], ['thin', 'thing'], ['ban', 'bang']] },
-    ei:  { ipa: '/eɪ/', name: '双元音 /eɪ/',    tip: 'name、game 的 /eɪ/ 要从 /e/ 滑到 /ɪ/，读饱满，不要读成短音 /e/。', pairs: [['late', 'let'], ['rain', 'wren'], ['name', 'men']] },
+    ei:  { ipa: '/eɪ/', name: '双元音 /eɪ/',    tip: 'ai、ay、a-e 常读 /eɪ/（name、day、late、wait）：从 /e/ 滑到 /ɪ/，读饱满，不要读成短音 /e/。', pairs: [['late', 'let'], ['rain', 'wren'], ['name', 'men']] },
     th:  { ipa: '/θ/',  name: '咬舌音 /θ/',     tip: 'think、three 的 /θ/：舌尖轻触上齿，送气但不振动声带，不要读成 /s/ 或 /f/。', pairs: [['think', 'sink'], ['three', 'free'], ['thin', 'sin']] },
-    rl:  { ipa: '/r/–/l/', name: '/r/ 与 /l/ 区分', tip: 'from、right 的 /r/ 舌尖卷起、不碰上颚；light、like 的 /l/ 舌尖碰上齿龈。', pairs: [['light', 'right'], ['lead', 'read'], ['fly', 'fry']] },
-    ts:  { ipa: '/ts/',  name: '辅音串 /ts/',   tip: 'classmates、cats 结尾的 /ts/ 要读清楚：先 /t/ 再 /s/，不要吞掉 /s/。', pairs: [['its', 'it'], ['cats', 'cards'], ['boots', 'boot']] },
-    i:   { ipa: '/ɪ/–/iː/', name: '/ɪ/ 与 /iː/ 区分', tip: 'ship 短促放松，sheep 拉长且嘴形紧；先练坐（sit）再练习（seat）。', pairs: [['ship', 'sheep'], ['chip', 'cheap'], ['sit', 'seat']] },
-    ae:  { ipa: '/æ/–/e/', name: '/æ/ 与 /e/ 区分', tip: 'bad 嘴巴比 bed 张得大，像医生检查喉咙时说“啊”那样打开。', pairs: [['bed', 'bad'], ['men', 'man'], ['pen', 'pan']] },
+    rl:  { ipa: '/r/–/l/', name: '/r/ 与 /l/ 区分', tip: 'from、right 的 /r/ 舌尖卷起、不碰上颚；light、like、class 的 /l/ 舌尖碰上齿龈。', pairs: [['light', 'right'], ['lead', 'read'], ['fly', 'fry']] },
+    ts:  { ipa: '/ts/',  name: '辅音串 /ts/',   tip: 'classmates、cats、its 结尾的 /ts/ 要读清楚：先 /t/ 再 /s/，不要吞掉 /s/。', pairs: [['its', 'it'], ['cats', 'cards'], ['boots', 'boot']] },
+    i:   { ipa: '/ɪ/–/iː/', name: '/ɪ/ 与 /iː/ 区分', tip: 'ea、ee、e 读 /iː/（eat、street、team、see）；ship 短促放松，sheep 拉长且嘴形紧。', pairs: [['ship', 'sheep'], ['chip', 'cheap'], ['sit', 'seat']] },
+    ae:  { ipa: '/æ/–/e/', name: '/æ/ 与 /e/ 区分', tip: 'a 常读 /æ/（cat、dad、bag），e 读 /e/（bed、get、pet）。bad 嘴巴比 bed 张得大。', pairs: [['bed', 'bad'], ['men', 'man'], ['pen', 'pan']] },
     dh:  { ipa: '/ð/',  name: '浊辅音 /ð/',     tip: 'this、that、mother 的 /ð/ 要振动声带，舌尖轻触上齿，不要读成 /d/ 或 /z/。', pairs: [['they', 'day'], ['thin', 'tin'], ['this', 'dis']] },
-    ssh: { ipa: '/s/–/ʃ/', name: '/s/ 与 /ʃ/ 区分', tip: 'sun 是齿音 /s/，sunshine 是圆唇的 /ʃ/：读 /ʃ/ 时嘴唇微微向前突。', pairs: [['sock', 'shock'], ['sea', 'she'], ['save', 'shave']] },
-    ai:  { ipa: '/aɪ/', name: '双元音 /aɪ/',    tip: 'like、hi、time 的 /aɪ/ 从 /a/ 滑到 /ɪ/，读饱满，不要读成 /eɪ/。', pairs: [['light', 'late'], ['bike', 'bake'], ['time', 'tame']] },
-    au:  { ipa: '/aʊ/', name: '双元音 /aʊ/',    tip: 'how、now、about 的 /aʊ/ 从 /a/ 滑到 /ʊ/，嘴形收圆。', pairs: [['loud', 'lord'], ['down', 'dawn'], ['house', 'horse']] },
-    dg:  { ipa: '/dʒ/', name: '浊辅音 /dʒ/',    tip: 'January、June、job 的 /dʒ/ 要振动声带，不要读成清辅音 /tʃ/。', pairs: [['jam', 'yam'], ['job', 'chop'], ['joke', 'choke']] },
-    er:  { ipa: '/ɜː/', name: '长元音 /ɜː/',    tip: 'world、bird、work 的 /ɜː/ 是卷舌长音，不要读成 /ɔː/ 或 /e/。', pairs: [['work', 'walk'], ['fur', 'far'], ['bird', 'board']] }
+    ssh: { ipa: '/s/–/ʃ/', name: '/s/ 与 /ʃ/ 区分', tip: 's 读齿音 /s/（sun、sit、school），sh 读圆唇的 /ʃ/（she、ship、English）：读 /ʃ/ 时嘴唇微微向前突。', pairs: [['sock', 'shock'], ['sea', 'she'], ['save', 'shave']] },
+    ai:  { ipa: '/aɪ/', name: '双元音 /aɪ/',    tip: 'i、igh、y、ie 读 /aɪ/（bike、right、sky、idea）：从 /a/ 滑到 /ɪ/，读饱满，不要读成 /eɪ/ 或 /e/。', pairs: [['light', 'late'], ['bike', 'bake'], ['night', 'net']] },
+    au:  { ipa: '/aʊ/', name: '双元音 /aʊ/',    tip: 'ou、ow 常读 /aʊ/（how、now、about、flower）：从 /a/ 滑到 /ʊ/，嘴形收圆，不要读成 /ɔː/。', pairs: [['loud', 'lord'], ['down', 'dawn'], ['house', 'horse']] },
+    dg:  { ipa: '/dʒ/', name: '浊辅音 /dʒ/',    tip: 'j、g(e)、dge 读 /dʒ/（January、job、large、bridge）：要振动声带，不要读成清辅音 /tʃ/。', pairs: [['jam', 'yam'], ['joke', 'choke'], ['job', 'chop']] },
+    er:  { ipa: '/ɜː/', name: '长元音 /ɜː/',    tip: 'ear、er、ir、ur、or 读 /ɜː/（early、her、bird、nurse、work）：卷舌长音，不要读成 /ɔː/ 或 /e/。', pairs: [['work', 'walk'], ['fur', 'far'], ['bird', 'board']] },
+    eir: { ipa: '/eə/–/ɪə/', name: '/eə/ 与 /ɪə/ 区分', tip: 'air、are 读 /eə/（pair、careful）；ear、eer、ere 常读 /ɪə/（hear、cheer、near）。结尾滑动要分清：hair ≠ hear。', pairs: [['hair', 'hear'], ['bear', 'beer'], ['pear', 'peer'], ['chair', 'cheer']] },
+    aw:  { ipa: '/ɔː/', name: '长元音 /ɔː/',    tip: 'al、au、aw、or 常读 /ɔː/（walk、August、draw、water）：嘴唇收圆向前，读长一点，不要读成 /əʊ/（law ≠ low）。', pairs: [['walk', 'work'], ['law', 'low'], ['saw', 'so'], ['shot', 'short']] },
+    ar:  { ipa: '/ɑː/', name: '长元音 /ɑː/',    tip: 'ar、a(s) 常读 /ɑː/（start、dark、large、aunt、desert）：嘴张大、读长，不要读成 /ʌ/（heart ≠ hut）。', pairs: [['cut', 'cart'], ['hut', 'heart'], ['star', 'stir']] },
+    ch:  { ipa: '/tʃ/', name: '破擦音 /tʃ/',    tip: 'ch、tch 读 /tʃ/（catch、chair、watch）：先 /t/ 再 /ʃ/，不振动声带，不要读成 /ʃ/ 或 /dʒ/。', pairs: [['catch', 'cash'], ['chin', 'shin'], ['cheap', 'jeep']] },
+    oo:  { ipa: '/uː/–/ʊ/', name: '/uː/ 与 /ʊ/ 区分', tip: 'oo、ou 可读长音 /uː/（moon、food、school、rules）或短音 /ʊ/（good、look、should）。长音嘴唇收圆拉长，短音短促放松。', pairs: [['pool', 'pull'], ['fool', 'full'], ['food', 'good']] },
+    ou:  { ipa: '/əʊ/', name: '双元音 /əʊ/',    tip: 'o、oa、ow 常读 /əʊ/（go、road、know、slow）：从 /ə/ 滑到 /ʊ/，嘴唇收圆，不要读成 /ɔː/ 或 /aʊ/（know ≠ now）。', pairs: [['know', 'now'], ['low', 'law'], ['hot', 'hope']] },
+    oi:  { ipa: '/ɔɪ/', name: '双元音 /ɔɪ/',    tip: 'oi、oy 读 /ɔɪ/（noise、boy、join）：从 /ɔ/ 滑到 /ɪ/，不要读成 /ɔː/（coin ≠ corn）。', pairs: [['boy', 'bore'], ['coin', 'corn'], ['toy', 'tore']] },
+    ks:  { ipa: '/ks/–/gz/', name: '字母 x 的 /ks/ 与 /gz/', tip: 'x 在词尾或清辅音前读 /ks/（six、box、text）；在重读元音前常读 /gz/（example、exact）。先 /k/ 再 /s/，不要吞掉。', pairs: [['six', 'sick'], ['tax', 'tack'], ['fox', 'fork']] },
+    ua:  { ipa: '/jʊə/', name: '/jʊə/',         tip: 'ure 读 /jʊə/（pure、sure、cure）：先 /j/ 再滑到 /ʊə/，不要读成 /ɔː/（sure ≠ shore）。', pairs: [['sure', 'shore'], ['pure', 'pore'], ['cure', 'core']] },
+    yu:  { ipa: '/j/',   name: '半元音 /j/',     tip: '词首 y 读 /j/（young、yes、year）：舌面抬向硬腭快速滑向元音，不要读成 /dʒ/（yes ≠ jet）。', pairs: [['yet', 'jet'], ['yam', 'jam'], ['yolk', 'joke']] },
+    fv:  { ipa: '/f/–/v/', name: '/f/ 与 /v/ 区分', tip: 'f、ph、词尾 gh 读 /f/（fine、phone、laugh）；v 要振动声带（give、five）。safe ≠ save。', pairs: [['fan', 'van'], ['safe', 'save'], ['ferry', 'very']] },
+    kw:  { ipa: '/kw/',  name: '辅音串 /kw/',   tip: 'qu 读 /kw/（quick、quiet、question）：先 /k/ 再圆唇 /w/，不要丢掉 /w/。', pairs: [['quit', 'kit'], ['queen', 'keen'], ['quick', 'kick']] }
   };
 
   /* 常见词 → 音素标签（用于把读错的词归因到音素） */
   const WORD_PH = {
     morning: 'ng', evening: 'ng', meeting: 'ng', thing: 'ng', sing: 'ng', reading: 'ng', swimming: 'ng', drawing: 'ng', shopping: 'ng', during: 'ng', helping: 'ng', thanked: 'th',
-    name: 'ei', game: 'ei', day: 'ei', late: 'ei', grade: 'ei', classmate: 'ei', favorite: 'ei', april: 'ei', table: 'ei', take: 'ei',
-    think: 'th', three: 'th', thin: 'th', thank: 'th', month: 'th', birthday: 'th', something: 'th', earth: 'th', north: 'th', both: 'th', thursday: 'er',
-    from: 'rl', right: 'rl', read: 'i', road: 'rl', write: 'rl', ride: 'rl', red: 'rl', rain: 'rl', really: 'rl', breakfast: 'rl',
-    light: 'rl', like: 'rl', look: 'rl', lesson: 'rl', left: 'rl', library: 'rl', blue: 'rl', play: 'rl', class: 'rl', clean: 'rl', kilometers: 'rl',
-    classmates: 'ts', cats: 'ts', its: 'ts', students: 'ts', gets: 'ts', lets: 'ts', parents: 'ts',
-    ship: 'i', sit: 'i', big: 'i', city: 'i', busy: 'i', live: 'i', river: 'i', fish: 'i', expensive: 'i',
-    sheep: 'i', see: 'i', seat: 'i', eat: 'i', meet: 'i', week: 'i', green: 'i', teacher: 'i',
-    bed: 'ae', pen: 'ae', best: 'ae', friend: 'ae', ten: 'ae', every: 'ae', many: 'ae', again: 'ae', felt: 'ae', plant: 'ae',
-    bad: 'ae', man: 'ae', hat: 'ae', family: 'ae', dad: 'ae', happy: 'ae', saturday: 'ae', exam: 'ae', stand: 'ae', animal: 'ae', can: 'ae',
-    this: 'dh', that: 'dh', mother: 'dh', father: 'dh', they: 'dh', there: 'dh', then: 'dh', together: 'dh', weather: 'dh', other: 'dh', brother: 'dh', another: 'dh', others: 'dh',
-    sun: 'ssh', swim: 'ssh', star: 'ssh', sky: 'ssh', small: 'ssh', sunny: 'ssh', school: 'ssh', shop: 'ssh', shirt: 'ssh', short: 'ssh', shine: 'ssh', shoes: 'ssh', finish: 'ssh', because: 'ssh', ocean: 'ssh',
-    hi: 'ai', nice: 'ai', time: 'ai', bike: 'ai', life: 'ai', night: 'ai', friday: 'ai', china: 'ai', island: 'ai', mile: 'ai', kind: 'ai', buy: 'ai', prices: 'ai',
-    how: 'au', now: 'au', about: 'au', house: 'au', out: 'au', cloudy: 'au', down: 'au', town: 'au', flower: 'au', water: 'au',
-    january: 'dg', june: 'dg', july: 'dg', job: 'dg', orange: 'dg', jacket: 'dg', subject: 'dg', festival: 'dg', much: 'dg', must: 'dg',
-    world: 'er', bird: 'er', work: 'er', girl: 'er', turn: 'er', first: 'er', early: 'er', hamburger: 'er', often: 'er'
+    cleaning: 'ng', sweeping: 'ng', washing: 'ng', climbing: 'ng', planting: 'ng', working: 'ng', teamwork: 'ng', doing: 'ng', having: 'ng', taking: 'ng', making: 'ng', feeling: 'ng',
+    spring: 'ng', win: 'ng', thin: 'ng', bank: 'ng', think: 'ng', thank: 'ng', ink: 'ng', drink: 'ng', english: 'ng', long: 'ng', strong: 'ng', along: 'ng', wrong: 'ng', running: 'ng', putting: 'ng', getting: 'ng',
+    name: 'ei', game: 'ei', day: 'ei', late: 'ei', grade: 'ei', classmate: 'ei', favorite: 'ei', april: 'ei', table: 'ei', take: 'ei', wait: 'ei', way: 'ei', rain: 'ei', train: 'ei', say: 'ei', play: 'ei', stay: 'ei',
+    pay: 'ei', payment: 'ei', sale: 'ei', safe: 'ei', make: 'ei', cake: 'ei', decide: 'ei', neighbor: 'ei', neighbors: 'ei', failed: 'ai', tidy: 'ai', tidied: 'ai', tidying: 'ai',
+    three: 'th', month: 'th', birthday: 'th', something: 'th', earth: 'th', north: 'th', both: 'th', thursday: 'er', healthy: 'ae',
+    from: 'rl', right: 'rl', road: 'ou', write: 'rl', ride: 'ai', red: 'ae', really: 'rl', breakfast: 'ae', light: 'ai', like: 'ai', look: 'oo', left: 'ae', library: 'ai', blue: 'oo', class: 'ar', clean: 'i', kilometers: 'rl', river: 'i',
+    classmates: 'ts', cats: 'ts', its: 'ts', students: 'oo', gets: 'ts', lets: 'ts', parents: 'er', minutes: 'i', visits: 'ts', stands: 'ae',
+    ship: 'i', sit: 'i', big: 'i', city: 'i', busy: 'i', live: 'i', fish: 'i', expensive: 'i', kids: 'i', kid: 'i', his: 'i', gift: 'i', hit: 'i', will: 'i', still: 'i', little: 'i', listen: 'i', difficult: 'i', pick: 'i', milk: 'i',
+    sheep: 'i', see: 'i', seat: 'i', eat: 'i', meet: 'i', week: 'i', green: 'i', teacher: 'i', team: 'i', street: 'i', cleaned: 'i', read: 'i', please: 'i', easy: 'i', each: 'i', weekend: 'i', between: 'i', feet: 'i', need: 'i',
+    deep: 'i', keep: 'i', sleep: 'i', key: 'i', quickly: 'i', feel: 'i', season: 'i', trees: 'i', kilo: 'i',
+    bed: 'ae', pen: 'ae', best: 'ae', friend: 'ae', ten: 'ae', every: 'ae', many: 'ae', again: 'ae', felt: 'ae', bad: 'ae', man: 'ae', hat: 'ae', family: 'ae', dad: 'ae', happy: 'ae', saturday: 'er', stand: 'ae', animal: 'ae',
+    can: 'ae', apples: 'ae', bag: 'ae', cap: 'ae', map: 'ae', hand: 'ae', hang: 'ng', swept: 'ae', bread: 'ae', head: 'ae', sweater: 'ae', heavy: 'ae', said: 'ae', tell: 'ae', well: 'ae', help: 'ae', smell: 'ae', net: 'ae', let: 'ae', wet: 'ae',
+    this: 'dh', that: 'dh', mother: 'dh', father: 'dh', they: 'dh', there: 'dh', then: 'dh', together: 'dh', weather: 'dh', other: 'dh', brother: 'dh', another: 'dh', others: 'dh', without: 'au', them: 'dh', these: 'dh', those: 'ou',
+    sun: 'ssh', swim: 'i', sky: 'ai', small: 'aw', sunny: 'ssh', school: 'oo', shop: 'ssh', shirt: 'er', short: 'aw', shine: 'ai', shoes: 'ou', finish: 'ssh', because: 'ssh', ocean: 'ou', save: 'fv', same: 'ei', sea: 'i', sit: 'i', desk: 'ae', has: 'ae',
+    hi: 'ai', nice: 'ai', time: 'ai', bike: 'ai', life: 'ai', night: 'ai', friday: 'ai', china: 'ai', island: 'ai', mile: 'ai', kind: 'ai', buy: 'ai', high: 'ai', idea: 'ai', wide: 'ai', smile: 'ai', climb: 'ai', climbed: 'ai', fly: 'ai', my: 'ai', why: 'ai',
+    find: 'ai', child: 'ai', children: 'ai', fail: 'ai', tried: 'ai', hiking: 'ai', buying: 'ai', point: 'oi', kilometer: 'ai',
+    how: 'au', now: 'au', about: 'au', house: 'au', out: 'au', cloudy: 'au', down: 'au', town: 'au', flower: 'au', flowers: 'au', loud: 'au', mouth: 'au', round: 'au', ground: 'au', found: 'au', south: 'au', mountain: 'au',
+    proud: 'au', proudly: 'au', loudly: 'au', shout: 'au', count: 'au', thousand: 'au', around: 'au', trousers: 'au',
+    january: 'dg', june: 'dg', july: 'dg', job: 'dg', orange: 'oi', jacket: 'ae', subject: 'dg', festival: 'i', much: 'ts', jump: 'dg', large: 'ar', bridge: 'dg', join: 'oi', joke: 'ou', usually: 'dg', gym: 'i', page: 'dg', measure: 'dg',
+    world: 'er', bird: 'er', work: 'er', girl: 'er', turn: 'er', first: 'er', early: 'er', hamburger: 'er', often: 'ou', nurse: 'er', hurt: 'er', shirt: 'er', skirt: 'er', third: 'er', person: 'er', term: 'er', learn: 'er', heard: 'er',
+    service: 'er', desert: 'er', deserts: 'er', worker: 'er', driver: 'ai', doctor: 'er', farmer: 'ar', sister: 'er', word: 'er', homework: 'ou', yesterday: 'er', were: 'er',
+    hair: 'eir', pair: 'eir', careful: 'eir', care: 'eir', there: 'dh', where: 'eir', their: 'eir', everywhere: 'eir', share: 'eir', air: 'eir', near: 'eir', hear: 'eir', cheer: 'eir',
+    water: 'aw', walk: 'aw', always: 'aw', also: 'aw', talk: 'aw', august: 'aw', autumn: 'aw', draw: 'aw', strawberries: 'aw', bought: 'aw', thought: 'aw', corner: 'er', short: 'aw', more: 'aw', your: 'aw', sports: 'aw',
+    order: 'er', door: 'aw', floor: 'aw', important: 'aw', strawberries: 'aw',
+    star: 'ar', start: 'ar', dark: 'ar', laugh: 'ar', aunt: 'ar', last: 'ar', after: 'ar', past: 'ar', fast: 'ar', ask: 'ar', answer: 'ar', example: 'ar', half: 'ar', heart: 'ar', cart: 'ar', grass: 'ar', plant: 'ae', plants: 'ae',
+    catch: 'ch', chair: 'eir', cheap: 'i', watch: 'ch', picture: 'ch', chinese: 'ch', question: 'ch', which: 'i', chicken: 'ch', choose: 'oo', match: 'ae', march: 'ar', teach: 'i',
+    food: 'oo', moon: 'oo', cool: 'oo', pool: 'oo', room: 'oo', good: 'oo', cook: 'oo', book: 'oo', foot: 'oo', took: 'oo', rules: 'oo', true: 'oo', group: 'oo', through: 'oo', fruit: 'oo', juice: 'oo', suit: 'oo', who: 'oo',
+    shoe: 'ou', do: 'oo', to: 'oo', you: 'oo', afternoon: 'oo', soon: 'oo', football: 'oo', should: 'oo', put: 'oo', pull: 'oo', full: 'oo', push: 'oo', school: 'oo',
+    know: 'ou', no: 'ou', go: 'ou', so: 'ou', slow: 'ou', tomorrow: 'ou', coat: 'ou', boat: 'ou', snow: 'ou', low: 'ou', row: 'ou', grow: 'ou', show: 'ou', hello: 'ou', open: 'ou', old: 'ou', cold: 'ou', sold: 'ou', told: 'ou',
+    hold: 'ou', home: 'ou', note: 'ou', close: 'ou', clothes: 'ou', hope: 'ou', most: 'ou', post: 'ou', motor: 'ou', poster: 'ou', hero: 'ou', radio: 'ou', video: 'ou', those: 'ou',
+    boy: 'oi', toy: 'oi', joy: 'oi', noise: 'oi', noisy: 'oi', choice: 'oi', coin: 'oi', oil: 'oi', toilet: 'oi', enjoy: 'oi', voice: 'oi', avoid: 'oi',
+    six: 'ks', box: 'ks', fox: 'ks', text: 'ks', next: 'ks', exit: 'ks', exact: 'ks', excellent: 'ks', exercise: 'ks', extra: 'ks', excuse: 'ks', except: 'ks', exist: 'ks', explain: 'ei', explore: 'ou', express: 'er', boxes: 'ks',
+    sure: 'ua', pure: 'ua', cure: 'ua', poor: 'ua', tour: 'ua', tourist: 'ua', ensure: 'ua', secure: 'ua',
+    yes: 'yu', year: 'yu', young: 'yu', yellow: 'yu', yet: 'yu', yummy: 'i', union: 'yu', unit: 'i', use: 'oo', useful: 'oo', music: 'oo', museum: 'ou', student: 'oo', cute: 'oo', huge: 'yu', news: 'oo', new: 'oo', few: 'oo', newspaper: 'oo',
+    fine: 'ai', fan: 'ae', van: 'ae', save: 'fv', very: 'er', five: 'ai', phone: 'ou', photo: 'ou', enough: 'fv', tough: 'fv', give: 'i', gift: 'i', leave: 'i',
+    quick: 'i', quiet: 'ai', queen: 'i', quit: 'i', quite: 'ai'
   };
 
-  /* ---------- 10 个单元（对齐仁爱版初中教材单元） ---------- */
+  /* ---------- 12 个单元（仁爱版七上 Unit 1–6、七下 Unit 7–12） ---------- */
   const UNITS = [
+
+    /* ======================= 七年级上册 Unit 1–6 ======================= */
     {
-      id: 1, en: "Let's Be Friends!", zh: '让我们做朋友', topic: '打招呼与介绍自己',
-      goals: ['问候语', '介绍姓名', '介绍来自哪里'], ph: ['ng', 'ei', 'rl'],
-      expressions: ['Nice to meet you.', "I'm from Jinjiang.", 'I like playing basketball.', 'What about you?'],
+      id: 1, book: '七上', en: "Let's Be Friends!", zh: '让我们做朋友', topic: '打招呼与结交新朋友', func: 'Making a new friend', pron: '字母 A–Z',
+      goals: ['问候并介绍自己', '询问姓名、年龄、班级与来自哪里', '向别人介绍朋友'], ph: ['ng', 'ei', 'rl'],
+      expressions: ['Nice to meet you.', "I'm from Tianjin. And you?", "I'm in Class 6, Grade 7. Which class are you in?", "I'm twelve. How old are you?"],
       passage: {
         title: 'My New Friend',
-        text: "Hello! My name is Li Hua. I am twelve years old. I am in Class Two, Grade Seven. I have a new friend. His name is Tom. He is from England. We like playing basketball after school. On Sunday morning, we often read books in the library. Tom is friendly and helpful. I am happy to have a good friend like him."
+        text: "Hello! My name is Li Hua. I am twelve years old. I am in Class 6, Grade 7. I have a new friend. His name is Tom. He is from England. We like playing basketball after school. On Sunday morning, we often read books in the library. Tom is friendly and helpful. I am happy to have a new friend like him."
       },
       script: [
-        { ask: "Hi! I'm your English friend Ellen. 今天我们练习打招呼和介绍自己。Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready.", zh: '我准备好了。' } },
-        { ask: 'Great! Good morning! How are you today?', zh: '早上好！你今天好吗？', expect: ["i'm", 'im', 'fine', 'good', 'great', 'ok', 'okay', 'happy', 'well', 'tired', 'not bad'], starter: "You can say: I'm fine, thanks.", focus: { word: 'morning', ph: 'ng' }, teach: { en: "I'm fine, thanks. And you?", zh: '我很好，谢谢。你呢？' } },
-        { ask: "I'm glad to hear that. What's your name?", zh: '你叫什么名字？', expect: ['my name is', "i'm", 'im', "name's", 'names', 'call me', 'you can call'], starter: "You can say: My name is Chen Jie.", focus: { word: 'name', ph: 'ei' }, teach: { en: 'Nice to meet you.', zh: '很高兴认识你。' } },
-        { ask: 'Nice to meet you, too! Where are you from?', zh: '你来自哪里？', expect: ['from', 'china', 'beijing', 'jinjiang', 'quanzhou', 'fujian', 'live', 'i come'], starter: "You can say: I'm from Jinjiang.", focus: { word: 'from', ph: 'rl' }, teach: { en: "I'm from Jinjiang.", zh: '我来自晋江。' } },
-        { ask: 'Cool! Which class are you in?', zh: '你在哪个班？', expect: ['class', 'grade', 'seven', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', '\\d'], starter: "You can say: I'm in Class Six, Grade Seven.", focus: { word: 'class', ph: 'ts' }, teach: { en: "I'm in Class Six, Grade Seven.", zh: '我在七年级六班。' } },
-        { ask: 'Great! What do you like doing?', zh: '你喜欢做什么？', expect: ['like', 'love', 'enjoy', 'playing', 'reading', 'football', 'basketball', 'music', 'swimming', 'drawing', 'sing', 'danc', 'watch', 'run', 'game', 'bike', 'books'], starter: "You can say: I like playing basketball.", focus: { word: 'like', ph: 'ai' }, teach: { en: 'I like playing basketball.', zh: '我喜欢打篮球。' } },
-        { ask: 'Me too! Now you ask me a question. 你来问我一个问题吧！', zh: '轮到你提问', expect: ['what', 'how', 'where', 'who', 'why', 'do you', 'name', 'old', 'like', 'from', '\\?'], starter: 'You can ask: What do you like?', focus: null, teach: { en: 'What about you?', zh: '你呢？' } }
+        { ask: "Hi! I'm Ellen, your English friend. 今天我们跟着课本 Unit 1 练习打招呼和交朋友。Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's be friends!", zh: '我准备好了，我们做朋友吧！' } },
+        { ask: 'Great! Good morning! How are you today?', zh: '早上好！你今天好吗？', expect: ["i'm", 'im', 'fine', 'good', 'great', 'ok', 'okay', 'happy', 'well', 'not bad'], starter: "You can say: I'm fine, thanks.", focus: { word: 'morning', ph: 'ng' }, teach: { en: "I'm fine, thanks. And you?", zh: '我很好，谢谢。你呢？' } },
+        { ask: "I'm glad to hear that. What's your name?", zh: '你叫什么名字？', expect: ['my name is', "i'm", 'im', "name's", 'names', 'call me'], starter: "You can say: My name is Chen Jie.", focus: { word: 'name', ph: 'ei' }, teach: { en: 'Nice to meet you.', zh: '很高兴认识你。' } },
+        { ask: 'Nice to meet you, too! Where are you from?', zh: '你来自哪里？', expect: ["i'm", 'im', 'from', 'jinjiang', 'quanzhou', 'china', 'fujian', 'live'], starter: "You can say: I'm from Tianjin.", focus: { word: 'from', ph: 'rl' }, teach: { en: "I'm from Tianjin. And you?", zh: '我来自天津。你呢？' } },
+        { ask: 'Cool! Which class are you in?', zh: '你在哪个班？', expect: ['class', 'grade', '\\d', "i'm", 'im', 'in', 'six', 'seven', 'two', 'three', 'one', 'same'], starter: "You can say: I'm in Class 6, Grade 7.", focus: { word: 'class', ph: 'rl' }, teach: { en: "I'm in Class 6, Grade 7, too. We are classmates.", zh: '我也在七年级六班，我们是同班同学。' } },
+        { ask: 'We are in the same grade! How old are you?', zh: '你几岁了？', expect: ['\\d', 'twelve', 'thirteen', 'eleven', 'years', 'old', "i'm", 'im', 'am'], starter: "You can say: I'm twelve years old.", focus: { word: 'old', ph: 'ou' }, teach: { en: "I'm twelve years old.", zh: '我十二岁。' } },
+        { ask: 'Me too! Now you ask me a question. 你来问我一个问题吧！', zh: '轮到你提问', expect: ['what', 'how', 'where', 'who', 'why', 'do you', 'name', 'old', 'like', 'from', 'class', '\\?'], starter: 'You can ask: What do you like?', teach: { en: 'What about you?', zh: '你呢？' } }
       ]
     },
     {
-      id: 2, en: 'Meet My Family!', zh: '认识我的家人', topic: '家庭与家人',
-      goals: ['介绍家庭成员', '描述职业', '表达喜好'], ph: ['dh', 'ae', 'ei'],
-      expressions: ['There are four people in my family.', 'My father is a doctor.', 'She likes drawing pictures.', 'He works in a hospital.'],
+      id: 2, book: '七上', en: 'Meet My Family!', zh: '认识我的家人', topic: '家庭与家人', func: "A photo of Xiao Ya's family", pron: '/eɪ/ /æ/ /iː/ /e/ /p/ /b/ /t/ /d/ /k/ /ɡ/',
+      goals: ['介绍家庭成员', '询问职业与工作地点', '描述家人喜好'], ph: ['ei', 'ae', 'dh'],
+      expressions: ['Is this a photo of your family?', 'What does your father do?', 'Where does he work?', 'He is a worker in a big factory.'],
       passage: {
         title: 'My Family',
         text: "There are four people in my family: my father, my mother, my sister and me. My father is a doctor. He works in a hospital. My mother is a teacher. She teaches Chinese. My sister is eight years old. She likes drawing pictures. We often have dinner together and talk about our day. On weekends, we visit my grandparents. I love my family very much."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊家人。Are you ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, I'm ready.", teach: { en: "Let's talk about family.", zh: '我们聊聊家人吧。' } },
-        { ask: 'How many people are there in your family?', zh: '你家有几个人？', expect: ['three', 'four', 'five', 'six', 'seven', 'two', 'people', 'person', '\\d'], starter: 'You can say: There are four people in my family.', focus: { word: 'there', ph: 'dh' }, teach: { en: 'There are four people in my family.', zh: '我家有四口人。' } },
-        { ask: 'Nice! Who is he or she? Tell me about your father or mother.', zh: '介绍一下爸爸妈妈吧', expect: ['father', 'mother', 'dad', 'mom', 'daddy', 'mommy', 'parent', 'he', 'she', 'is a', 'works'], starter: 'You can say: My father is a doctor.', focus: { word: 'father', ph: 'dh' }, teach: { en: 'My father is a doctor.', zh: '我的爸爸是一名医生。' } },
-        { ask: 'Great! Where does he or she work?', zh: '他/她在哪里工作？', expect: ['hospital', 'school', 'shop', 'company', 'factory', 'works', 'in a', 'at home', 'farm', 'bank', 'office'], starter: 'You can say: He works in a hospital.', focus: { word: 'work', ph: 'er' }, teach: { en: 'He works in a hospital.', zh: '他在医院工作。' } },
-        { ask: 'I see. Do you have any brothers or sisters?', zh: '你有兄弟姐妹吗？', expect: ['yes', 'yeah', 'no', 'brother', 'sister', "don't", 'do not', 'have', 'one', 'two'], starter: "You can say: Yes, I have a sister.", focus: { word: 'brother', ph: 'dh' }, teach: { en: 'I have a little sister.', zh: '我有一个妹妹。' } },
-        { ask: 'Lovely! What does he or she like doing?', zh: '他/她喜欢做什么？', expect: ['like', 'likes', 'love', 'loves', 'enjoy', 'enjoys', 'drawing', 'playing', 'reading', 'watching', 'singing', 'dancing', 'swimming'], starter: 'You can say: She likes drawing pictures.', focus: { word: 'likes', ph: 'ai' }, teach: { en: 'She likes drawing pictures.', zh: '她喜欢画画。' } },
-        { ask: 'Wonderful! What do you usually do with your family on weekends?', zh: '周末你通常和家人做什么？', expect: ['go', 'visit', 'watch', 'play', 'have', 'eat', 'park', 'shopping', 'grandparents', 'dinner', 'together', 'movie', 'trip'], starter: 'You can say: We often visit my grandparents.', focus: null, teach: { en: 'We often visit my grandparents.', zh: '我们经常去看望爷爷奶奶。' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 2 聊聊家人。Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, let's talk about family.", teach: { en: "Let's talk about family.", zh: '我们来聊聊家人吧。' } },
+        { ask: 'Is this a photo of your family? How many people are there in your family?', zh: '你家有几个人？', expect: ['yes', 'yeah', 'there', 'are', 'three', 'four', 'five', 'six', 'seven', 'two', 'people', 'person', '\\d'], starter: 'You can say: Yes. There are four people in my family.', focus: { word: 'there', ph: 'dh' }, teach: { en: 'There are four people in my family.', zh: '我家有四口人。' } },
+        { ask: 'Nice! What does your father do?', zh: '你爸爸做什么工作？', expect: ['he', 'father', 'dad', 'is', 'a', 'teacher', 'doctor', 'driver', 'worker', 'nurse', 'cook', 'policeman', 'farmer', 'works', 'job'], starter: "You can say: He's a PE teacher.", focus: { word: 'father', ph: 'dh' }, teach: { en: "He's a PE teacher.", zh: '他是体育老师。' } },
+        { ask: 'Great! Where does he work?', zh: '他在哪里工作？', expect: ['hospital', 'school', 'shop', 'company', 'factory', 'works', 'in a', 'at home', 'farm', 'bank', 'office', 'restaurant', 'our'], starter: 'You can say: He works in our school.', focus: { word: 'works', ph: 'er' }, teach: { en: 'He works in our school.', zh: '他在我们学校工作。' } },
+        { ask: 'I see. What does your mother do?', zh: '你妈妈做什么工作？', expect: ['she', 'mother', 'mom', 'is', 'a', 'teacher', 'doctor', 'driver', 'worker', 'nurse', 'cook', 'works', 'factory', 'in a'], starter: "You can say: She is a worker in a big factory.", focus: { word: 'mother', ph: 'dh' }, teach: { en: 'She is a worker in a big factory.', zh: '她是一家大工厂的工人。' } },
+        { ask: 'Lovely! Do you often help your parents do chores?', zh: '你常帮父母做家务吗？', expect: ['yes', 'yeah', 'no', 'often', 'sometimes', 'usually', 'help', 'cook', 'cooking', 'clean', 'wash', 'dishes', "don't", 'do not'], starter: 'Yes, I often help my father do the cooking.', focus: { word: 'often', ph: 'ou' }, teach: { en: 'I often help my father do the cooking.', zh: '我经常帮爸爸做饭。' } },
+        { ask: 'Wonderful! What do you do with your family on weekends? Now you ask me about my family. 来问问我的家人吧！', zh: '轮到你提问', expect: ['what', 'how', 'who', 'do you', 'does', 'father', 'mother', 'family', 'weekend', '\\?'], starter: 'You can ask: What does your mother do?', teach: { en: 'We visit our grandparents and eat and talk together.', zh: '我们去看望爷爷奶奶，一起吃饭聊天。' } }
       ]
     },
     {
-      id: 3, en: 'Our Colorful School Life', zh: '丰富多彩的校园生活', topic: '学校生活与课程',
-      goals: ['介绍校园', '谈论科目', '描述课后活动'], ph: ['ssh', 'er', 'dg'],
-      expressions: ['My favorite subject is English.', 'We have many interesting clubs.', 'I often play basketball after class.', 'It is fun.'],
+      id: 3, book: '七上', en: 'Our Colorful School Life', zh: '丰富多彩的校园生活', topic: '学校生活与课程', func: 'Ways of coming to school', pron: '/aɪ/ /ɪ/ /f/ /v/ /s/ /z/ /h/ /r/ & Intonation',
+      goals: ['介绍科目与时间表', '谈论上学方式与频率', '描述失物招领'], ph: ['ai', 'i', 'fv'],
+      expressions: ["What's your favorite subject?", 'How do you usually come to school?', 'I often take the underground.', "It's 7:55. It's time for class."],
       passage: {
         title: 'Our School Life',
         text: "Our school is big and beautiful. There are three teaching buildings, a library and a large playground. We have many interesting subjects, such as English, music and art. My favorite subject is English because it is fun. After class, I often play basketball with my friends. We also have many clubs, like the singing club and the reading club. I love my school life."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊学校生活。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's talk about school.", zh: '我们聊聊学校吧。' } },
-        { ask: "So tell me, what's your favorite subject?", zh: '你最喜欢的科目是什么？', expect: ['english', 'math', 'maths', 'chinese', 'music', 'art', 'pe', 'science', 'history', 'geography', 'computer', 'favorite', 'subject', 'like'], starter: 'You can say: My favorite subject is English.', focus: { word: 'subject', ph: 'dg' }, teach: { en: 'My favorite subject is English.', zh: '我最喜欢的科目是英语。' } },
-        { ask: 'Nice choice! Why do you like it?', zh: '你为什么喜欢它？', expect: ['fun', 'interesting', 'because', 'like', 'teacher', 'easy', 'useful', 'cool', 'exciting', 'it is', "it's"], starter: "You can say: Because it's fun.", focus: { word: 'because', ph: 'ssh' }, teach: { en: "Because it's fun and useful.", zh: '因为它有趣又有用。' } },
-        { ask: 'I agree! What do you often do after class?', zh: '你课后经常做什么？', expect: ['play', 'basketball', 'football', 'read', 'library', 'club', 'run', 'sing', 'draw', 'friends', 'homework', 'game'], starter: 'I often play basketball after class.', focus: { word: 'often', ph: 'er' }, teach: { en: 'I often play basketball after class.', zh: '我课后经常打篮球。' } },
-        { ask: 'Sounds fun! Is your school big? What is in your school?', zh: '你的学校大吗？学校里有什么？', expect: ['big', 'small', 'beautiful', 'library', 'playground', 'building', 'classroom', 'garden', 'tree', 'yes', 'no'], starter: "You can say: Yes, it's big. There is a library.", focus: { word: 'school', ph: 'ssh' }, teach: { en: 'There is a big library in our school.', zh: '我们学校有一个大图书馆。' } },
-        { ask: 'Cool! Are you in any school clubs?', zh: '你参加学校社团了吗？', expect: ['yes', 'yeah', 'no', 'club', 'singing', 'reading', 'dancing', 'football', 'art', 'science', 'english', 'basketball'], starter: "You can say: Yes, I'm in the reading club.", focus: { word: 'club', ph: 'dg' }, teach: { en: "I'm in the reading club.", zh: '我参加了阅读社团。' } },
-        { ask: 'Awesome! Now ask me about my school day. 来问问我的学校生活吧！', zh: '轮到你提问', expect: ['what', 'how', 'where', 'when', 'do you', 'like', 'subject', '\\?'], starter: 'You can ask: What is your favorite subject?', focus: null, teach: { en: 'How about your school?', zh: '你的学校呢？' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 3 聊聊学校生活。Ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, let's talk about school.", teach: { en: "Let's talk about school.", zh: '我们来聊聊学校。' } },
+        { ask: "So tell me, what's your favorite subject?", zh: '你最喜欢的科目是什么？', expect: ['english', 'math', 'maths', 'chinese', 'music', 'art', 'pe', 'science', 'history', 'geography', 'biology', 'computer', 'favorite', 'subject', 'like', 'best'], starter: 'You can say: My favorite subject is English.', focus: { word: 'subject', ph: 'dg' }, teach: { en: 'My favorite subject is biology.', zh: '我最喜欢的科目是生物。' } },
+        { ask: 'Nice choice! When do you have it?', zh: '什么时候上这门课？', expect: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'morning', 'afternoon', 'today', 'at', "it's", 'oclock', '\\d', 'every', 'have'], starter: "You can say: It's at ten thirty on Monday.", focus: { word: 'thursday', ph: 'er' }, teach: { en: "It's at half past two on Thursday afternoon.", zh: '周四下午两点半。' } },
+        { ask: 'I agree! How do you usually come to school?', zh: '你通常怎么来学校？', expect: ['bus', 'bike', 'walk', 'on foot', 'car', 'underground', 'by', 'take', 'usually', 'often', 'always', 'sometimes', 'never', 'seldom', 'train', 'boat'], starter: 'You can say: I usually come to school on foot, sometimes by bike.', focus: { word: 'school', ph: 'ssh' }, teach: { en: 'I usually come to school on foot, sometimes by bike.', zh: '我通常步行来学校，有时骑车。' } },
+        { ask: 'Me too! How often do you go to the school club?', zh: '你多久去一次社团？', expect: ['every', 'once', 'twice', 'week', 'friday', 'tuesday', 'often', 'always', 'sometimes', 'never', 'club', "don't", 'not', 'art', 'pe', 'in'], starter: 'You can say: Every Friday, at three thirty-five in the afternoon.', focus: { word: 'friday', ph: 'ai' }, teach: { en: 'Every Friday, at three thirty-five in the afternoon.', zh: '每周五下午三点三十五分。' } },
+        { ask: "Sounds fun! Oh no, I can't find my schoolbag. Can you help me? What's in your schoolbag?", zh: '你书包里有什么？', expect: ['book', 'books', 'pen', 'pencil', 'ruler', 'ball', 'there', 'is', 'are', 'math', 'english', 'science', 'water', 'bottle', 'ping'], starter: 'You can say: There is a ping-pong ball and two books in it.', focus: { word: 'there', ph: 'dh' }, teach: { en: 'There is a ping-pong ball and two books in it.', zh: '里面有一个乒乓球和两本书。' } },
+        { ask: 'Found it! Thanks! Now ask me about my school day. 来问问我的学校生活吧！', zh: '轮到你提问', expect: ['what', 'how', 'when', 'do you', 'like', 'subject', '\\?'], starter: 'You can ask: What is your favorite subject?', teach: { en: "It's time for class. Let's go!", zh: '该上课了，我们走吧！' } }
       ]
     },
     {
-      id: 4, en: 'Fun in the Sun!', zh: '阳光下的乐趣', topic: '天气与户外活动',
-      goals: ['描述天气', '谈论户外活动', '表达建议'], ph: ['ssh', 'th', 'au'],
-      expressions: ["It's sunny today.", 'We swim in the pool.', "Let's go to the park.", 'What a wonderful day!'],
+      id: 4, book: '七上', en: 'Fun in the Sun!', zh: '阳光下的乐趣', topic: '季节、天气与户外运动', func: 'A phone call invitation', pron: '/əʊ/ /ɒ/ /ʌ/ /uː/ /ɑː/ /l/ /m/ /n/ /ŋ/ & Intonation',
+      goals: ['谈论季节与天气', '介绍户外运动', '打电话发出邀请'], ph: ['ou', 'oo', 'ng'],
+      expressions: ['Which season do you like best?', 'Because I can go swimming in summer.', "What's the weather like in summer?", "Why not join the football club?"],
       passage: {
         title: 'A Sunny Day',
         text: "It is a sunny day today. The sky is blue and the sun is bright. My friends and I go to the park by bike. We swim in the pool and play football on the grass. It is hot, so we drink a lot of water and sit under a tall tree. In the evening, we watch the sunset together. What a wonderful day!"
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊天气和户外活动。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's talk about the weather.", zh: '我们聊聊天气吧。' } },
-        { ask: "How's the weather today?", zh: '今天天气怎么样？', expect: ['sunny', 'rainy', 'cloudy', 'windy', 'hot', 'cold', 'cool', 'warm', 'fine', 'nice', 'snowy'], starter: "You can say: It's sunny today.", focus: { word: 'sunny', ph: 'ssh' }, teach: { en: "It's sunny and hot today.", zh: '今天阳光明媚，很热。' } },
-        { ask: 'Nice! What do you like to do on a sunny day?', zh: '晴天你喜欢做什么？', expect: ['swim', 'play', 'go', 'park', 'bike', 'football', 'run', 'walk', 'picnic', 'fly', 'kite', 'outside'], starter: 'I like to swim in the pool.', focus: { word: 'swim', ph: 'ssh' }, teach: { en: 'I like to swim in the pool.', zh: '我喜欢在游泳池游泳。' } },
-        { ask: "Sounds great! It's very hot today. What should we do?", zh: '今天很热，我们应该怎么做？', expect: ['drink', 'water', 'stay', 'hat', 'sunscreen', 'sit', 'tree', 'rest', 'should', "let's", 'shade', 'inside'], starter: "You can say: We should drink a lot of water.", focus: { word: 'should', ph: 'ssh' }, teach: { en: 'We should drink a lot of water.', zh: '我们应该多喝水。' } },
-        { ask: 'Good idea! Do you often go to the park?', zh: '你经常去公园吗？', expect: ['yes', 'yeah', 'no', 'often', 'sometimes', 'usually', 'every', 'week', 'park', 'go'], starter: 'You can say: Yes, I often go there with my friends.', focus: { word: 'often', ph: 'er' }, teach: { en: 'I often go there with my friends.', zh: '我经常和朋友们去那里。' } },
-        { ask: 'Fun! What do you do in the evening in summer?', zh: '夏天你晚上做什么？', expect: ['watch', 'walk', 'sunset', 'eat', 'play', 'talk', 'outside', 'cool', 'night', 'family', 'friends'], starter: 'We watch the sunset together.', focus: { word: 'sunset', ph: 'ssh' }, teach: { en: 'We watch the sunset together.', zh: '我们一起看日落。' } },
-        { ask: "Beautiful! Now it's your turn. Ask me about my favorite day. 来问问我吧！", zh: '轮到你提问', expect: ['what', 'how', 'when', 'where', 'do you', '\\?', 'like', 'favorite'], starter: 'You can ask: What do you do in summer?', focus: null, teach: { en: 'What a wonderful day!', zh: '多么美好的一天啊！' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 4 聊聊季节、天气和户外运动。Ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, let's talk about the weather.", teach: { en: "Let's talk about the weather.", zh: '我们来聊聊天气。' } },
+        { ask: 'Which season do you like best?', zh: '你最喜欢哪个季节？', expect: ['spring', 'summer', 'autumn', 'fall', 'winter', 'like', 'best', 'season'], starter: 'You can say: I like summer best.', focus: { word: 'season', ph: 'i' }, teach: { en: 'I like summer best.', zh: '我最喜欢夏天。' } },
+        { ask: 'Why do you like it?', zh: '为什么喜欢它？', expect: ['because', 'hot', 'cold', 'warm', 'cool', 'swim', 'swimming', 'snow', 'ski', 'play', 'can', 'holiday', 'beautiful', 'flowers'], starter: 'You can say: Because I can go swimming in summer.', focus: { word: 'swimming', ph: 'ng' }, teach: { en: 'Because I can go swimming in summer.', zh: '因为夏天我可以去游泳。' } },
+        { ask: "Great! What's the weather like today?", zh: '今天天气怎么样？', expect: ['sunny', 'rainy', 'cloudy', 'windy', 'hot', 'cold', 'warm', 'cool', 'snowy', "it's", 'it is', 'raining', 'rains', 'sometimes'], starter: "You can say: It's sunny and hot today.", focus: { word: 'weather', ph: 'dh' }, teach: { en: "It is hot. Sometimes it rains.", zh: '天气很热，有时下雨。' } },
+        { ask: "Nice day! Hi, this is Ellen. What are you doing?", zh: '（电话）你正在做什么？', expect: ["i'm", 'im', 'doing', 'playing', 'watching', 'reading', 'homework', 'football', 'basketball', 'nothing', 'am', 'putting'], starter: "You can say: I'm putting on my football shoes.", focus: { word: 'football', ph: 'oo' }, teach: { en: "I'm putting on my football shoes.", zh: '我正在穿足球鞋。' } },
+        { ask: 'Do you want to come and play football with me?', zh: '你想一起来踢足球吗？', expect: ['yes', 'sure', 'sorry', "can't", 'cannot', 'busy', 'homework', 'good at', 'not', 'join', 'love', 'like', 'ok', 'okay'], starter: "You can say: Sorry, I'm not really good at playing football.", focus: { word: 'join', ph: 'oi' }, teach: { en: 'Why not join the football club?', zh: '为什么不加入足球俱乐部呢？' } },
+        { ask: "Good for you! Now it's your turn. Call me and invite me to play. 来打电话邀请我吧！", zh: '轮到你提问', expect: ['hello', 'hi', 'this is', 'do you want', 'come', 'play', 'swim', '\\?'], starter: 'You can ask: Do you want to play basketball with me?', teach: { en: 'See you at the park!', zh: '公园见！' } }
       ]
     },
     {
-      id: 5, en: 'Love Mother Nature!', zh: '热爱大自然', topic: '自然与环保',
-      goals: ['描述自然景物', '谈论环保行动', '发出倡议'], ph: ['er', 'th', 'au'],
-      expressions: ['There are green mountains and clean rivers.', 'We should protect nature.', "Let's plant more trees.", 'Save every drop of water.'],
+      id: 5, book: '七上', en: 'Love Mother Nature!', zh: '热爱大自然', topic: '自然与环保', func: 'Facts about deserts', pron: '/ɑː/ /ɔː/ /ɜː/ /ə/ /θ/ /ð/ /ts/ /dz/ /w/ /j/ & Liaison',
+      goals: ['描述自然景观', '谈论动植物与环境', '用 can 说明能力与可能'], ph: ['ar', 'er', 'th'],
+      expressions: ["What's the climate like in deserts?", 'It is usually dry, because there is little rain.', 'Can animals and plants live in deserts?', 'Trees can bring us clean air.'],
       passage: {
         title: 'Mother Nature',
         text: "Nature is our good friend. There are green mountains, clean rivers and beautiful flowers around us. Birds sing in the trees and fish swim in the water. But sometimes people throw rubbish into the river and cut down trees. We should protect nature. Let's plant more trees, save water and keep our earth clean and green."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊大自然。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's start!", teach: { en: "Let's talk about nature.", zh: '我们聊聊大自然吧。' } },
-        { ask: 'What can you see in nature around us?', zh: '我们周围的自然里有什么？', expect: ['tree', 'flower', 'river', 'mountain', 'bird', 'fish', 'grass', 'sky', 'cloud', 'sun', 'animal', 'lake', 'sea'], starter: 'You can say: I can see trees and flowers.', focus: { word: 'trees', ph: 'er' }, teach: { en: 'There are green mountains and clean rivers.', zh: '有青山和清澈的河流。' } },
-        { ask: 'Lovely! Do you like birds? Can birds sing?', zh: '你喜欢鸟吗？鸟会唱歌吗？', expect: ['yes', 'yeah', 'no', 'like', 'love', 'sing', 'bird', 'they', 'can'], starter: "You can say: Yes, I like birds. They sing in the trees.", focus: { word: 'sing', ph: 'ng' }, teach: { en: 'Birds sing in the trees.', zh: '鸟儿在树上唱歌。' } },
-        { ask: 'But sometimes people do bad things to nature. What should we do to protect it?', zh: '我们应该怎样保护大自然？', expect: ['protect', 'plant', 'save', 'water', 'trees', 'rubbish', 'clean', 'should', "let's", 'not', 'cut', 'throw', 'recycle', 'keep'], starter: 'We should protect nature.', focus: { word: 'earth', ph: 'er' }, teach: { en: 'We should protect nature.', zh: '我们应该保护大自然。' } },
-        { ask: 'Great! How can we save water at home?', zh: '在家怎样节水？', expect: ['turn off', 'tap', 'shorter', 'shower', 'reuse', 'water', 'save', 'close', 'fix', 'less'], starter: "You can say: We can turn off the tap.", focus: { word: 'water', ph: 'au' }, teach: { en: 'Turn off the tap after use.', zh: '用完水后关掉水龙头。' } },
-        { ask: 'Well done! Will you plant trees with me this weekend?', zh: '这周末和我一起去种树好吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'love', 'like', 'will', "let's", 'good', 'idea', 'no', 'sorry', 'busy'], starter: "You can say: Yes, let's plant trees together!", focus: { word: 'plant', ph: 'ae' }, teach: { en: "Let's plant more trees.", zh: '我们多种些树吧。' } },
-        { ask: 'Wonderful! Now ask me how I protect nature. 来问我吧！', zh: '轮到你提问', expect: ['how', 'what', 'do you', 'why', '\\?', 'protect', 'save'], starter: 'You can ask: How do you protect nature?', focus: null, teach: { en: 'Save every drop of water.', zh: '节约每一滴水。' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 5 聊聊大自然。Ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, let's talk about nature.", teach: { en: "Let's talk about nature.", zh: '我们来聊聊大自然。' } },
+        { ask: 'What can we find in nature around us?', zh: '我们周围的自然里有什么？', expect: ['tree', 'trees', 'flower', 'flowers', 'river', 'mountain', 'bird', 'birds', 'fish', 'grass', 'sky', 'cloud', 'sun', 'animal', 'animals', 'lake', 'sea', 'forest', 'desert', 'see', 'find'], starter: 'You can say: There are green mountains and clean rivers.', focus: { word: 'trees', ph: 'i' }, teach: { en: 'There are green mountains and clean rivers.', zh: '有青山和清澈的河流。' } },
+        { ask: 'Lovely! What do you think of trees?', zh: '你觉得树怎么样？', expect: ['important', 'useful', 'clean', 'air', 'home', 'animals', 'fruit', 'paper', 'good', 'beautiful', 'give', 'make', 'nice', 'like', 'bring'], starter: 'You can say: Trees can bring us clean air.', focus: { word: 'trees', ph: 'i' }, teach: { en: 'Trees can bring us clean air.', zh: '树木能带给我们清洁的空气。' } },
+        { ask: 'Great! Can animals and plants live in deserts?', zh: '动植物能生活在沙漠里吗？', expect: ['yes', 'no', 'can', "can't", 'cannot', 'some', 'camels', 'plants', 'live', 'they'], starter: 'You can say: Yes, they can. Deserts are home to some animals and plants.', focus: { word: 'they', ph: 'dh' }, teach: { en: 'Yes, they can. Deserts are home to some animals and plants.', zh: '可以。沙漠是一些动植物的家园。' } },
+        { ask: "Right! What's the climate like in deserts?", zh: '沙漠的气候怎么样？', expect: ['dry', 'hot', 'cold', 'rain', 'little', 'windy', 'sunny', 'warm', 'winter', 'summer', 'climate', 'usually'], starter: 'You can say: It is usually dry, because there is little rain.', focus: { word: 'deserts', ph: 'er' }, teach: { en: 'It is usually dry, because there is little rain.', zh: '通常很干燥，因为很少下雨。' } },
+        { ask: 'Yes. How do people get water in deserts?', zh: '沙漠里的人怎么获得水？', expect: ['lake', 'lakes', 'near', 'live', 'underground', 'well', 'river', 'get', 'dig', "don't", 'know', 'not', 'buy', 'truck'], starter: 'You can say: People usually live near the lakes.', focus: { word: 'deserts', ph: 'ar' }, teach: { en: 'People usually live near the lakes.', zh: '人们通常住在湖泊附近。' } },
+        { ask: 'Interesting! Now ask me what I can find in nature. 来问我吧！', zh: '轮到你提问', expect: ['what', 'can', 'do you', '\\?', 'find', 'see', 'like', 'think'], starter: 'You can ask: What do you think of trees?', teach: { en: 'Save every drop of water.', zh: '节约每一滴水。' } }
       ]
     },
     {
-      id: 6, en: 'Celebrating the Big Days', zh: '庆祝重要节日', topic: '节日与庆祝',
-      goals: ['谈论节日时间', '描述节日活动', '表达感受'], ph: ['dg', 'th', 'ae'],
-      expressions: ['The Spring Festival is in January or February.', 'We have a big dinner.', 'Children get lucky money.', 'Everyone has a good time.'],
+      id: 6, book: '七上', en: 'Celebrating the Big Days', zh: '庆祝重要节日', topic: '节日与庆祝', func: 'Tomb-sweeping Day', pron: '/aʊ/ /ɔɪ/ /ɪə/ /eə/ /ʊə/ /tr/ /dr/ /ʃ/ /ʒ/ /tʃ/ /dʒ/ & Liaison',
+      goals: ['介绍中外节日', '描述节日活动', '发出与回应邀请'], ph: ['au', 'oi', 'eir'],
+      expressions: ['Can you go swimming with me?', "I'm sorry, I can't. I'm busy now.", 'It is an important festival in China.', 'We tidy up the tombs and put some flowers there.'],
       passage: {
         title: 'The Spring Festival',
         text: "The Spring Festival is the most important festival in China. It usually comes in January or February. Before the festival, people clean their houses and buy a lot of food. On New Year's Eve, families get together and have a big dinner. Children are very happy because they can get lucky money from their parents. Everyone has a good time during the festival."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊节日。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's talk about festivals.", zh: '我们聊聊节日吧。' } },
-        { ask: "What's your favorite festival?", zh: '你最喜欢的节日是什么？', expect: ['spring festival', 'new year', 'christmas', 'mid-autumn', 'dragon boat', 'national day', 'birthday', 'children', 'festival', 'holiday', 'like'], starter: 'You can say: My favorite festival is the Spring Festival.', focus: { word: 'festival', ph: 'dg' }, teach: { en: 'My favorite festival is the Spring Festival.', zh: '我最喜欢的节日是春节。' } },
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 6 聊聊节日。Ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, let's talk about festivals.", teach: { en: "Let's talk about festivals.", zh: '我们来聊聊节日。' } },
+        { ask: "What's your favorite festival?", zh: '你最喜欢的节日是什么？', expect: ['spring festival', 'new year', 'christmas', 'mid-autumn', 'dragon boat', 'national', 'birthday', 'children', 'festival', 'holiday', 'like', 'qingming', 'tomb'], starter: 'You can say: My favorite festival is the Spring Festival.', focus: { word: 'festival', ph: 'i' }, teach: { en: 'My favorite festival is the Spring Festival.', zh: '我最喜欢的节日是春节。' } },
         { ask: 'Great! When is the Spring Festival?', zh: '春节是什么时候？', expect: ['january', 'february', 'winter', 'month', 'comes', 'usually', 'year', '\\d'], starter: "It's in January or February.", focus: { word: 'january', ph: 'dg' }, teach: { en: 'It is in January or February.', zh: '它在一月或二月。' } },
-        { ask: 'Right! What do people do before the festival?', zh: '人们节前做什么？', expect: ['clean', 'buy', 'food', 'decorate', 'shop', 'house', 'clothes', 'prepare', 'visit', 'couplets', 'gifts'], starter: 'They clean their houses and buy food.', focus: { word: 'month', ph: 'th' }, teach: { en: 'People clean their houses.', zh: '人们打扫房子。' } },
-        { ask: 'Nice! What do families do on New Year\'s Eve?', zh: '除夕夜家人做什么？', expect: ['dinner', 'eat', 'together', 'get together', 'watch', 'tv', 'talk', 'stay', 'dumplings', 'family', 'have'], starter: 'They have a big dinner together.', focus: { word: 'together', ph: 'dh' }, teach: { en: 'We have a big dinner together.', zh: '我们一起吃年夜饭。' } },
-        { ask: 'Yummy! Why are children happy during the Spring Festival?', zh: '为什么孩子们在春节很开心？', expect: ['lucky money', 'money', 'gifts', 'presents', 'new clothes', 'games', 'play', 'eat', 'because', 'happy', 'red', 'envelopes'], starter: 'Because they can get lucky money.', focus: { word: 'they', ph: 'dh' }, teach: { en: 'Children get lucky money.', zh: '孩子们会收到压岁钱。' } },
-        { ask: 'Wonderful! Now ask me about my favorite festival. 来问我吧！', zh: '轮到你提问', expect: ['what', 'which', 'when', 'do you', '\\?', 'favorite', 'festival'], starter: 'You can ask: What is your favorite festival?', focus: null, teach: { en: 'Everyone has a good time.', zh: '大家都玩得很开心。' } }
+        { ask: 'Right! What do people do before the festival?', zh: '人们节前做什么？', expect: ['clean', 'buy', 'food', 'decorate', 'shop', 'house', 'clothes', 'prepare', 'visit', 'couplets', 'gifts', 'they'], starter: 'They clean their houses and buy food.', focus: { word: 'they', ph: 'dh' }, teach: { en: 'People clean their houses and buy a lot of food.', zh: '人们打扫房子，买很多食物。' } },
+        { ask: "Nice! Tomb-sweeping Day is coming. Can you go on a family hiking with me that day?", zh: '清明节那天能和我一起去家庭远足吗？', expect: ['yes', 'sure', 'sorry', "can't", 'cannot', 'busy', 'love', 'ok', 'okay', 'why', 'what', 'when', 'afraid'], starter: "You can say: I'm sorry, I can't. I'm busy now.", focus: { word: 'hiking', ph: 'ai' }, teach: { en: "I'm sorry, I can't. I'm busy now.", zh: '对不起，我现在很忙。' } },
+        { ask: "What are you doing that day?", zh: '那天你正在做什么？', expect: ["i'm", 'im', 'buying', 'visiting', 'tidying', 'putting', 'flowers', 'tombs', 'going', 'doing', 'helping', 'with', 'am'], starter: 'You can say: We tidy up the tombs and put some flowers there.', focus: { word: 'flowers', ph: 'au' }, teach: { en: 'We tidy up the tombs and put some flowers there.', zh: '我们打扫墓地并在那里放些鲜花。' } },
+        { ask: 'I see. It is a festival to remember your late family members. Now ask me about my favorite festival. 来问我吧！', zh: '轮到你提问', expect: ['what', 'which', 'when', 'do you', '\\?', 'favorite', 'festival'], starter: 'You can ask: What is your favorite festival?', teach: { en: 'Everyone has a good time.', zh: '大家都玩得很开心。' } }
+      ]
+    },
+
+    /* ======================= 七年级下册 Unit 7–12 ======================= */
+    {
+      id: 7, book: '七下', en: 'Being a Smart Shopper', zh: '做聪明的消费者', topic: '购物与理性消费', func: "Li Xiang's online shopping experience", pron: '/eɪ/ /eə/ /ɑː/ /ɔː/ silent b, c /s/ /k/ & Liaison',
+      goals: ['谈论购物地点与需求', '用 how many / how much 询问数量与价格', '学会列购物清单、理性花钱'], ph: ['ei', 'eir', 'aw'],
+      expressions: ['How much is it? / How much are they?', 'How many ... do we need? / How much ... do we need?', 'I need to buy two bottles.', "It's too expensive for me. / It's on sale."],
+      passage: {
+        title: "Xiao Ya's Shopping List",
+        text: "Xiao Ya is a smart shopper. Every Sunday, she goes to the supermarket with her mother. Before shopping, she always makes a shopping list. This week, they need two bags of salt, three kilos of strawberries and some coffee. Xiao Ya checks the prices carefully. The strawberries are on sale, so they are cheap. Her mother wants to buy a nice sweater, but it is 180 yuan. It is too expensive, and she doesn't really need it. So she decides not to buy it. Xiao Ya says, 'We only buy things on the list.' In this way, they save a lot of money."
+      },
+      script: [
+        { ask: "Hi! I'm Ellen, your English friend. 今天我们跟着课本 Unit 7 聊聊购物 —— Being a Smart Shopper. Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's go shopping!", zh: '我准备好了，我们去购物吧！' } },
+        { ask: 'First, do you often go shopping? Where do you usually shop?', zh: '你常购物吗？通常在哪里买？', expect: ['yes', 'yeah', 'no', 'often', 'sometimes', 'usually', 'supermarket', 'mall', 'market', 'shop', 'store', 'online', 'bookstore', 'with my'], starter: 'You can say: Yes, I often go to the supermarket with my mother.', focus: { word: 'shopping', ph: 'ng' }, teach: { en: 'I like going to the shopping mall with my friends.', zh: '我喜欢和朋友去购物中心。' } },
+        { ask: 'Nice! This Sunday I want to make a shopping list. What do we need to buy?', zh: '我们需要买什么？', expect: ['need', 'buy', 'milk', 'salt', 'coffee', 'fruit', 'apple', 'apples', 'bread', 'chicken', 'tofu', 'watermelon', 'carrot', 'strawberr', 'cabbage', 'egg', 'banana', 'some', 'we'], starter: 'You can say: We need some milk, salt and apples.', focus: { word: 'need', ph: 'ei' }, teach: { en: 'We need some salt, coffee and strawberries.', zh: '我们需要盐、咖啡和草莓。' } },
+        { ask: 'Good idea! How many apples do we need? And how much milk?', zh: '可数名词用 how many，不可数用 how much', expect: ['two', 'three', 'four', 'five', 'six', 'kilo', 'bag', 'bottle', 'some', 'much', 'many', '\\d', 'a'], starter: 'You can say: We need two kilos of apples and three bottles of milk.', focus: { word: 'apples', ph: 'ae' }, teach: { en: 'We need two kilos of apples and three bottles of milk.', zh: '我们需要两千克苹果和三瓶牛奶。' } },
+        { ask: 'Great! Look, the strawberries are on sale. How much is a kilo of strawberries?', zh: '草莓多少钱一千克？', expect: ['yuan', '\\d', "it's", 'it is', 'is', 'cheap', 'expensive', 'only', 'about'], starter: "You can say: It's only ten yuan.", focus: { word: 'strawberries', ph: 'aw' }, teach: { en: "It's only ten yuan a kilo. What a good price!", zh: '一千克只要十元，真划算！' } },
+        { ask: "What a good price! Now my mother wants a sweater. It is 180 yuan. Is it cheap or expensive? Should she buy it?", zh: '便宜还是贵？该买吗？', expect: ['cheap', 'expensive', 'too', 'dear', 'should', "shouldn't", 'yes', 'no', 'need', "doesn't", 'not', 'buy', 'wait', 'sale'], starter: "You can say: It's too expensive. She doesn't really need it.", focus: { word: 'expensive', ph: 'i' }, teach: { en: "It's too expensive for me. I'll wait for a sale.", zh: '对我来说太贵了，我等打折再买。' } },
+        { ask: "You are a smart shopper! Now it's your turn. Ask me the price of something. 来问问我价格吧！", zh: '轮到你提问', expect: ['how much', 'how many', 'price', '\\?', 'is it', 'are they', 'cost'], starter: 'You can ask: How much is the cap?', teach: { en: 'How much are these cotton socks?', zh: '这双棉袜多少钱？' } }
       ]
     },
     {
-      id: 7, en: 'Being a Smart Shopper', zh: '做聪明的购物者', topic: '购物与价格',
-      goals: ['询问价格', '比较价格', '表达贵贱'], ph: ['ei', 'i', 'au'],
-      expressions: ['How much is the T-shirt?', 'It is too expensive.', 'It is only one hundred yuan.', 'A smart shopper compares prices.'],
+      id: 8, book: '七下', en: 'Our Blue Planet', zh: '我们的蓝色星球', topic: '水与节约用水', func: "Let's save water", pron: '/ɔː/ /ɑː/ /ɒ/ /tʃ/ /dʒ/ /ɡ/ /f/ /t/ & Intonation',
+      goals: ['谈论著名水域与数字信息', '说明水的重要性', '用祈使句提出节水建议'], ph: ['aw', 'ar', 'ch'],
+      expressions: ['How long is it? / How wide is it?', "It's 5,464 kilometers long.", 'We can only use about 1% of the water on the earth.', "Let's save every drop of water."],
       passage: {
-        title: 'A Smart Shopper',
-        text: "Last Sunday, I went shopping with my mother. We wanted to buy a T-shirt for my father. In the first shop, the T-shirt was two hundred yuan. It was too expensive. Then we went to another shop. The same T-shirt was only one hundred and twenty yuan there. So we bought it. My mother says a smart shopper always compares the prices before buying things."
+        title: 'The Yellow River and Water',
+        text: "Look at the map. This long river is the Yellow River. It is 5,464 kilometers long. It runs through northern China, and at some places it is as wide as about 20 kilometers. We call it a mother river of China. Water is very important to us. Most of our body is water, and we need to drink water every day. We also use water to cook, wash and clean. But we can only use about one percent of the water on the earth. The rest is all sea water or ice. So let's save every drop of water: turn off the tap, take a short shower and never litter in rivers or lakes."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊购物。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's go shopping!", zh: '我们去购物吧！' } },
-        { ask: 'Do you like shopping? What do you often buy?', zh: '你喜欢购物吗？常买什么？', expect: ['yes', 'yeah', 'no', 'like', 'love', 'buy', 'clothes', 'books', 'food', 'snacks', 'shoes', 'toys', 'pens', 'school', 'things'], starter: "You can say: Yes, I often buy books.", focus: { word: 'buy', ph: 'ai' }, teach: { en: 'I often buy books and snacks.', zh: '我经常买书和零食。' } },
-        { ask: 'Nice! How do you ask the price in English?', zh: '怎么用英语问价格？', expect: ['how much', 'price', 'how many', 'cost', 'money', 'yuan'], starter: 'You can ask: How much is it?', focus: { word: 'much', ph: 'dg' }, teach: { en: 'How much is the T-shirt?', zh: '这件T恤多少钱？' } },
-        { ask: 'Exactly! The T-shirt is two hundred yuan. Is it cheap or expensive?', zh: '这件T恤200元，便宜还是贵？', expect: ['expensive', 'cheap', 'dear', 'too', 'very', 'cost', 'much', 'high', 'low'], starter: "You can say: It's too expensive.", focus: { word: 'expensive', ph: 'i' }, teach: { en: 'It is too expensive.', zh: '它太贵了。' } },
-        { ask: 'Yes, it is! What will a smart shopper do?', zh: '聪明的购物者会怎么做？', expect: ['compare', 'another', 'shop', 'cheaper', 'look', 'wait', 'sale', 'discount', 'price', 'check', 'go to'], starter: "You can say: Let's go to another shop.", focus: { word: 'another', ph: 'dh' }, teach: { en: "Let's go to another shop.", zh: '我们去另一家店吧。' } },
-        { ask: 'Smart! What do you usually do before buying something?', zh: '买东西前你通常做什么？', expect: ['compare', 'check', 'look', 'ask', 'think', 'save', 'money', 'price', 'ask my mother', 'list', 'plan'], starter: 'I compare the prices first.', focus: { word: 'prices', ph: 'ai' }, teach: { en: 'I compare the prices first.', zh: '我先比较价格。' } },
-        { ask: 'Excellent! Now ask me the price of something. 来问问我价格吧！', zh: '轮到你提问', expect: ['how much', 'price', 'cost', '\\?', 'how many'], starter: 'You can ask: How much is the bag?', focus: null, teach: { en: 'It is only fifty yuan.', zh: '它只要五十元。' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 8 聊聊水和我们的蓝色星球 —— Our Blue Planet. Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's save water!", zh: '我准备好了，我们一起节约用水吧！' } },
+        { ask: 'Look at this river on the map. It is very long. What do you know about the Yellow River?', zh: '你对黄河了解多少？', expect: ['river', 'long', 'yellow', 'china', 'mother', 'kilometer', 'wide', 'know', 'it'], starter: 'You can say: It is a mother river of China.', focus: { word: 'river', ph: 'rl' }, teach: { en: 'We call it a mother river of China.', zh: '我们称它为中国的母亲河。' } },
+        { ask: "Yes! It's 5,464 kilometers long. Can you tell me more? How wide is it at some places?", zh: '它有多宽？', expect: ['wide', 'kilometer', '\\d', 'about', 'twenty', 'meter', "don't", 'not', 'know'], starter: 'You can say: It is as wide as about 20 kilometers.', focus: { word: 'wide', ph: 'ai' }, teach: { en: 'It is as wide as about 20 kilometers at some places.', zh: '有些地方宽达约 20 千米。' } },
+        { ask: 'That is amazing! Now tell me, where does water come from?', zh: '水从哪里来？', expect: ['rain', 'sky', 'cloud', 'river', 'ocean', 'sea', 'ground', 'under', 'comes', 'from', 'lake', 'everywhere'], starter: 'You can say: Water is under the ground, in the ocean and in the sky.', focus: { word: 'water', ph: 'aw' }, teach: { en: 'Water is under the ground, in the ocean and in the sky.', zh: '水在地下、海洋里和天空中。' } },
+        { ask: 'Right. Water is everywhere. Why is water important to us?', zh: '为什么水对我们很重要？', expect: ['drink', 'need', 'important', 'live', 'life', 'body', 'plant', 'animal', 'grow', 'use', 'every', 'day', 'without'], starter: 'You can say: We need to drink water every day.', focus: { word: 'everywhere', ph: 'eir' }, teach: { en: 'We need to drink water every day.', zh: '我们每天都需要喝水。' } },
+        { ask: 'Yes. But we can only use about one percent of the water on the earth. What can we do to save water?', zh: '我们能做什么来节水？', expect: ['save', 'turn off', 'tap', 'short', 'shower', 'reuse', 'again', "don't", 'litter', 'waste', 'must', 'should', 'close', 'every', 'drop', 'keep', 'clean'], starter: 'You can say: We should turn off the tap and reuse water.', focus: { word: 'should', ph: 'oo' }, teach: { en: 'Turn off the tap when you brush your teeth.', zh: '刷牙时把水龙头关掉。' } },
+        { ask: 'Great ideas! Now you ask me a question about water. 来问问老师怎么节水吧！', zh: '轮到你提问', expect: ['how', 'what', 'why', 'should', 'can', '\\?', 'save', 'water'], starter: 'You can ask: How can we save water at home?', teach: { en: 'Every drop counts.', zh: '每一滴水都很重要。' } }
       ]
     },
     {
-      id: 8, en: 'Our Blue Planet', zh: '我们的蓝色星球', topic: '地球与水资源',
-      goals: ['描述地球', '谈论水资源', '提出节水建议'], ph: ['ai', 'th', 'er'],
-      expressions: ['The earth looks like a blue ball.', 'The Pacific Ocean is the largest ocean.', 'We must save water.', 'Turn off the tap.'],
+      id: 9, book: '七下', en: 'From Here to There', zh: '从这里到那里', topic: '地点方位与问路', func: 'How to get to the Jianguo Hotel', pron: '/iː/ /e/ /eɪ/ /aɪ/ /ɪə/ silent h, /dʒ/ /ŋk/, Liaison & Stress',
+      goals: ['描述地点方位', '礼貌问路并指路', '用一般过去时叙述出行经历'], ph: ['i', 'ae', 'ai'],
+      expressions: ['Excuse me, is there a bank near here?', "It's next to / across from / between ...", 'How can I get to ...? / Could you show me the way to ...?', 'Go along the road until you get to the first crossing. Turn left and walk on.'],
       passage: {
-        title: 'Our Blue Planet',
-        text: "The earth looks like a big blue ball from space. That is because most of it is covered by water. The Pacific Ocean is the largest ocean in the world. Water is important to all living things. However, we can't use most of the water in the world because it is sea water. So we must save every drop of water in our daily life."
+        title: 'An Unforgettable Trip',
+        text: "Last Sunday, Li Xiang went mountain climbing with his classmates. The night before, he checked the weather to make sure it was a fine day. He prepared some bread and water, and he also took a map in his bag. In the morning, they got to the foot of the mountain by bus. At first, they didn't know the way, so they asked a man near the first crossing. 'Go along this road until you get to the bridge. Turn right and walk on,' the man said. They followed the map and found the way at last. It was a long day, but everyone was very happy."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊地球和水。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's talk about the earth.", zh: '我们聊聊地球吧。' } },
-        { ask: 'What does the earth look like from space?', zh: '从太空看地球像什么？', expect: ['blue', 'ball', 'planet', 'round', 'looks', 'like', 'water', 'beautiful'], starter: "You can say: It looks like a blue ball.", focus: { word: 'earth', ph: 'er' }, teach: { en: 'The earth looks like a blue ball.', zh: '地球看起来像一个蓝色的球。' } },
-        { ask: 'Right! Why does it look blue?', zh: '为什么看起来是蓝色的？', expect: ['water', 'sea', 'ocean', 'covered', 'because', 'river', 'blue', 'most'], starter: "You can say: Because most of it is water.", focus: { word: 'because', ph: 'ssh' }, teach: { en: 'Most of the earth is covered by water.', zh: '地球大部分被水覆盖。' } },
-        { ask: 'Great! Do you know the largest ocean in the world?', zh: '你知道世界上最大的海洋吗？', expect: ['pacific', 'ocean', 'atlantic', 'indian', 'sea', 'largest', 'biggest'], starter: "You can say: The Pacific Ocean.", focus: { word: 'ocean', ph: 'ssh' }, teach: { en: 'The Pacific Ocean is the largest ocean.', zh: '太平洋是最大的海洋。' } },
-        { ask: 'Exactly! Can we use sea water to drink?', zh: '我们能喝海水吗？', expect: ['no', "can't", 'cannot', 'not', 'salty', 'salt', 'too', 'drink'], starter: "You can say: No, we can't.", focus: { word: "can't", ph: 'ae' }, teach: { en: "No, we can't. It's too salty.", zh: '不能，它太咸了。' } },
-        { ask: 'Right. So what should we do to save water?', zh: '我们应该怎样节水？', expect: ['save', 'turn off', 'tap', 'shorter', 'shower', 'reuse', 'again', 'not', 'waste', 'every', 'drop', 'must', 'should'], starter: 'We must save every drop of water.', focus: { word: 'must', ph: 'dg' }, teach: { en: 'We must save every drop of water.', zh: '我们必须节约每一滴水。' } },
-        { ask: 'Perfect! Now ask me how to save water at home. 来问我吧！', zh: '轮到你提问', expect: ['how', 'what', 'should', 'can', '\\?', 'save', 'water'], starter: 'You can ask: How can we save water?', focus: null, teach: { en: 'Turn off the tap.', zh: '关掉水龙头。' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 9 学问路 —— From Here to There. Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's go!", zh: '我准备好了，出发吧！' } },
+        { ask: 'Excuse me! I am new here. Is there a bank near our school?', zh: '附近有银行吗？', expect: ['yes', 'there', 'is', 'no', "isn't", 'bank', 'near', 'next', 'on', 'road', 'street'], starter: "Yes, there is. It's next to the bookstore.", focus: { word: 'there', ph: 'dh' }, teach: { en: "Yes, there is. It's on Huaihai Road.", zh: '有，在淮海路。' } },
+        { ask: 'Thank you! And where is the supermarket?', zh: '超市在哪里？', expect: ['next to', 'across', 'between', 'corner', 'on', 'street', 'road', "it's", 'it is', 'behind', 'beside', 'near', 'opposite'], starter: "You can say: It's across from the bookstore.", focus: { word: 'street', ph: 'i' }, teach: { en: "It's between the gym and the supermarket.", zh: '它在健身房和超市之间。' } },
+        { ask: 'Got it. How can I get to the Jianguo Hotel from here?', zh: '我怎么去建国饭店？', expect: ['go', 'along', 'turn', 'left', 'right', 'crossing', 'walk', 'take', 'bus', 'underground', 'straight', 'until', 'past', 'bridge', 'get off'], starter: 'You can say: Go along this road and turn left at the first crossing.', focus: { word: 'right', ph: 'rl' }, teach: { en: 'Go along Huanghe Road until you get to the first crossing. Turn left and walk on.', zh: '沿黄河路走到第一个路口，左转继续走。' } },
+        { ask: 'Thank you! It sounds far. How far is it, and how long does it take?', zh: '有多远？要多久？', expect: ['kilometer', 'meter', 'far', 'about', '\\d', 'minute', 'hour', 'take', 'takes', 'long', 'walk'], starter: 'You can say: It takes about ten minutes on the underground.', focus: { word: 'minutes', ph: 'i' }, teach: { en: 'It takes ten minutes on the underground and twenty minutes on the bus.', zh: '坐地铁十分钟，坐公交二十分钟。' } },
+        { ask: 'Thanks a lot! By the way, I went mountain climbing last Sunday. What did you do last weekend? 注意用过去式回答。', zh: '上周末你做什么了？', expect: ['went', 'visited', 'played', 'watched', 'helped', 'cleaned', 'did', 'was', 'were', 'stayed', 'climbed', 'took', 'read', 'had', 'go', 'do', 'visit', 'play', 'watch', 'at home'], starter: 'You can say: I visited my grandparents with my family.', focus: { word: 'last', ph: 'ar' }, teach: { en: 'I took a map and checked the weather before the trip.', zh: '出发前我带了地图并查了天气。' } },
+        { ask: 'Sounds fun! Now it is your turn. You are lost. Ask me the way to the cinema. 来问问我怎么去电影院吧！', zh: '轮到你提问', expect: ['how', 'where', 'which', 'way', '\\?', 'get', 'go', 'excuse'], starter: 'You can ask: Excuse me, how can I get to the cinema?', teach: { en: "Go past the first crossing. You can't miss it.", zh: '穿过第一个路口，你不会错过的。' } }
       ]
     },
     {
-      id: 9, en: 'From Here to There', zh: '从这里到那里', topic: '交通与问路',
-      goals: ['描述出行方式', '指路问路', '表达距离'], ph: ['rl', 'dh', 'ts'],
-      expressions: ['I go to school by bike.', 'Turn left at the second crossing.', "It's about three kilometers away.", 'It takes me fifteen minutes.'],
+      id: 10, book: '七下', en: 'Lending a Helping Hand', zh: '伸出援助之手', topic: '社区服务与志愿活动', func: "Xiao Ya's helping hand", pron: '/ɜː/ /ɪə/ /eə/ /juː/ /aɪ/ /ɪŋ/ /f/ /kw/ & Stress',
+      goals: ['谈论志愿活动', '礼貌请求与提供帮助', '用一般过去时叙述经历'], ph: ['er', 'eir', 'ng'],
+      expressions: ["Could you help me? / Sure. What's up?", 'I took part in a volunteer activity.', 'May I use your phone to call ...?', "That's very kind of you. / You're welcome."],
       passage: {
-        title: 'From Home to School',
-        text: "My home is about three kilometers away from school. Every day, I go to school by bike. First, I ride along Garden Street and turn left at the second crossing. Then I go across the bridge. The school is on the right, next to a big bookstore. It takes me about fifteen minutes to get there. Sometimes I take a bus when it rains."
+        title: 'A Helping Hand in Our Community',
+        text: "Last Saturday, Zhao Jie moved to a new community with his family. At first, he didn't know anybody there. On Sunday morning, he couldn't find the way to the gym, so he asked a neighbor, Mr. Wang. Mr. Wang showed him the way and also told him about the community activities. In the afternoon, Zhao Jie joined a volunteer activity to clean up the park. He worked with his neighbors for two hours. They picked up the waste, and Zhao Jie helped an old lady carry a heavy box home. He was a little tired, but he felt very happy. Now he loves his new community. People there are always ready to help each other."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊出行和问路。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's talk about ways to travel.", zh: '我们聊聊出行方式吧。' } },
-        { ask: 'How do you go to school every day?', zh: '你每天怎么上学？', expect: ['bike', 'walk', 'bus', 'car', 'on foot', 'subway', 'by', 'ride', 'take', 'school'], starter: 'You can say: I go to school by bike.', focus: { word: 'ride', ph: 'rl' }, teach: { en: 'I go to school by bike.', zh: '我骑自行车上学。' } },
-        { ask: 'Nice! How far is it from your home to school?', zh: '从家到学校有多远？', expect: ['kilometer', 'meter', 'minute', 'walk', 'far', 'near', 'about', '\\d', 'away', 'close'], starter: "It's about two kilometers.", focus: { word: 'kilometers', ph: 'rl' }, teach: { en: "It's about three kilometers away.", zh: '大约三公里远。' } },
-        { ask: 'OK! How do you get there? Tell me the way.', zh: '告诉我怎么走？', expect: ['turn', 'left', 'right', 'go', 'along', 'street', 'crossing', 'bridge', 'past', 'straight', 'first', 'then'], starter: 'Turn left at the second crossing.', focus: { word: 'right', ph: 'rl' }, teach: { en: 'Turn left at the second crossing.', zh: '在第二个路口左转。' } },
-        { ask: 'Got it! How long does it take?', zh: '要花多长时间？', expect: ['minutes', 'minute', 'hour', 'take', 'takes', '\\d', 'about', 'long', 'short'], starter: 'It takes me fifteen minutes.', focus: { word: 'left', ph: 'rl' }, teach: { en: 'It takes me fifteen minutes.', zh: '花我十五分钟。' } },
-        { ask: 'Great! What do you do when it rains?', zh: '下雨时你怎么办？', expect: ['bus', 'car', 'take', 'umbrella', 'walk', 'subway', 'father', 'mother', 'drive', 'taxi', 'when'], starter: 'I take a bus when it rains.', focus: { word: 'take', ph: 'ei' }, teach: { en: 'I take a bus when it rains.', zh: '下雨时我坐公交车。' } },
-        { ask: 'Smart! Now ask me how to get to the library. 来问我吧！', zh: '轮到你提问', expect: ['how', 'where', 'which', 'way', '\\?', 'get', 'go'], starter: 'You can ask: How can I get to the library?', focus: null, teach: { en: 'Go straight and turn right.', zh: '直走然后右转。' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 10 聊聊帮助他人和志愿服务 —— Lending a Helping Hand. Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's lend a hand!", zh: '我准备好了，我们一起伸出援手吧！' } },
+        { ask: 'Hi! What did you do last weekend? 注意用过去式回答哦。', zh: '上周末你做什么了？', expect: ['did', 'went', 'visited', 'played', 'watched', 'helped', 'cleaned', 'took', 'stayed', 'was', 'were', 'read', 'had', 'nothing', 'homework', 'at home'], starter: 'You can say: I went to the park with my family.', focus: { word: 'weekend', ph: 'i' }, teach: { en: 'I took part in a volunteer activity in my community.', zh: '我参加了社区的一个志愿活动。' } },
+        { ask: 'A volunteer activity? What did you do there?', zh: '你们在那里做了什么？', expect: ['cleaned', 'planted', 'helped', 'visited', 'took', 'collected', 'read', 'told', 'picked', 'cleared', 'watered', 'swept', 'cared', 'tree', 'trees', 'old', 'park', 'waste'], starter: 'You can say: We cleaned up the park and planted trees.', focus: { word: 'cleaned', ph: 'i' }, teach: { en: 'We joined in a volunteer activity to clean up the park.', zh: '我们参加了清理公园的志愿活动。' } },
+        { ask: 'Wonderful! How did you feel about the activity?', zh: '你感觉怎么样？', expect: ['happy', 'tired', 'good', 'fun', 'excited', 'felt', 'was', 'were', 'great', 'meaningful', 'but', 'proud'], starter: 'You can say: I was a little tired, but I was very happy.', teach: { en: 'It was tiring, but we were very happy.', zh: '很累，但我们很开心。' } },
+        { ask: 'Now a new scene. Your neighbor Mrs. Li knocks at your door. She says: Could you help me? What do you say?', zh: '邻居来求助，你怎么回应？', expect: ['sure', 'yes', 'of course', 'ok', 'okay', 'certainly', 'what', 'problem', 'matter', 'help', 'up'], starter: "You can say: Sure. What's up?", focus: { word: 'neighbor', ph: 'ei' }, teach: { en: "Sure, Mrs. Li. What's up?", zh: '当然可以，李阿姨，怎么了？' } },
+        { ask: 'She left her keys and her phone at home. She asks: May I use your phone to call my daughter? What do you say?', zh: '她能用你的手机吗？', expect: ['yes', 'sure', 'of course', 'here', 'minute', 'wait', 'ok', 'okay', 'certainly', 'please', 'go ahead'], starter: 'You can say: Just a minute. Let me get my phone for you.', focus: { word: 'phone', ph: 'ou' }, teach: { en: 'Just a minute, please. Let me get my phone for you.', zh: '请稍等，我去给你拿手机。' } },
+        { ask: 'You are so kind! Now it is your turn. Ask me for help with something. 来向我求助吧！', zh: '轮到你提问', expect: ['could', 'can', 'may', 'would', 'help', '\\?', 'please'], starter: 'You can ask: Could you help me carry this box?', teach: { en: "That's very kind of you.", zh: '你真是太好了。' } }
       ]
     },
     {
-      id: 10, en: 'Lending a Helping Hand', zh: '伸出援手', topic: '助人与志愿服务',
-      goals: ['描述助人经历', '表达感谢', '发出倡议'], ph: ['dh', 'ae', 'ng'],
-      expressions: ['Helping others makes us happy.', 'She thanked us again and again.', 'We picked them up at once.', "Let's lend a helping hand."],
+      id: 11, book: '七下', en: 'Rules Matter!', zh: '规则很重要', topic: '规则与遵守规则', func: 'Class rules', pron: '/əʊ/ /ɔɪ/ /uː/ /ʊ/ /aʊ/ /ʌ/ /ks/ /gz/, Rhythm & Intonation',
+      goals: ['谈论交通、班级等规则', "用 should / must / mustn't 提出建议与禁止", '理解规则的意义'], ph: ['ou', 'oo', 'au'],
+      expressions: ['What rules should we follow in ...?', "We should ... / We shouldn't ... / We mustn't ...", "Don't ... / Be ...", 'Come to school on time. / Keep quiet.'],
       passage: {
-        title: 'Lending a Helping Hand',
-        text: "Helping others makes us happy. Last week, an old lady dropped her bags on the street. My classmate Xiao Ming and I picked them up at once and helped her carry the heavy bag home. She thanked us again and again. We were tired but very happy. Helping others is helping ourselves. Let's lend a helping hand to people in need."
+        title: 'Rules Around Us',
+        text: "Rules are everywhere. At home, at school and on the road, we have to follow different rules. Why do we need rules? First, rules keep us safe. When we cross the road, we must wait for the traffic lights to turn green. In this way, we can keep away from traffic accidents. Second, rules keep things in order. For example, we should keep quiet in the library and return the books on time. Then everyone can study or work better. Rules can also bring us more fun. When we play a game, everyone should follow the rules. If someone breaks the rules, the game is not fun at all. Let's be wise and follow the rules."
       },
       script: [
-        { ask: "Hi! I'm Ellen. 今天我们聊聊帮助别人。Ready?", zh: '准备好了吗？', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然'], starter: "You can say: Yes, let's go!", teach: { en: "Let's talk about helping others.", zh: '我们聊聊帮助别人吧。' } },
-        { ask: 'Do you like helping others? Why?', zh: '你喜欢帮助别人吗？为什么？', expect: ['yes', 'yeah', 'no', 'like', 'love', 'happy', 'fun', 'because', 'good', 'help', 'kind'], starter: "You can say: Yes, because it makes me happy.", focus: { word: 'helping', ph: 'ng' }, teach: { en: 'Helping others makes us happy.', zh: '帮助别人让我们快乐。' } },
-        { ask: 'Nice! Who do you often help?', zh: '你经常帮助谁？', expect: ['friends', 'classmates', 'mother', 'father', 'parents', 'teacher', 'grandma', 'grandpa', 'old', 'people', 'sister', 'brother', 'family'], starter: 'I often help my classmates.', focus: { word: 'others', ph: 'dh' }, teach: { en: 'I often help my classmates.', zh: '我经常帮助同学。' } },
-        { ask: 'Kind! Tell me about a time you helped someone. What happened?', zh: '讲一次你帮助别人的经历', expect: ['helped', 'carried', 'picked', 'gave', 'showed', 'taught', 'took', 'brought', 'found', 'help', 'when', 'last', 'yesterday', 'bag', 'way', 'home', 'old'], starter: 'You can say: I helped an old lady carry her bag.', focus: { word: 'helped', ph: 'ng' }, teach: { en: 'I helped an old lady carry her bag.', zh: '我帮一位老奶奶提包。' } },
-        { ask: 'Wonderful! What did the person say to you?', zh: '那个人对你说了什么？', expect: ['thank', 'thanks', 'said', 'grateful', 'kind', 'nice', 'smile', 'happy', 'good'], starter: "You can say: She said, 'Thank you!'", focus: { word: 'thanked', ph: 'th' }, teach: { en: 'She thanked us again and again.', zh: '她一再感谢我们。' } },
-        { ask: 'So sweet! How did you feel after helping?', zh: '帮助后你感觉怎么样？', expect: ['happy', 'tired', 'good', 'proud', 'glad', 'great', 'nice', 'feel', 'felt', 'warm'], starter: 'I felt tired but very happy.', focus: { word: 'felt', ph: 'ae' }, teach: { en: 'I felt tired but very happy.', zh: '我觉得累但很开心。' } },
-        { ask: 'Lovely! Now ask me about a time I helped someone. 来问我吧！', zh: '轮到你提问', expect: ['what', 'when', 'how', 'did', 'do you', '\\?', 'help'], starter: 'You can ask: Did you help someone last week?', focus: null, teach: { en: "Let's lend a helping hand.", zh: '让我们伸出援手吧。' } }
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 11 聊聊规则 —— Rules Matter! Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's follow the rules!", zh: '我准备好了，我们一起遵守规则吧！' } },
+        { ask: "Let's start with the road. What traffic rules should we follow?", zh: '我们应该遵守哪些交通规则？', expect: ['should', "shouldn't", 'must', "mustn't", 'wait', 'light', 'lights', 'green', 'cross', 'road', 'careful', "don't", 'red', 'slowly', 'walk'], starter: 'You can say: We should wait for the traffic lights to turn green.', focus: { word: 'should', ph: 'oo' }, teach: { en: 'We should wait for the traffic lights to turn green.', zh: '我们应该等交通灯变绿。' } },
+        { ask: 'Right! And what rules should we follow in the classroom?', zh: '教室里要遵守什么规则？', expect: ['quiet', 'listen', 'teacher', "don't", 'eat', 'run', 'carefully', 'should', "shouldn't", "mustn't", 'keep', 'on time', 'polite', 'be'], starter: 'You can say: We should listen to the teacher carefully.', focus: { word: 'rules', ph: 'oo' }, teach: { en: 'We should keep quiet and listen to others carefully.', zh: '我们应该保持安静并认真听别人说话。' } },
+        { ask: 'Good. Can we eat or run in the classroom?', zh: '可以在教室里吃东西、跑动吗？', expect: ['no', "can't", 'cannot', "mustn't", "shouldn't", "don't", 'not', 'never'], starter: "You can say: No, we mustn't eat or run in the classroom.", focus: { word: "can't", ph: 'ar' }, teach: { en: "Don't eat in the classroom. That's one of our class rules.", zh: '不要在教室里吃东西，这是班规之一。' } },
+        { ask: 'Exactly! But why do we need rules? Tell me your idea.', zh: '为什么我们需要规则？', expect: ['safe', 'safety', 'keep', 'order', 'because', 'important', 'protect', 'help', 'fair', 'fun', 'good', 'without'], starter: 'You can say: Rules keep us safe.', focus: { word: 'safe', ph: 'ei' }, teach: { en: 'Rules keep us safe and keep things in order.', zh: '规则保障安全、维持秩序。' } },
+        { ask: 'Great! Now imagine you are a new student. You ate in the classroom, but you did not know the rule. What do you say to your classmate?', zh: '不知道班规而违反了，该怎么说？', expect: ['sorry', 'apolog', "didn't", 'know', "won't", 'again', 'excuse', 'forgive', 'will', 'not'], starter: "You can say: I'm sorry. I didn't know that.", focus: { word: "didn't", ph: 'i' }, teach: { en: "I'm sorry. I didn't know that rule.", zh: '对不起，我不知道那条规则。' } },
+        { ask: "That's OK! Now it's your turn. Ask me about the rules in our school. 来问问我学校的规则吧！", zh: '轮到你提问', expect: ['what', 'which', 'rules', 'should', 'must', 'can', '\\?', 'school'], starter: 'You can ask: What are the rules in our school?', teach: { en: 'Take care of yourselves and follow the rules.', zh: '照顾好自己，遵守规则。' } }
+      ]
+    },
+    {
+      id: 12, book: '七下', en: 'Better Together', zh: '团结力量大', topic: '团队合作', func: 'A football match', pron: '/ɜː/ /əʊ/ /uː/ /jʊə/ /ʃn/ /j/ /ɪ/ /aɪ/, Strong form & Weak form',
+      goals: ['谈论小组活动与分工', '用 and / but / or 连接句子', '理解团队合作的意义'], ph: ['ou', 'ua', 'yu'],
+      expressions: ['How did you work together in ...?', "One player doesn't make a team.", 'You tried your best. / Cheer up!', "Let's help each other and do better next time."],
+      passage: {
+        title: 'Better Together',
+        text: "Last Saturday, Lingling's class had a house cleaning day. At first, the classroom was in a big mess. Then the students divided themselves into three groups. One group cleaned the desks and the blackboard. Another group put the desks and chairs in order. The third group swept the floor and took out the waste. Lingling and Xiao Ya worked together quietly and happily. Some boys sang songs while they worked, and everyone laughed. Only twenty minutes later, the classroom became clean and tidy again. 'One player doesn't make a team,' said Miss Wang with a smile. 'Today, everyone did his part, so we finished the work quickly.' The students felt proud of their class."
+      },
+      script: [
+        { ask: "Hi! I'm Ellen. 今天我们跟着课本 Unit 12 聊聊团队合作 —— Better Together. Are you ready?", zh: '准备好就开始啦', expect: ['yes', 'yeah', 'sure', 'ok', 'okay', 'ready', '好', '当然', '准备好了'], starter: "You can say: Yes, I'm ready.", teach: { en: "I'm ready. Let's work together!", zh: '我准备好了，我们一起合作吧！' } },
+        { ask: 'Hi! Do you like working with your classmates? Why?', zh: '你喜欢和同学合作吗？为什么？', expect: ['yes', 'yeah', 'no', 'like', 'love', 'working', 'together', 'team', 'fun', 'happy', 'help', 'because'], starter: 'You can say: Yes, because it is a lot of fun.', focus: { word: 'team', ph: 'i' }, teach: { en: 'Teamwork makes tomorrow a better day.', zh: '团队合作让明天更美好。' } },
+        { ask: 'Great! Last Saturday we had a house cleaning day at home. How did you and your family work together?', zh: '你和家人是怎样分工合作的？', expect: ['cleaned', 'swept', 'washed', 'tidied', 'helped', 'divided', 'put', 'did', 'mom', 'dad', 'sister', 'brother', 'i', 'and'], starter: 'You can say: I swept the floor and my sister tidied up her toys.', focus: { word: 'swept', ph: 'ae' }, teach: { en: 'My mom washed clothes and my dad cleaned the kitchen.', zh: '妈妈洗衣服，爸爸打扫厨房。' } },
+        { ask: 'Good teamwork! But sometimes a team fails. Last week our team lost a football game. Li Xiang failed to pass the ball. What can we say to him?', zh: '队友失误了，我们该说什么？', expect: ['cheer', 'up', 'sorry', 'tried', 'best', "don't", 'worry', 'next', 'time', 'practice', 'ok', 'okay', 'never', 'mind', 'it'], starter: 'You can say: Cheer up! You tried your best.', focus: { word: 'tried', ph: 'ai' }, teach: { en: 'Cheer up! You tried your best.', zh: '振作起来！你已经尽力了。' } },
+        { ask: "Yes! One player doesn't make a team. What should teammates do after a game?", zh: '比赛后队友应该怎么做？', expect: ['help', 'each', 'other', 'learn', 'practice', 'more', 'together', 'support', 'pass', 'talk', 'should', 'listen', 'share'], starter: 'You can say: They should help each other and practice more.', focus: { word: 'other', ph: 'dh' }, teach: { en: "Let's help each other and learn more about teamwork.", zh: '我们互相帮助，多学习团队合作。' } },
+        { ask: 'Right. Sometimes teammates have different ideas. What do you do when that happens?', zh: '队友意见不同怎么办？', expect: ['talk', 'listen', 'discuss', 'vote', 'share', 'choose', 'together', 'think', 'ask', 'teacher', 'best', 'idea', 'try'], starter: 'You can say: We listen to each other and choose the best idea.', focus: { word: 'each', ph: 'i' }, teach: { en: 'We listen to the ideas and suggestions of others.', zh: '我们听取他人的想法和建议。' } },
+        { ask: 'Excellent! Now it is your turn. Ask me how I worked together with my friends. 来问问我吧！', zh: '轮到你提问', expect: ['how', 'what', 'did', 'you', '\\?', 'work', 'together'], starter: 'You can ask: How did you work together?', teach: { en: 'Alone we can do so little; together we can do so much.', zh: '独自一人做得少，齐心协力做得多。' } }
       ]
     }
   ];
 
-  /* ---------- 语法检查规则（基于语音转写文本） ---------- */
+
+  /* ---------- 语法检查规则（基于语音转写文本，对齐教材语法板块） ---------- */
   const GRAMMAR_RULES = [
     { re: /\bmy name\s+(?!is\b)([a-z]+)/i, fix: 'My name is ...', zh: 'name 后面要加 is，说 My name is ...' },
     { re: /\bi\s+(is|are)\b/i, fix: 'I am ...', zh: 'I 后面用 am，不说 I is / I are' },
     { re: /\byou\s+is\b/i, fix: 'You are ...', zh: 'you 后面用 are' },
     { re: /\b(he|she)\s+(am|are)\b/i, fix: 'He / She is ...', zh: 'he / she 后面用 is' },
-    { re: /\blike\s+(play|read|swim|run|watch|draw|sing|dance|go|cook|fish)\b/i, fix: 'like + doing', zh: 'like 后面动词要加 -ing，如 I like playing basketball' },
-    { re: /\b(she|he|my mother|my father|my friend|my sister|my brother|tom)\s+(like|live|work|teach|play|go|watch|read)\b/i, fix: 'likes / lives / works ...', zh: '第三人称单数，动词要加 -s，如 She likes drawing' },
-    { re: /\b(two|three|four|five|many|some)\s+(book|pen|bag|day|friend|class|year|tree|bird)\b(?!s)/i, fix: 'two books', zh: '数量大于 1 时名词要加 -s' }
+    { re: /\blike\s+(play|read|swim|run|watch|draw|sing|dance|go|cook|fish|shop|climb|walk)\b/i, fix: 'like + doing', zh: 'like 后面动词要加 -ing，如 I like playing basketball' },
+    { re: /\b(she|he|my mother|my father|my friend|my sister|my brother|tom)\s+(like|live|work|teach|play|go|watch|read|do)\b(?!s)\b/i, fix: 'likes / lives / works ...', zh: '第三人称单数，动词要加 -s，如 She likes drawing' },
+    { re: /\b(two|three|four|five|many|some)\s+(book|pen|bag|day|friend|class|year|tree|bird|apple|kilo|bottle|strawberry|pair|rule|player)\b(?!s)/i, fix: 'two books', zh: '数量大于 1 时名词要加 -s' },
+    { re: /\bhow many (water|money|bread|milk|rice|food|fruit|coffee|salt|time|homework)\b/i, fix: 'How much ...?', zh: '不可数名词要用 how much 提问，如 How much water ...?' },
+    { re: /\bhow much (apples|books|bags|kilos|strawberries|cans|bottles|pairs|rules|players|students)\b/i, fix: 'How many ...?', zh: '可数名词复数要用 how many 提问，如 How many apples ...?' },
+    { re: /\b(did|didn't|didn)\s+(went|visited|played|watched|helped|cleaned|took|saw|ate|was|were|climbed|stayed)\b/i, fix: 'did + 动词原形', zh: 'did / didn\'t 后面用动词原形，如 Did you go ...?' },
+    { re: /\b(yesterday|last (week|weekend|sunday|saturday|monday|friday|year|month)|ago)\b[^.?]*\b(i|we|they|he|she)\s+(go|visit|play|watch|help|clean|take|do|stay|climb)\b/i, fix: '动词用过去式', zh: '说过去的事，动词要用过去式，如 I went ... / I visited ...' },
+    { re: /\b(i|we|they|he|she)\s+(go|visit|play|watch|help|clean|take|do|stay|climb)\b[^.?]*\b(yesterday|last (week|weekend|sunday|saturday|year)|ago)\b/i, fix: '动词用过去式', zh: '说过去的事，动词要用过去式，如 I went ... / I visited ...' },
+    { re: /\b(he|she|it)\s+don't\b/i, fix: "He / She doesn't ...", zh: "第三人称单数否定用 doesn't，不说 He don't" },
+    { re: /\bthere (is|are)\s+(some)\b/i, fix: 'There are some ... / There is some ...', zh: 'there be 句型中，可数复数用 are，不可数或单数用 is' }
   ];
 
-  /* ---------- 平台数据（智能作业平台后台导出，编号脱敏） ---------- */
+  /* ---------- 平台数据（智能作业平台后台导出，编号脱敏；对应七上 Unit 1–3） ---------- */
   const HOMEWORK = [
     { key: 'hw1', name: '作业一', label: 'Unit 1 跟读', date: '9月2日' },
     { key: 'hw2', name: '作业二', label: 'Unit 2 对话', date: '9月9日' },
@@ -607,12 +699,12 @@ window.KY_DATA = (function () {
     }
   };
 
-  /* 抽听记录种子（来源：13 班 9 月学生对话记录截图，附件4） */
+  /* 抽听记录种子（来源：13 班 9 月学生对话记录截图，附件4；对应七上 Unit 1–4） */
   const SEED_CHECKS = [
-    { id: '学生07', date: '2026-09-02', tags: ['ng'], note: '第1次对话：问候语练习，纠音 morning 的鼻音 /ŋ/' },
-    { id: '学生23', date: '2026-09-09', tags: ['ei'], note: '第2次对话：补全自我介绍，纠音 name 的元音 /eɪ/' },
-    { id: '学生15', date: '2026-09-15', tags: ['rl'], note: '第3次对话：分角色朗读教材对话，区分 /r/ 与 /l/' },
-    { id: '学生38', date: '2026-09-17', tags: ['ts'], note: '第4次对话：班级与同学问答，强化辅音串 /ts/' }
+    { id: '学生07', date: '2026-09-02', tags: ['ng'], note: '第1次对话：Unit 1 问候语练习，纠音 morning 的鼻音 /ŋ/' },
+    { id: '学生23', date: '2026-09-09', tags: ['ei'], note: '第2次对话：Unit 1 补全自我介绍，纠音 name 的元音 /eɪ/' },
+    { id: '学生15', date: '2026-09-15', tags: ['rl'], note: '第3次对话：Unit 2 分角色朗读教材对话，区分 /r/ 与 /l/' },
+    { id: '学生38', date: '2026-09-17', tags: ['ts'], note: '第4次对话：Unit 3 班级与同学问答，强化辅音串 /ts/' }
   ];
 
   /* ---------- 班级配置（可增删；students 为空时由教师在“数据导入”里粘贴平台导出数据） ---------- */
@@ -642,7 +734,7 @@ window.KY_DATA = (function () {
       sub: '粘贴到豆包 / 讯飞星火智能体，命名为“艾琳英语陪练”',
       text: `你是\u201c艾琳老师\u201d，一位耐心友善的中学英语口语外教，正在和中国初中学生进行一对一语音对话练习。
 
-【你的任务】围绕本周话题陪学生用英语对话，每一轮都要：
+【你的任务】围绕本周话题（仁爱版英语教材单元）陪学生用英语对话，每一轮都要：
 1.先回应学生说的内容，表示你听懂了；
 2.用“三明治法”纠错：先肯定说得好的地方→指出 1 个发音或语法错误并示范正确读法→鼓励学生再说一遍；
 3.每轮只教 1 个新表达，用简单英语加中文解释；
@@ -686,7 +778,7 @@ window.KY_DATA = (function () {
     { t: '摸底与复测', d: '学期初、期中、期末用朗读评测提示词各测一次，留存分数形成前后对比数据。' }
   ];
 
-  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE };
+  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf };
 })();
 
 </script>
@@ -885,6 +977,7 @@ window.KY = (function () {
     return new Promise(resolve => {
       if (!('speechSynthesis' in window)) { resolve(false); return; }
       const token = ++speakToken;
+      audioStop();
       try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
       const lang = opts.lang || 'en-US';
       const clean = text.replace(/[\uFF08(][^\uFF09)]*[\uFF09)]/g, ' ').replace(/[\u4E00-\u9FA5\u3000-\u303F\uFF00-\uFFEF\u2018-\u201D]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1081,11 +1174,62 @@ window.KY = (function () {
     const a = document.createElement('a'); a.href = dataUrl; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   }
 
+  /* ---------- 课本音频：从教材配套资源导入 mp3，只存本机浏览器（IndexedDB），不上传 ---------- */
+  const AUDIO_MAX = 20 * 1024 * 1024;
+  let audioDb = null, audioEl = null;
+  const audioUrls = {};
+  function audioDB() {
+    if (audioDb) return Promise.resolve(audioDb);
+    return new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open('ky-textbook-audio', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('audio');
+        r.onsuccess = () => { audioDb = r.result; res(audioDb); };
+        r.onerror = () => rej(r.error);
+      } catch (e) { rej(e); }
+    });
+  }
+  function audioTx(mode, op) {
+    return audioDB().then(db => new Promise((res, rej) => {
+      const t = db.transaction('audio', mode), q = op(t.objectStore('audio'));
+      t.oncomplete = () => res(q && q.result);
+      t.onerror = () => rej(t.error);
+    }));
+  }
+  const audioSave = (unit, blob) => blob.size > AUDIO_MAX ? Promise.reject(new Error('too large')) : audioTx('readwrite', s => s.put({ blob, name: blob.name, size: blob.size, at: Date.now() }, 'u' + unit)).then(() => { delete audioUrls[unit]; return true; });
+  const audioGet = unit => audioTx('readonly', s => s.get('u' + unit)).then(r => r || null).catch(() => null);
+  const audioDel = unit => audioTx('readwrite', s => s.delete('u' + unit)).then(() => { delete audioUrls[unit]; return true; }).catch(() => false);
+  function audioAll() {
+    return audioDB().then(db => new Promise((res, rej) => {
+      const out = {}, t = db.transaction('audio', 'readonly'), rq = t.objectStore('audio').openCursor();
+      rq.onsuccess = () => { const c = rq.result; if (!c) return; out[String(c.key).replace(/^u/, '')] = c.value; c.continue(); };
+      rq.onerror = () => rej(rq.error);
+      t.oncomplete = () => res(out);
+      setTimeout(() => res(out), 2500);
+    })).catch(() => ({}));
+  }
+  function audioStop() { if (audioEl) { try { audioEl.pause(); } catch (e) { /* ignore */ } audioEl = null; } }
+  /* 返回 'playing' | 'paused' | 'none' */
+  function audioPlay(unit) {
+    return audioGet(unit).then(rec => {
+      if (!rec) return 'none';
+      speakToken++; try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+      if (audioEl) { const same = audioEl.dataset.unit === String(unit); audioStop(); if (same) return 'paused'; }
+      if (!audioUrls[unit]) audioUrls[unit] = URL.createObjectURL(rec.blob);
+      audioEl = new Audio(audioUrls[unit]); audioEl.dataset.unit = String(unit);
+      audioEl.onended = () => { audioEl = null; window.dispatchEvent(new Event('ky-audio-end')); };
+      const p = audioEl.play(); if (p && p.catch) p.catch(() => { audioEl = null; });
+      return 'playing';
+    });
+  }
+  function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
   return { D, $, $$, esc, pad2, fmtTime, fmtDate, fmtDateTime, uid, clamp, shuffle, sample, avg, sum, debounce,
     icon, toast, copyText, store, loadStudent, saveStudent, teacher, classStudents, go, register, current: () => current,
     speechSupported, recognize, REC_ERR, speak, stopSpeak, pickVoice,
     tokenize, alignWords, scoreReading, phonemeAdvice, verdict, drawBars, drawLine, setupCanvas, FONT,
-    encodeReport, decodeReport, download };
+    encodeReport, decodeReport, download,
+    audioSave, audioGet, audioDel, audioAll, audioPlay, audioStop, fmtSize };
 })();
 
 </script>
@@ -1126,8 +1270,14 @@ window.KY = (function () {
     renderHome(root);
   }
 
+  function unitGridHtml(activeId) {
+    return D.BOOKS.map(b => {
+      const items = D.UNITS.filter(u => u.id >= b.from && u.id <= b.to).map(u => '<button type="button" class="unit-item' + (u.id === activeId ? ' active' : '') + '" data-unit="' + u.id + '"><div class="no">Unit ' + u.id + '</div><div class="en">' + esc(u.en) + '</div><div class="zh">' + esc(u.topic) + '</div></button>').join('');
+      return '<div class="unit-group"><div class="unit-group-head">' + esc(b.name) + ' <small>' + esc(b.term) + '</small></div><div class="unit-grid">' + items + '</div></div>';
+    }).join('');
+  }
   function loginHtml() {
-    const units = D.UNITS.map(u => '<button class="unit-item' + (u.id === 1 ? ' active' : '') + '" data-unit="' + u.id + '"><div class="no">Unit ' + u.id + '</div><div class="en">' + esc(u.en) + '</div><div class="zh">' + esc(u.topic) + '</div></button>').join('');
+    const units = unitGridHtml(D.UNITS[0].id);
     return `
     <div class="hero">
       <div class="en">AI Speaking Partner · Practice Every Day</div>
@@ -1147,8 +1297,8 @@ window.KY = (function () {
       </div>
       <div class="help" id="login-help">语音识别推荐使用 Edge / Chrome 浏览器 · 数据只保存在本机</div>
       <div class="divider"></div>
-      <label class="field">本周话题（对齐教材单元）</label>
-      <div class="unit-grid" id="login-units">${units}</div>
+      <label class="field">本周话题（对齐仁爱版教材单元，共 ${D.UNITS.length} 个）</label>
+      <div id="login-units">${units}</div>
       <div class="row-between" style="margin-top:14px">
         <span class="tag accent">${icon('shield')}编号训练 · 数据只保存在本机</span>
         <a href="#" class="btn btn-sm" data-go="help">${icon('help')}使用说明</a>
@@ -1156,7 +1306,7 @@ window.KY = (function () {
     </div>`;
   }
   function bindLogin(root) {
-    let unit = 1;
+    let unit = D.UNITS[0].id;
     root.querySelector('#login-units').addEventListener('click', e => {
       const b = e.target.closest('.unit-item'); if (!b) return;
       unit = +b.dataset.unit;
@@ -1185,7 +1335,8 @@ window.KY = (function () {
     <div class="page-head">
       <div>
         <h1>你好，${esc(cur.id)} <span class="tag accent">${esc(clsName())}</span></h1>
-        <div class="desc">本周话题：<b>Unit ${u.id} ${esc(u.en)}</b> · ${esc(u.topic)} · 目标：${u.goals.map(esc).join(' / ')}</div>
+        <div class="desc">本周话题：<b>${esc(u.book)} Unit ${u.id} ${esc(u.en)}</b> · ${esc(u.topic)} · 目标：${u.goals.map(esc).join(' / ')}</div>
+        <div class="desc" style="margin-top:4px">对应课本：Function「${esc(u.func)}」· 语音：${esc(u.pron)}</div>
       </div>
       <div class="field-row">
         <select class="input" id="home-unit" style="width:auto">${units}</select>
@@ -1223,8 +1374,8 @@ window.KY = (function () {
         </div>
       </div>
       <div class="card">
-        <div class="card-title">${icon('book')}本周话题库 <span class="right">10 个单元</span></div>
-        <div class="pair-list">${D.UNITS.slice(0, 4).map(x => '<div class="pair-item"><span class="ph">Unit ' + x.id + '</span><b>' + esc(x.en) + '</b><span class="muted" style="font-size:13px">' + esc(x.topic) + '</span></div>').join('')}</div>
+        <div class="card-title">${icon('book')}本册话题库 <span class="right">${esc(D.bookOf(u).name)} · ${D.UNITS.filter(x => x.book === u.book).length} 个单元</span></div>
+        <div class="pair-list">${D.UNITS.filter(x => x.book === u.book).map(x => '<div class="pair-item"><span class="ph">Unit ' + x.id + '</span><b>' + esc(x.en) + '</b><span class="muted" style="font-size:13px">' + esc(x.topic) + '</span></div>').join('')}</div>
       </div>
     </div></div>`;
     const wrap = root.querySelector('.student-inner');
@@ -1240,7 +1391,7 @@ window.KY = (function () {
   function chatHeader(u) {
     return `<div class="chat-head">
       <div class="avatar">${icon('sparkles')}</div>
-      <div><div class="t">艾琳英语陪练</div><div class="s">AI英语口语学伴 · Unit ${u.id} ${esc(u.en)} · ${esc(clsName())} ${esc(cur.id)}</div></div>
+      <div><div class="t">艾琳英语陪练</div><div class="s">AI英语口语学伴 · ${esc(u.book)} Unit ${u.id} ${esc(u.en)} · ${esc(clsName())} ${esc(cur.id)}</div></div>
       <div class="timer" id="chat-timer">10:00</div>
       <button class="btn btn-sm" id="chat-back" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">返回</button>
     </div>`;
@@ -1261,6 +1412,9 @@ window.KY = (function () {
         </div>
         <div class="row">
           <div class="chat-status" id="chat-status" style="flex:1;text-align:left">${K.speechSupported ? '点击麦克风说话，或直接输入文字' : '当前浏览器不支持语音，请用键盘输入（推荐 Edge 浏览器）'}</div>
+          <button class="btn btn-sm" id="chat-audio" title="课本配套音频（只保存在本机）">${icon('volume')}<span id="chat-audio-lab">课本音频</span></button>
+          <a href="#" id="chat-audio-set" class="muted" style="font-size:12px;display:none">更换</a>
+          <input type="file" id="chat-audio-file" accept="audio/*" hidden>
           <button class="btn btn-sm" id="chat-end">${icon('stop')}今天到这里</button>
         </div>
       </div>
@@ -1286,10 +1440,23 @@ window.KY = (function () {
     if (left <= 0) finishChat('time');
   }
   function bindChat(root) {
+    const u = chat.unit;
     const body = root.querySelector('#chat-body');
     const mic = root.querySelector('#chat-mic'), status = root.querySelector('#chat-status'), interim = root.querySelector('#chat-interim'), input = root.querySelector('#chat-text');
     root.querySelector('#chat-back').addEventListener('click', () => { if (chat && !chat.finished) { if (!confirm('对话还没结束，确定返回吗？本次记录将不会保存。')) return; } stopChatTimer(); rec && rec.stop(); K.stopSpeak(); chat = null; sub = 'home'; renderStudent(); });
     root.querySelector('#chat-end').addEventListener('click', () => handleUtterance('bye', { typed: true, forceEnd: true }));
+    // 课本音频：已导入 → 播放/暂停；未导入 → 选择教材配套 mp3（只存本机 IndexedDB）
+    const aBtn = root.querySelector('#chat-audio'), aLab = root.querySelector('#chat-audio-lab'), aSet = root.querySelector('#chat-audio-set'), aFile = root.querySelector('#chat-audio-file');
+    const audioLabel = rec => { aLab.textContent = rec ? '播放课本原音' : '导入课本音频'; aSet.style.display = rec ? '' : 'none'; aBtn.title = rec ? '播放 / 暂停：' + rec.name + '（' + K.fmtSize(rec.size) + '）' : '选择教材配套音频 mp3，只保存在本机浏览器'; };
+    K.audioGet(u.id).then(audioLabel);
+    aBtn.addEventListener('click', () => K.audioGet(u.id).then(rec => { if (!rec) { aFile.click(); return; } K.audioPlay(u.id).then(r => { aLab.textContent = r === 'playing' ? '暂停课本原音' : '播放课本原音'; }); }));
+    aSet.addEventListener('click', e => { e.preventDefault(); aFile.click(); });
+    aFile.addEventListener('change', () => {
+      const f = aFile.files[0]; if (!f) return;
+      K.audioSave(u.id, f).then(() => { K.toast('课本音频已保存到本机，点击“播放课本原音”试听'); return K.audioGet(u.id); }).then(audioLabel).catch(() => K.toast('音频超过 20MB 或浏览器不支持存储，请换一个文件', 'warn'));
+      aFile.value = '';
+    });
+    window.addEventListener('ky-audio-end', () => { if (document.body.contains(aLab)) aLab.textContent = '播放课本原音'; });
     root.querySelector('#chat-send').addEventListener('click', () => { const v = input.value.trim(); if (!v) return; input.value = ''; handleUtterance(v, { typed: true }); });
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { const v = input.value.trim(); if (!v) return; input.value = ''; handleUtterance(v, { typed: true }); } });
     body.addEventListener('click', e => {
@@ -1788,7 +1955,7 @@ window.KY = (function () {
     const tips = (s.tips || []).map(t => t.type === 'phoneme' ? t.word + ' ' + D.PHONEMES[t.ph].ipa : t.text);
     if (tips.length) { g.font = '22px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillText('发音提醒：' + tips.join('；'), 70, tipsY); }
     g.font = '20px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText('编号训练，不含真实姓名 · 评分仅供练习参考，水平认定以课堂人工验收为准', 70, 1120);
-    g.fillText('养正中学 · AI学伴「口语天天练」 v1.0', 70, 1150);
+    g.fillText('养正中学 · AI学伴「口语天天练」 v1.1', 70, 1150);
     K.download('口语天天练_报告卡_' + s.id + '_' + s.date + '.png', c.toDataURL('image/png'));
     K.toast('报告卡已下载，提交到班级作业即可', 'ok');
   }
@@ -1960,7 +2127,7 @@ window.KY = (function () {
           <select class="input" id="t-sort"><option value="id" ${tableSort === 'id' ? 'selected' : ''}>按编号</option><option value="count" ${tableSort === 'count' ? 'selected' : ''}>按累计次数</option><option value="hw3" ${tableSort === 'hw3' ? 'selected' : ''}>按作业三得分</option></select>
           <button class="btn btn-sm" id="t-export">${icon('download')}导出 CSV</button>
         </div>
-        <div class="table-wrap" style="max-height:420px"><table class="table"><thead><tr><th>编号</th><th>作业一<br><small>Unit 1 跟读</small></th><th>作业二<br><small>Unit 2 对话</small></th><th>作业三<br><small>Unit 3 对话</small></th><th>累计</th><th>状态</th></tr></thead>
+        <div class="table-wrap" style="max-height:420px"><table class="table"><thead><tr><th>编号</th>${D.HOMEWORK.map(h => '<th>' + h.name + '<br><small>' + esc(h.label) + '</small></th>').join('')}<th>累计</th><th>状态</th></tr></thead>
         <tbody>${filtered.slice(0, 60).map(s => `<tr class="${s.count <= 1 ? 'risk' : ''}"><td><b>${esc(s.id)}</b></td><td>${scoreTag(s.hw[0])}</td><td>${scoreTag(s.hw[1])}</td><td>${scoreTag(s.hw[2])}</td><td class="num">${s.count}</td><td>${s.count === 0 ? '<span class="tag bad">零提交</span>' : s.count <= 1 ? '<span class="tag warn">需关注</span>' : s.count === 3 && s.hw[2] >= 85 ? '<span class="tag ok">稳定优秀</span>' : '<span class="tag">正常</span>'}</td></tr>`).join('')}</tbody></table></div>
         <p class="note" style="margin-top:8px">平均分：作业一 ${s1.avg.toFixed(1)} · 作业二 ${s2.avg.toFixed(1)} · 作业三 ${s3.avg.toFixed(1)}（满分 100，平台自动评分）</p>
       </div>
@@ -2134,6 +2301,11 @@ window.KY = (function () {
         <div id="im-out" style="margin-top:12px">${importPreview ? importPreview.html : ''}</div>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">${icon('volume')}课本音频 <span class="right">教材配套 mp3 · 只存本机，不上传</span></div>
+      <p class="note">从教材配套资源取得各单元音频后按单元导入（支持 mp3 / m4a / wav，单个 ≤20MB）。音频只保存在<b>本机浏览器</b>，学生端对话页可点“播放课本原音”跟读；学生用自己的设备时需同样导入。未导入时由浏览器语音合成朗读。</p>
+      <div id="ta-list"><div class="note">读取中…</div></div>
+    </div>
     <div class="grid grid-3" style="margin-bottom:16px">
       <div class="card kpi">${icon('file', 'top')}<div class="v">${reps.length}<small>份</small></div><div class="l">已导入报告</div></div>
       <div class="card kpi">${icon('clock', 'top')}<div class="v">${Math.round(avgDur)}<small>秒</small></div><div class="l">平均开口时长</div></div>
@@ -2148,6 +2320,26 @@ window.KY = (function () {
       ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:640px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th></tr></thead><tbody>${reps.slice().reverse().map(r => `<tr><td><b>${esc(r.id)}</b></td><td>Unit ${r.unit}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
     </div>`;
     const cu = $('#c-units'); if (cu) { cu._draw = () => K.drawBars(cu, { labels: units.map(u => 'Unit ' + u), series: [{ color: TEAL, data: units.map(u => perUnit[u]) }], height: 200, yMax: Math.max(4, ...units.map(u => perUnit[u])) * 1.3 }); cu._draw(); }
+    // ---- 课本音频（IndexedDB，本机） ----
+    const taList = body.querySelector('#ta-list');
+    const renderAudio = all => {
+      taList.innerHTML = '<div class="table-wrap" style="border:0"><table class="table" style="min-width:720px"><thead><tr><th>单元</th><th>课本</th><th>状态</th><th style="width:250px">操作</th></tr></thead><tbody>' + D.UNITS.map(u => {
+        const r = all[u.id];
+        return '<tr><td style="white-space:normal"><b>Unit ' + u.id + '</b> ' + esc(u.en) + '</td><td>' + esc(u.book) + '</td><td>' + (r ? '<span class="tag ok">' + esc(r.name) + ' · ' + K.fmtSize(r.size) + '</span>' : '<span class="muted">未导入</span>') + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div><input type="file" id="ta-file" accept="audio/*" hidden>';
+      const f = taList.querySelector('#ta-file');
+      taList.querySelectorAll('[data-ta-pick]').forEach(b => b.addEventListener('click', () => { f.dataset.unit = b.dataset.taPick; f.click(); }));
+      taList.querySelectorAll('[data-ta-play]').forEach(b => b.addEventListener('click', () => K.audioPlay(+b.dataset.taPlay)));
+      taList.querySelectorAll('[data-ta-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('删除本机保存的 Unit ' + b.dataset.taDel + ' 课本音频？')) return; K.audioDel(+b.dataset.taDel).then(refreshAudio); }));
+      f.addEventListener('change', () => {
+        const file = f.files[0]; if (!file) return;
+        const un = +f.dataset.unit;
+        K.audioSave(un, file).then(refreshAudio).then(() => K.toast('Unit ' + un + ' 课本音频已保存到本机', 'ok')).catch(() => K.toast('音频超过 20MB 或浏览器不支持本地存储', 'warn'));
+        f.value = '';
+      });
+    };
+    const refreshAudio = () => K.audioAll().then(renderAudio);
+    refreshAudio();
     // ---- 平台作业数据 ----
     body.querySelector('#ro-go').addEventListener('click', () => {
       const raw = body.querySelector('#ro-in').value;
@@ -2165,11 +2357,11 @@ window.KY = (function () {
     // ---- 报告码 ----
     body.querySelector('#im-go').addEventListener('click', () => doImport(body.querySelector('#im-in').value));
     body.querySelector('#im-demo').addEventListener('click', () => {
-      const demo = [['学生07', 1, 612, 7, ['Good morning!', "I'm fine, thanks.", 'Nice to meet you.'], [{ type: 'phoneme', word: 'morning', ph: 'ng' }], { total: 86, accuracy: 88, fluency: 84, completeness: 85 }],
-        ['学生23', 2, 540, 6, ['My father is a doctor.', 'He works in a hospital.'], [{ type: 'phoneme', word: 'name', ph: 'ei' }, { type: 'phoneme', word: 'father', ph: 'dh' }], null],
-        ['学生15', 3, 660, 8, ['My favorite subject is English.', "Because it's fun.", "I'm in the reading club."], [{ type: 'phoneme', word: 'from', ph: 'rl' }], { total: 79, accuracy: 80, fluency: 78, completeness: 78 }],
-        ['学生38', 3, 480, 5, ['I often play basketball after class.'], [{ type: 'phoneme', word: 'class', ph: 'ts' }, { type: 'grammar', text: 'like + doing' }], null]];
-      const codes = demo.map(d => K.encodeReport({ v: 1, cls: t_cls(), id: d[0], unit: d[1], unitEn: D.UNITS[d[1] - 1].en, date: K.fmtDate(), dur: d[2], rounds: d[3], words: d[3] * 7, taught: d[4].map(en => ({ en })), tips: d[5], read: d[6], sentAt: Date.now() }));
+      const demo = [['学生07', 1, 612, 7, ['Good morning!', "I'm fine, thanks. And you?", 'Nice to meet you.'], [{ type: 'phoneme', word: 'morning', ph: 'ng' }], { total: 86, accuracy: 88, fluency: 84, completeness: 85 }],
+        ['学生23', 1, 540, 6, ["I'm from Tianjin. And you?", "I'm in Class 6, Grade 7, too."], [{ type: 'phoneme', word: 'name', ph: 'ei' }], null],
+        ['学生15', 2, 660, 8, ["He's a PE teacher.", 'He works in our school.', 'There are four people in my family.'], [{ type: 'phoneme', word: 'grade', ph: 'rl' }, { type: 'phoneme', word: 'father', ph: 'dh' }], { total: 79, accuracy: 80, fluency: 78, completeness: 78 }],
+        ['学生38', 3, 480, 5, ['My favorite subject is biology.', 'I usually come to school on foot, sometimes by bike.'], [{ type: 'phoneme', word: 'class', ph: 'ar' }, { type: 'grammar', text: 'like + doing' }], null]];
+      const codes = demo.map(d => K.encodeReport({ v: 1, cls: t_cls(), id: d[0], unit: d[1], unitEn: (D.UNITS.find(x => x.id === d[1]) || D.UNITS[0]).en, date: K.fmtDate(), dur: d[2], rounds: d[3], words: d[3] * 7, taught: d[4].map(en => ({ en })), tips: d[5], read: d[6], sentAt: Date.now() }));
       body.querySelector('#im-in').value = codes.join('\n');
       doImport(codes.join('\n'));
     });
@@ -2216,13 +2408,13 @@ window.KY = (function () {
   function renderPrompts() {
     const root = $('#view-prompts');
     const u = D.UNITS.find(x => x.id === promptUnit) || D.UNITS[0];
-    const topic = 'Unit ' + u.id + ' ' + u.en + '（' + u.topic + '）';
+    const topic = u.book + ' Unit ' + u.id + ' ' + u.en + '（' + u.topic + '；课本 Function：' + u.func + '）';
     const mainText = D.PROMPTS.main.text.split(D.PROMPTS.main.topicPlaceholder).join(topic);
     const mainWithTips = mainText + '\n\n【本周纠音重点】' + u.ph.map(k => D.PHONEMES[k].ipa + ' ' + D.PHONEMES[k].name + '：' + D.PHONEMES[k].tip).join(' ') + '\n【本周目标表达】' + u.expressions.join(' ');
     root.innerHTML = `
     <div class="page-head">
       <div><h1>提示词库 <span class="tag accent">教学法写进提示词</span></h1>
-      <div class="desc">把三明治纠错法、词汇难度、追问策略固化为提示词，保证不同学生获得一致的陪练质量。选择本周话题后一键复制，粘贴到豆包 / 讯飞星火智能体。</div></div>
+      <div class="desc">把三明治纠错法、词汇难度、追问策略固化为提示词，保证不同学生获得一致的陪练质量。选择本周话题（仁爱版七上 Unit 1–6 / 七下 Unit 7–12）后一键复制，粘贴到豆包 / 讯飞星火智能体。</div></div>
     </div>
     <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
       <div>
@@ -2230,7 +2422,7 @@ window.KY = (function () {
           <div class="card-title">${icon('sparkles')}${esc(D.PROMPTS.main.title)} <span class="right">${esc(D.PROMPTS.main.sub)}</span></div>
           <div class="field-row" style="margin-bottom:10px">
             <label class="field" style="margin:0">本周话题</label>
-            <select class="input" id="pr-unit" style="flex:1;min-width:220px">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>Unit ' + x.id + ' · ' + esc(x.en) + ' · ' + esc(x.topic) + '</option>').join('')}</select>
+            <select class="input" id="pr-unit" style="flex:1;min-width:220px">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + x.id + ' · ' + esc(x.en) + ' · ' + esc(x.topic) + '</option>').join('')}</select>
             <label class="tag accent"><input type="checkbox" id="pr-tips" checked> 附加本周纠音重点与目标表达</label>
           </div>
           <div class="prompt-box" id="pr-main">${esc(mainWithTips)}</div>
@@ -2265,9 +2457,9 @@ window.KY = (function () {
       </div>
     </div>
     <div class="card" style="margin-top:16px">
-      <div class="card-title">${icon('target')}话题库 <span class="right">10 个单元 · 对齐教材 · 含对话脚本 / 朗读短文 / 重点音素</span></div>
-      <div class="table-wrap" style="border:0"><table class="hist-table" style="min-width:860px"><thead><tr><th>单元</th><th>话题</th><th>目标表达</th><th>重点音素</th><th>朗读短文</th></tr></thead><tbody>
-        ${D.UNITS.map(x => '<tr><td style="white-space:normal"><b>Unit ' + x.id + '</b><br><small>' + esc(x.en) + '</small></td><td>' + esc(x.topic) + '</td><td style="white-space:normal;font-size:13px">' + x.expressions.map(esc).join('<br>') + '</td><td>' + x.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') + '</td><td>《' + esc(x.passage.title) + '》<br><small>' + K.tokenize(x.passage.text).length + ' 词</small></td></tr>').join('')}
+      <div class="card-title">${icon('target')}话题库 <span class="right">仁爱版七上 Unit 1–6 + 七下 Unit 7–12 · 含对话脚本 / 朗读短文 / 重点音素</span></div>
+      <div class="table-wrap" style="border:0"><table class="hist-table" style="min-width:960px"><thead><tr><th>单元</th><th>课本板块</th><th>话题</th><th>目标表达</th><th>重点音素</th><th>朗读短文</th></tr></thead><tbody>
+        ${D.UNITS.map(x => '<tr><td style="white-space:normal"><b>' + esc(x.book) + ' Unit ' + x.id + '</b><br><small>' + esc(x.en) + '</small></td><td style="white-space:normal;font-size:13px">Function：' + esc(x.func) + '<br><small>语音：' + esc(x.pron) + '</small></td><td>' + esc(x.topic) + '</td><td style="white-space:normal;font-size:13px">' + x.expressions.map(esc).join('<br>') + '</td><td>' + x.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') + '</td><td>《' + esc(x.passage.title) + '》<br><small>' + K.tokenize(x.passage.text).length + ' 词</small></td></tr>').join('')}
       </tbody></table></div>
     </div>`;
     root.querySelector('#pr-unit').addEventListener('change', e => { promptUnit = +e.target.value; renderPrompts(); });
@@ -2283,14 +2475,14 @@ window.KY = (function () {
     const root = $('#view-help');
     root.innerHTML = `
     <div class="page-head">
-      <div><h1>使用说明</h1><div class="desc">AI学伴「口语天天练」v1.0 · 晋江市养正中学英语教研组 · 面向七年级语音与口语训练</div></div>
+      <div><h1>使用说明</h1><div class="desc">AI学伴「口语天天练」v1.1 · 晋江市养正中学英语教研组 · 七年级语音与口语训练 · 单元对齐仁爱版（科普版）英语七年级上册 Unit 1–6、下册 Unit 7–12</div></div>
     </div>
     <div class="grid grid-2">
       <div class="card">
         <div class="card-title">${icon('user')}学生：每天 15 分钟</div>
         <div class="steps">
-          <div class="step"><div><b>编号登录</b><p>选择班级（七年级 13 班 / 14 班），输入学号编号（如 07）。只用编号，不填真实姓名。</p></div></div>
-          <div class="step"><div><b>和艾琳老师聊 10 分钟</b><p>点麦克风说话（或键盘输入）。每轮 AI 会先肯定、纠 1 个发音或语法、教 1 个新表达，再追问。说“今天到这里”结束并总结。</p></div></div>
+          <div class="step"><div><b>编号登录</b><p>选择班级（七年级 13 班 / 14 班），输入学号编号（如 07），再选本周单元（按七上 / 七下分组）。只用编号，不填真实姓名。</p></div></div>
+          <div class="step"><div><b>和艾琳老师聊 10 分钟</b><p>点麦克风说话（或键盘输入）。每轮 AI 会先肯定、纠 1 个发音或语法、教 1 个课本表达，再追问。说“今天到这里”结束并总结。</p></div></div>
           <div class="step"><div><b>朗读评测 + 纠音小练</b><p>朗读本单元短文得到三项评分和逐句标注；按推荐的最小对立词听示范、跟读、对比。</p></div></div>
           <div class="step"><div><b>提交报告卡</b><p>"我的报告"→ 导出报告卡图片或复制报告码，按编号提交到班级作业。</p></div></div>
         </div>
@@ -2300,9 +2492,10 @@ window.KY = (function () {
         <div class="steps">
           <div class="step"><div><b>发布本周话题</b><p>提示词库选择单元 → 复制主提示词 → 豆包智能体更新“本周话题”。</p></div></div>
           <div class="step"><div><b>布置任务</b><p>平台每日跟读 + 学伴 10 分钟对话；要求提交报告卡。</p></div></div>
-          <div class="step"><div><b>看板复盘</b><p>教师端查看完成率、得分分布、零提交名单；生成干预清单反馈班主任、联系家长。</p></div></div>
+          <div class="step"><div><b>看板复盘</b><p>教师端切换班级查看完成率、得分分布、零提交名单；生成干预清单反馈班主任、联系家长。</p></div></div>
           <div class="step"><div><b>随机抽听</b><p>抽 5—10 人核对本人开口，勾选共性问题，形成班级发音热力图。</p></div></div>
           <div class="step"><div><b>调整下周</b><p>按热力图排名安排最小对立词专项，更新提示词纠音重点；每月复盘一次。</p></div></div>
+          <div class="step"><div><b>课本音频（可选）</b><p>"数据导入 → 课本音频“按单元导入教材配套 mp3，学生对话页可点”播放课本原音"先听后说；音频只存本机浏览器。</p></div></div>
         </div>
       </div>
       <div class="card">
@@ -2322,6 +2515,8 @@ window.KY = (function () {
         <details><summary>报告码是什么？</summary><p>一段以 KY1. 开头的文本，包含编号、单元、时长、学到的表达等，不含姓名。教师端“报告导入”粘贴即可汇总。</p></details>
         <details><summary>评分和“智能作业平台”的分数为什么不一样？</summary><p>本应用的朗读评分基于浏览器语音识别结果计算，用于练习反馈；正式数据以平台自动评分和课堂人工验收为准。</p></details>
         <details><summary>离线能用吗？</summary><p>本文件可双击离线打开：对话脚本、评分算法、教师看板都可用；只有语音识别和在线示范音需要网络。</p></details>
+        <details><summary>课本原音从哪里来？</summary><p>教材配套音频由国家中小学智慧教育平台 / 出版社提供，需登录获取，本应用不内置也不转发。教师在“数据导入 → 课本音频”按单元导入 mp3，文件只保存在本机浏览器；未导入时由浏览器语音合成朗读。</p></details>
+        <details><summary>单元怎么对应教材？</summary><p>登录页按“七年级上册 / 下册”分组列出 12 个单元，每个单元的话题、目标表达、语音重点均对应课本的 Listening & Speaking、Function 和 Pronunciation 板块；朗读短文由教师依据单元词汇自编。</p></details>
       </div>
     </div>`;
   }
