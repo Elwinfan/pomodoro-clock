@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金童幼儿园小A班 - 第十三周知识反馈</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .book-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fffef8;
+            border-radius: 30px;
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.15),
+                inset 0 0 100px rgba(255,245,230,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 手绘边框效果 */
+        .book-container::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 3px dashed #ffb6c1;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            padding: 50px 30px 30px;
+            background: linear-gradient(180deg, #fff9e6 0%, #fff 100%);
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.5em;
+            color: #ff6b9d;
+            text-shadow: 3px 3px 0 #ffeaa7, 6px 6px 0 #ffcccc;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.3em;
+            color: #7eb8da;
+            margin-top: 10px;
+        }
+
+        .week-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 25px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.6;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .decoration.star1 { top: 20px; left: 30px; animation-delay: 0s; }
+        .decoration.star2 { top: 40px; right: 40px; animation-delay: 0.5s; }
+        .decoration.star3 { bottom: 20px; left: 50px; animation-delay: 1s; }
+        .decoration.heart { top: 60px; left: 20px; animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(10deg); }
+        }
+
+        .content {
+            padding: 30px 40px;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 3px solid;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+
+        .activity-card.art {
+            border-color: #ff9a9e;
+            background: linear-gradient(135deg, #fff 0%, #fff5f5 100%);
+        }
+
+        .activity-card.science {
+            border-color: #a8edea;
+            background: linear-gradient(135deg, #fff 0%, #f0fffe 100%);
+        }
+
+        .activity-card.theme {
+            border-color: #ffd89b;
+            background: linear-gradient(135deg, #fff 0%, #fffbf0 100%);
+        }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .art .activity-icon { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .science .activity-icon { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .theme .activity-icon { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); }
+
+        .activity-title {
+            font-size: 1.4em;
+            color: #333;
+        }
+
+        .activity-type {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-left: 10px;
+            color: white;
+        }
+
+        .art .activity-type { background: #ff9a9e; }
+        .science .activity-type { background: #a8edea; color: #333; }
+        .theme .activity-type { background: #ffd89b; color: #333; }
+
+        .activity-content {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .activity-content ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .activity-content li {
+            margin-bottom: 8px;
+        }
+
+        /* 歌词样式 */
+        .lyrics-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #dfe6e9 100%);
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            text-align: center;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.2em;
+            color: #2d3436;
+            border: 2px dashed #fdcb6e;
+        }
+
+        /* 媒体区域 */
+        .media-section {
+            margin-top: 15px;
+        }
+
+        .media-title {
+            font-size: 1.1em;
+            color: #888;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .media-title::before {
+            content: '📷';
+            margin-right: 8px;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .media-placeholder {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 0.9em;
+            border: 2px dashed #bdc3c7;
+            transition: all 0.3s;
+        }
+
+        .media-placeholder:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .media-placeholder i {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        /* 视频容器 */
+        .video-container {
+            margin-top: 15px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-placeholder {
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        .video-placeholder i {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* 音频播放器 */
+        .audio-player {
+            margin-top: 15px;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #f39c12;
+        }
+
+        .audio-player iframe {
+            width: 100%;
+            height: 80px;
+            border-radius: 10px;
+            border: none;
+        }
+
+        .audio-title {
+            text-align: center;
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        /* 数学教学互动区域 */
+        .math-teaching {
+            margin-top: 15px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 25px;
+            border-radius: 20px;
+            border: 3px dashed #00cec9;
+        }
+
+        .math-title {
+            text-align: center;
+            color: #2d3436;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .math-display {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .math-items {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .math-item {
+            font-size: 4em;
+            animation: popIn 0.5s ease-out;
+            transition: transform 0.3s;
+        }
+
+        .math-item:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .math-equation {
+            font-size: 2.5em;
+            color: #2d3436;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+
+        .math-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .math-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .math-btn.primary {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+
+        .math-btn.secondary {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+        }
+
+        .math-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .math-btn:active {
+            transform: translateY(0);
+        }
+
+        .math-explanation {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #2d3436;
+            line-height: 1.6;
+            padding: 15px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 15px;
+        }
+
+        .math-number {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            text-align: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            border-radius: 50%;
+            margin: 0 10px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .math-number.two {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        }
+
+        .math-number.three {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(180deg, #fff 0%, #fff9e6 100%);
+            color: #888;
+        }
+
+        .footer .heart {
+            color: #ff6b9d;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8em; }
+            .content { padding: 20px; }
+            .activity-card { padding: 18px; }
+            .media-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <!-- 装饰元素 -->
+        <div class="decoration star1">⭐</div>
+        <div class="decoration star2">✨</div>
+        <div class="decoration star3">🌟</div>
+        <div class="decoration heart">💕</div>
+
+        <div class="header">
+            <h1>🌈 晋江市金童幼儿园 🌈</h1>
+            <div class="subtitle">小A班每周知识反馈</div>
+            <div class="week-badge">📅 第十三周</div>
+        </div>
+
+        <div class="content">
+            <!-- 活动一：手工 -->
+            <div class="activity-card art">
+                <div class="activity-header">
+                    <div class="activity-icon">🎨</div>
+                    <div>
+                        <div class="activity-title">可爱的伞宝宝</div>
+                        <span class="activity-type">艺术活动·手工</span>
+                    </div>
+                </div>
+                <div class="activity-content">
+                    <strong>🎯 活动目标：</strong>
+                    <ol>
+                        <li>能够运用材料根据自己的意愿大胆装饰伞面，体验手工活动的乐趣</li>
+                        <li>能够运用重复、对称等方法进行装饰</li>
+                    </ol>
+                </div>
+                <div class="media-section">
+                    <div class="media-title">活动照片</div>
+                    <div class="media-grid">
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置1</span>
+                        </div>
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置2</span>
+                        </div>
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置3</span>
+                        </div>
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动二：唱歌 -->
+            <div class="activity-card art">
+                <div class="activity-header">
+                    <div class="activity-icon">🎵</div>
+                    <div>
+                        <div class="activity-title">小燕子</div>
+                        <span class="activity-type">艺术活动·唱歌</span>
+                    </div>
+                </div>
+                <div class="activity-content">
+                    <strong>🎯 活动目标：</strong>
+                    <ol>
+                        <li>感受3/4拍音乐的节奏特点，初步分辨音乐旋律的连贯与跳跃</li>
+                        <li>尝试运用语言、动作等表达对小燕子的喜爱</li>
+                    </ol>
+                    <div class="lyrics-box">
+                        🎤 <strong>《小燕子》</strong><br><br>
+                        小燕子 真美丽<br>
+                        我们大家都爱你<br>
+                        除害虫啊 保庄稼呀<br>
+                        你为丰收出力气<br><br>
+                        除害虫啊 保庄稼呀<br>
+                        你为丰收出力气<br><br>
+                        小燕子 真美丽<br>
+                        我们大家都爱你 💕
+                    </div>
+                </div>
+                <div class="media-section">
+                    <div class="media-title">🎵 欣赏歌曲</div>
+                    <div class="audio-player">
+                        <div class="audio-title">《小燕子》 - 点击播放 ▶️</div>
+                        <audio controls style="width: 100%; height: 50px; border-radius: 10px;">
+                            <source src="幼儿园-小燕子_爱给网_aigei_com.mp3" type="audio/mpeg">
+                            您的浏览器不支持音频播放
+                        </audio>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动三：数学 -->
+            <div class="activity-card science">
+                <div class="activity-header">
+                    <div class="activity-icon">🔢</div>
+                    <div>
+                        <div class="activity-title">3的形成</div>
+                        <span class="activity-type">科学活动·数学</span>
+                    </div>
+                </div>
+                <div class="activity-content">
+                    <strong>🎯 活动目标：</strong>
+                    <ol>
+                        <li>学习3的形成，知道2添上1是3</li>
+                        <li>认读数字3，了解其实际意义</li>
+                        <li>喜欢参加数学活动</li>
+                    </ol>
+                </div>
+                <div class="media-section">
+                    <div class="media-title">🔢 互动教学：3的形成</div>
+                    <div class="math-teaching">
+                        <div class="math-title">🎓 点击按钮学习：2添上1是3</div>
+                        <div class="math-display">
+                            <div class="math-equation" id="mathEquation">
+                                <span class="math-number two">2</span>
+                                <span>+ 1 =</span>
+                                <span class="math-number three">❓</span>
+                            </div>
+                            <div class="math-items" id="mathItems">
+                                <div class="math-item">🍎</div>
+                                <div class="math-item">🍎</div>
+                            </div>
+                        </div>
+                        <div class="math-buttons">
+                            <button class="math-btn primary" onclick="addOne()">➕ 加上1个</button>
+                            <button class="math-btn secondary" onclick="resetMath()">🔄 重新开始</button>
+                            <button class="math-btn primary" onclick="changeItems()">🎨 换个物品</button>
+                        </div>
+                        <div class="math-explanation" id="mathExplanation">
+                            现在有 <strong>2</strong> 个苹果 🍎🍎
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动四：综合 -->
+            <div class="activity-card theme">
+                <div class="activity-header">
+                    <div class="activity-icon">🏠</div>
+                    <div>
+                        <div class="activity-title">家在哪里？</div>
+                        <span class="activity-type">主题活动·综合</span>
+                    </div>
+                </div>
+                <div class="activity-content">
+                    <strong>🎯 活动目标：</strong>
+                    <ol>
+                        <li>初步了解自己家的地址和周围环境的明显特征</li>
+                        <li>尝试绘制幼儿园到自己家的路线图</li>
+                    </ol>
+                </div>
+                <div class="media-section">
+                    <div class="media-title">活动照片</div>
+                    <div class="media-grid">
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置1</span>
+                        </div>
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置2</span>
+                        </div>
+                        <div class="media-placeholder">
+                            <i>📷</i>
+                            <span>照片位置3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>祝小朋友们天天开心！<span class="heart">❤️</span></p>
+            <p style="margin-top: 10px; font-size: 0.9em;">金童幼儿园小A班 · 第十三周</p>
+        </div>
+    </div>
+
+    <script>
+        // 数学教学互动代码
+        let currentCount = 2;
+        const items = ['🍎', '🦆', '⭐', '🎈', '🌸', '🐤', '🎀', '🍭', '🌟', '🦋'];
+        let currentItem = items[0];
+
+        function addOne() {
+            if (currentCount < 3) {
+                currentCount++;
+                updateDisplay();
+            }
+        }
+
+        function resetMath() {
+            currentCount = 2;
+            updateDisplay();
+        }
+
+        function changeItems() {
+            const randomIndex = Math.floor(Math.random() * items.length);
+            currentItem = items[randomIndex];
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const mathItems = document.getElementById('mathItems');
+            const mathExplanation = document.getElementById('mathExplanation');
+            const equation = document.getElementById('mathEquation');
+
+            // 更新物品显示
+            let itemsHTML = '';
+            for (let i = 0; i < currentCount; i++) {
+                itemsHTML += `<div class="math-item" style="animation-delay: ${i * 0.1}s">${currentItem}</div>`;
+            }
+            mathItems.innerHTML = itemsHTML;
+
+            // 更新解释文字
+            const itemNames = {
+                '🍎': '苹果', '🦆': '小鸭子', '⭐': '星星', '🎈': '气球',
+                '🌸': '小花', '🐤': '小鸡', '🎀': '蝴蝶结', '🍭': '糖果',
+                '🌟': '闪亮的星星', '🦋': '蝴蝶'
+            };
+
+            if (currentCount === 2) {
+                mathExplanation.innerHTML = `现在有 <strong>2</strong> 个${itemNames[currentItem]} ${currentItem}${currentItem}<br>点击"加上1个"看看会发生什么！`;
+                equation.querySelector('.three').textContent = '❓';
+            } else if (currentCount === 3) {
+                mathExplanation.innerHTML = `太棒了！<strong>2</strong> 个${itemNames[currentItem]} 加上 <strong>1</strong> 个 = <strong>3</strong> 个${itemNames[currentItem]}！<br>🎉 2 + 1 = 3`;
+                equation.querySelector('.three').textContent = '3';
+            }
+        }
+
+        // 页面加载时初始化
+        updateDisplay();
+    </script>
+</body>
+</html>

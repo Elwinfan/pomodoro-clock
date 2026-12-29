@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演讲练习面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F7F7F5;
+            --bg-hover: #EFEFEF;
+            --text-primary: #37352F;
+            --text-secondary: #787774;
+            --text-tertiary: #9B9A97;
+            --border-color: #E6E6E6;
+            --accent-color: #2EAADC;
+            --accent-hover: #2696C2;
+            --shadow: rgba(15, 15, 15, 0.05);
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Material Input Area */
+        .material-card {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(46, 170, 220, 0.1);
+        }
+
+        .material-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Practice Form */
+        .form-card {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+        }
+
+        .form-group input {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+        }
+
+        .form-group.small textarea {
+            min-height: 80px;
+        }
+
+        /* Search */
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(46, 170, 220, 0.1);
+        }
+
+        /* Cards Grid */
+        .cards-container {
+            display: grid;
+            gap: 16px;
+        }
+
+        .practice-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            transition: box-shadow 0.2s;
+        }
+
+        .practice-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-date {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .card-section {
+            margin-bottom: 12px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .card-actions .btn {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: #FFE5E5;
+            color: #E03E3E;
+        }
+
+        .btn-danger:hover {
+            background: #FFD5D5;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .form-card {
+                padding: 16px;
+            }
+
+            .material-card {
+                padding: 16px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .card-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎤 演讲练习面板</h1>
+            <p class="subtitle">从读书笔记到精彩演讲的练习工具</p>
+        </header>
+
+        <!-- Material Input Section -->
+        <section class="section">
+            <h2 class="section-title">📚 素材输入</h2>
+            <div class="material-card">
+                <textarea id="materialInput" placeholder="在这里粘贴你的读书笔记、文章内容或任何想要演讲的素材..."></textarea>
+                <div class="material-actions">
+                    <button class="btn btn-primary" onclick="generatePrompt()">
+                        <span>✨ 生成演讲框架</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Form Section -->
+        <section class="section">
+            <h2 class="section-title">✍️ 练习记录</h2>
+            <div class="form-card">
+                <div class="form-group">
+                    <label for="practiceTopic">练习主题</label>
+                    <input type="text" id="practiceTopic" placeholder="例如：分享《原子习惯》第三章的核心观点">
+                </div>
+                <div class="form-group">
+                    <label for="speechFramework">演讲框架</label>
+                    <textarea id="speechFramework" class="small" placeholder="粘贴 AI 生成的演讲框架，或手动输入..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="myScript">我的讲稿</label>
+                    <textarea id="myScript" placeholder="在这里写你的演讲稿..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="coachFeedback">教练批改</label>
+                    <textarea id="coachFeedback" class="small" placeholder="记录反馈、改进建议..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="savePractice()">💾 保存练习</button>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section class="section">
+            <h2 class="section-title">📜 历史记录</h2>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索练习记录..." oninput="filterRecords()">
+            </div>
+            <div id="cardsContainer" class="cards-container">
+                <!-- Cards will be rendered here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">已复制，请到 Claude Code 粘贴</div>
+
+    <script>
+        // Preset prompt for generating speech framework
+        const PRESET_PROMPT = `请扮演演讲教练，基于以下素材生成演讲框架，要求：
+
+1. 开场设计：一个吸引人的开场，包括故事、提问或数据
+2. 核心观点：提炼 2-3 个核心观点，每个观点有论据支撑
+3. 逻辑结构：清晰的起承转合，便于听众理解
+4. 结尾设计：有力的总结，呼应开场，留下思考
+5. 时间建议：适合 3-5 分钟的演讲长度
+
+---
+
+素材内容：`;
+
+        // Generate and copy prompt
+        function generatePrompt() {
+            const material = document.getElementById('materialInput').value.trim();
+
+            if (!material) {
+                showToast('请先输入素材内容');
+                return;
+            }
+
+            const fullPrompt = PRESET_PROMPT + '\n\n' + material;
+
+            navigator.clipboard.writeText(fullPrompt).then(() => {
+                showToast('已复制，请到 Claude Code 粘贴');
+            }).catch(err => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = fullPrompt;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('已复制，请到 Claude Code 粘贴');
+            });
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Save practice record
+        function savePractice() {
+            const topic = document.getElementById('practiceTopic').value.trim();
+            const framework = document.getElementById('speechFramework').value.trim();
+            const script = document.getElementById('myScript').value.trim();
+            const feedback = document.getElementById('coachFeedback').value.trim();
+
+            if (!topic && !framework && !script) {
+                showToast('请至少填写主题或讲稿');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                topic: topic || '未命名练习',
+                framework: framework || '无',
+                script: script || '无',
+                feedback: feedback || '无',
+                createdAt: new Date().toISOString()
+            };
+
+            // Get existing records
+            const records = getRecords();
+            records.unshift(record);
+
+            // Save to localStorage
+            localStorage.setItem('speechPractices', JSON.stringify(records));
+
+            // Clear form
+            document.getElementById('practiceTopic').value = '';
+            document.getElementById('speechFramework').value = '';
+            document.getElementById('myScript').value = '';
+            document.getElementById('coachFeedback').value = '';
+
+            showToast('练习已保存！');
+            renderCards();
+        }
+
+        // Get records from localStorage
+        function getRecords() {
+            const data = localStorage.getItem('speechPractices');
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Delete a record
+        function deleteRecord(id) {
+            if (!confirm('确定要删除这条记录吗？')) return;
+
+            const records = getRecords().filter(r => r.id !== id);
+            localStorage.setItem('speechPractices', JSON.stringify(records));
+            renderCards();
+            showToast('已删除');
+        }
+
+        // Format date
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diff = now - date;
+
+            // Less than 1 day
+            if (diff < 86400000) {
+                const hours = Math.floor(diff / 3600000);
+                if (hours < 1) {
+                    const minutes = Math.floor(diff / 60000);
+                    return minutes < 1 ? '刚刚' : `${minutes} 分钟前`;
+                }
+                return `${hours} 小时前`;
+            }
+
+            // Less than 1 week
+            if (diff < 604800000) {
+                const days = Math.floor(diff / 86400000);
+                return `${days} 天前`;
+            }
+
+            // Format full date
+            return date.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Render cards
+        function renderCards(records = null) {
+            const container = document.getElementById('cardsContainer');
+            const data = records || getRecords();
+
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>还没有练习记录，开始你的第一次练习吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.map(record => `
+                <div class="practice-card">
+                    <div class="card-header">
+                        <div class="card-title">${escapeHtml(record.topic)}</div>
+                        <div class="card-date">${formatDate(record.createdAt)}</div>
+                    </div>
+                    ${record.framework !== '无' ? `
+                        <div class="card-section">
+                            <div class="card-label">演讲框架</div>
+                            <div class="card-content">${escapeHtml(record.framework)}</div>
+                        </div>
+                    ` : ''}
+                    ${record.script !== '无' ? `
+                        <div class="card-section">
+                            <div class="card-label">我的讲稿</div>
+                            <div class="card-content">${escapeHtml(record.script)}</div>
+                        </div>
+                    ` : ''}
+                    ${record.feedback !== '无' ? `
+                        <div class="card-section">
+                            <div class="card-label">教练批改</div>
+                            <div class="card-content">${escapeHtml(record.feedback)}</div>
+                        </div>
+                    ` : ''}
+                    <div class="card-actions">
+                        <button class="btn btn-secondary" onclick="copyRecord(${record.id})">📋 复制</button>
+                        <button class="btn btn-danger" onclick="deleteRecord(${record.id})">🗑️ 删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Copy record content
+        function copyRecord(id) {
+            const record = getRecords().find(r => r.id === id);
+            if (!record) return;
+
+            const text = `主题：${record.topic}
+\n演讲框架：\n${record.framework}
+\n我的讲稿：\n${record.script}
+\n教练批改：\n${record.feedback}`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已复制到剪贴板');
+            });
+        }
+
+        // Filter records by search
+        function filterRecords() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const records = getRecords();
+
+            if (!query) {
+                renderCards(records);
+                return;
+            }
+
+            const filtered = records.filter(r =>
+                r.topic.toLowerCase().includes(query) ||
+                r.framework.toLowerCase().includes(query) ||
+                r.script.toLowerCase().includes(query) ||
+                r.feedback.toLowerCase().includes(query)
+            );
+
+            renderCards(filtered);
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+        });
+    </script>
+</body>
+</html>

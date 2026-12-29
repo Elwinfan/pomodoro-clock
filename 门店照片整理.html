@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>门店照片整理打包</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>window.JSZip || document.write('<script src="https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>')</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif; background: #f1f5f9; color: #1e293b; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .container { max-width: 920px; margin: 0 auto; padding: 16px 14px; }
+  header { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.06); margin-bottom: 14px; }
+  h1 { font-size: 20px; margin-bottom: 14px; color: #0f172a; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .reset-link { font-size: 13px; font-weight: 600; color: #dc2626; background: #fef2f2; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; min-height: 40px; }
+  .top-form { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field { flex: 1; min-width: 160px; }
+  .field label { display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600; }
+  .field input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 9px; font-size: 16px; min-height: 46px; }
+  .field input:focus { outline: none; border-color: #2563eb; }
+  .opt-bar { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: #475569; cursor: pointer; user-select: none; }
+  .opt-bar input { width: 18px; height: 18px; }
+  .opt-bar small { color: #94a3b8; font-size: 11px; }
+  .tabs { display: flex; gap: 8px; margin-top: 16px; }
+  .tab { flex: 1; padding: 13px 8px; border: none; background: #f1f5f9; border-radius: 9px; font-size: 15px; font-weight: 600; color: #64748b; cursor: pointer; min-height: 48px; }
+  .tab.active { background: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.3); }
+  .tab small { font-weight: 400; opacity: .85; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .store-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .store-card.incomplete { border: 2px solid #fbbf24; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .seq { width: 36px; height: 36px; flex: none; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+  .store-name { flex: 1; padding: 11px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; min-height: 46px; }
+  .store-name:focus { outline: none; border-color: #2563eb; }
+  .card-remove { padding: 9px 12px; border: none; background: #fef2f2; color: #dc2626; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 42px; }
+
+  .photos { display: flex; gap: 12px; }
+  .photo-slot { flex: 1; position: relative; aspect-ratio: 4 / 3; border: 2px dashed #cbd5e1; border-radius: 10px; overflow: hidden; background: #f8fafc; transition: .15s; }
+  .photo-slot.dragover { border-color: #2563eb; background: #dbeafe; }
+  .photo-slot.has-img { border-style: solid; border-color: #16a34a; background: #fff; }
+  .slot-fill { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .slot-empty { display: flex; flex-direction: column; gap: 4px; color: #64748b; text-align: center; }
+  .slot-icon { font-size: 26px; }
+  .slot-empty span:nth-child(2) { font-size: 14px; font-weight: 600; color: #334155; }
+  .slot-empty small { font-size: 11px; color: #94a3b8; }
+  .slot-preview { display: none; width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .photo-slot.has-img .slot-preview { display: block; }
+  .photo-slot.has-img .slot-empty { display: none; }
+  .slot-remove { display: none; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; border: none; cursor: pointer; font-size: 14px; align-items: center; justify-content: center; z-index: 3; }
+  .photo-slot.has-img .slot-remove { display: flex; }
+
+  .add-btn { width: 100%; padding: 15px; border: 2px dashed #94a3b8; background: transparent; color: #475569; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 6px; min-height: 52px; }
+  .add-btn:active { background: #eff6ff; }
+
+  .export-bar { background: #fff; border-top: 1px solid #e2e8f0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); margin-top: 8px; box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+  .export-inner { max-width: 920px; margin: 0 auto; }
+  .export-btn { width: 100%; padding: 16px; border: none; background: linear-gradient(135deg,#2563eb,#16a34a); color: #fff; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; min-height: 54px; }
+  .export-btn:disabled { opacity: .7; }
+  .hint { font-size: 12px; color: #94a3b8; line-height: 1.6; margin-top: 12px; padding: 10px 12px; background: #f8fafc; border-radius: 8px; }
+
+  .toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); background: rgba(15,23,42,.92); color: #fff; padding: 14px 20px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .25s; z-index: 999; max-width: 88vw; white-space: pre-line; font-size: 14px; text-align: center; }
+  .toast.show { opacity: 1; }
+  .toast.error { background: rgba(220,38,38,.95); }
+  .toast.success { background: rgba(22,163,74,.95); }
+
+  @media (max-width: 560px) {
+    .photos { flex-direction: column; }
+    .photo-slot { aspect-ratio: 16/9; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><span>📷 门店照片整理</span><button class="reset-link" id="resetBtn" type="button">🗑️ 重置</button></h1>
+    <div class="top-form">
+      <div class="field">
+        <label>业务员名字</label>
+        <input id="nameInput" type="text" placeholder="例如：张三" maxlength="40">
+      </div>
+      <div class="field">
+        <label>日期（默认今天，可改）</label>
+        <input id="dateInput" type="date">
+      </div>
+    </div>
+    <label class="opt-bar"><input type="checkbox" id="compressChk" checked> 🗜️ 打包时压缩图片 <small>（长边1600·质量82%，要交原图取消勾选）</small></label>
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="shouyin">🏬 收银台 <small>(<span id="shouyin-count">0</span>家)</small></button>
+      <button class="tab" type="button" data-tab="guatiao">📎 挂条 <small>(<span id="guatiao-count">0</span>家)</small></button>
+    </div>
+    <div class="hint">两个界面分别整理 → 每家填门店名 + 门头照 + 陈列照 → 拉到底点打包。命名：序号+门店名+门头 / +收银台（或挂条）。自动保存，刷新可恢复。</div>
+  </header>
+
+  <section id="shouyin-panel" class="panel active">
+    <div id="shouyin-list"></div>
+    <button class="add-btn" type="button" data-add="shouyin">＋ 添加一家收银台门店</button>
+  </section>
+
+  <section id="guatiao-panel" class="panel">
+    <div id="guatiao-list"></div>
+    <button class="add-btn" type="button" data-add="guatiao">＋ 添加一家挂条门店</button>
+  </section>
+</div>
+
+<div class="export-bar">
+  <div class="export-inner">
+    <button class="export-btn" id="exportBtn" type="button">📦 一键打包下载</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TAB_LABEL = { shouyin: '收银台', guatiao: '挂条' };
+let uid = 1;
+const data = { shouyin: [], guatiao: [] };
+
+const $ = s => document.querySelector(s);
+const nameInput = $('#nameInput');
+const dateInput = $('#dateInput');
+const compressChk = $('#compressChk');
+const toastEl = $('#toast');
+const exportBtn = $('#exportBtn');
+
+function setToday(){
+  const d = new Date();
+  dateInput.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function ext(name){ const m=((name||'').match(/\.([a-zA-Z0-9]+)$/) || [,'jpg'])[1].toLowerCase(); return m==='jpeg'?'jpg':m; }
+function sanitize(s){ return (s||'').replace(/[\\/:*?"<>|\s]+/g,'').trim(); }
+function toast(msg, type){
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show' + (type ? ' '+type : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> toastEl.classList.remove('show'), type==='error'?6000:3000);
+}
+function newStore(){ return { id: uid++, store: '', door: null, second: null }; }
+function toPhoto(file){ return { file, url: URL.createObjectURL(file) }; }
+function freePhoto(p){ if (p && p.url) URL.revokeObjectURL(p.url); }
+
+// —— IndexedDB 持久化 ——
+let _db;
+function db(){
+  return new Promise((res,rej)=>{
+    if (_db) return res(_db);
+    const r = indexedDB.open('mendianzip', 1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore('kv');
+    r.onsuccess = ()=> { _db = r.result; res(_db); };
+    r.onerror = ()=> rej(r.error);
+  });
+}
+async function idbPut(v){
+  try { const d = await db(); await new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,'current'); t.oncomplete=res; t.onerror=()=>rej(t.error); }); } catch(e){}
+}
+async function idbGet(){
+  try { const d = await db(); return await new Promise(res=>{ const t=d.transaction('kv','readonly'); const rq=t.objectStore('kv').get('current'); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>res(null); }); } catch(e){ return null; }
+}
+function serialize(){
+  const cv = p => p ? p.file : null;
+  return {
+    name: nameInput.value,
+    shouyin: data.shouyin.map(s=>({id:s.id, store:s.store, door:cv(s.door), second:cv(s.second)})),
+    guatiao: data.guatiao.map(s=>({id:s.id, store:s.store, door:cv(s.door), second:cv(s.second)}))
+  };
+}
+function deserialize(s){
+  const cv = f => f ? { file:f, url: URL.createObjectURL(f) } : null;
+  return {
+    name: s.name || '',
+    shouyin: (s.shouyin||[]).map(x=>({id:x.id, store:x.store, door:cv(x.door), second:cv(x.second)})),
+    guatiao: (s.guatiao||[]).map(x=>({id:x.id, store:x.store, door:cv(x.door), second:cv(x.second)}))
+  };
+}
+let saveTimer;
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(()=> idbPut(serialize()), 500); }
+
+// —— 渲染 ——
+function renderCard(tab, s, i){
+  const lack = !s.store.trim() || !s.door || !s.second;
+  const div = document.createElement('div');
+  div.className = 'store-card' + (lack ? ' incomplete' : '');
+  div.dataset.id = s.id;
+  div.innerHTML = `
+    <div class="card-head">
+      <span class="seq">${i+1}</span>
+      <input class="store-name" type="text" maxlength="40" placeholder="输入这家门店名" value="${escapeHtml(s.store)}">
+      <button class="card-remove" type="button">✕ 删除</button>
+    </div>
+    <div class="photos">
+      <div class="photo-slot ${s.door?'has-img':''}" data-type="door">
+        <label class="slot-fill">
+          <input type="file" accept="image/*" hidden>
+          <div class="slot-empty"><span class="slot-icon">🚪</span><span>门头照</span><small>点击拍照/选图</small></div>
+          <img class="slot-preview" src="${s.door?s.door.url:''}" alt="">
+        </label>
+        <button class="slot-remove" type="button">✕</button>
+      </div>
+      <div class="photo-slot ${s.second?'has-img':''}" data-type="second">
+        <label class="slot-fill">
+          <input type="file" accept="image/*" hidden>
+          <div class="slot-empty"><span class="slot-icon">🖼️</span><span>${TAB_LABEL[tab]}照</span><small>点击拍照/选图</small></div>
+          <img class="slot-preview" src="${s.second?s.second.url:''}" alt="">
+        </label>
+        <button class="slot-remove" type="button">✕</button>
+      </div>
+    </div>`;
+  return div;
+}
+function renderTab(tab){
+  const list = document.getElementById(tab+'-list');
+  list.innerHTML = '';
+  data[tab].forEach((s,i)=> list.appendChild(renderCard(tab,s,i)));
+  document.getElementById(tab+'-count').textContent = data[tab].length;
+}
+function renderAll(){ renderTab('shouyin'); renderTab('guatiao'); }
+
+function addStore(tab){
+  data[tab].push(newStore());
+  renderTab(tab);
+  scheduleSave();
+  const cards = document.getElementById(tab+'-list').querySelectorAll('.store-card');
+  const last = cards[cards.length-1];
+  if (last) last.querySelector('.store-name').focus();
+}
+function findStore(tab, id){ return data[tab].find(x=>x.id===id); }
+function setPhoto(tab, id, type, file){
+  const s = findStore(tab, id); if (!s) return;
+  if (s[type]) freePhoto(s[type]);
+  s[type] = file ? toPhoto(file) : null;
+  renderTab(tab);
+  scheduleSave();
+}
+
+// ========= 交互绑定（核心：静态按钮直接绑，卡片操作委托到列表） =========
+// Tab 切换：直接绑
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(btn.dataset.tab+'-panel').classList.add('active');
+  });
+});
+// 添加门店：直接绑（之前手机失效的就是它）
+document.querySelectorAll('[data-add]').forEach(btn=>{
+  btn.addEventListener('click', ()=> addStore(btn.dataset.add) );
+});
+// 卡片内操作：委托到各自列表
+['shouyin','guatiao'].forEach(tab=>{
+  const list = document.getElementById(tab+'-list');
+
+  list.addEventListener('click', e=>{
+    const rmPhoto = e.target.closest('.slot-remove');
+    if (rmPhoto){
+      const slot = rmPhoto.closest('.photo-slot');
+      setPhoto(tab, +slot.closest('.store-card').dataset.id, slot.dataset.type, null);
+      return;
+    }
+    const rmCard = e.target.closest('.card-remove');
+    if (rmCard){
+      const id = +rmCard.closest('.store-card').dataset.id;
+      data[tab].filter(x=>x.id===id).forEach(x=>{ freePhoto(x.door); freePhoto(x.second); });
+      data[tab] = data[tab].filter(x=>x.id!==id);
+      renderTab(tab); scheduleSave();
+    }
+  });
+
+  list.addEventListener('input', e=>{
+    const name = e.target.closest('.store-name');
+    if (!name) return;
+    const s = findStore(tab, +name.closest('.store-card').dataset.id);
+    if (s){ s.store = name.value; scheduleSave(); }
+  });
+
+  list.addEventListener('change', e=>{
+    const input = e.target;
+    if (input.type !== 'file') return;
+    const slot = input.closest('.photo-slot');
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')){ toast('只能选图片文件', 'error'); return; }
+    setPhoto(tab, +slot.closest('.store-card').dataset.id, slot.dataset.type, file);
+  });
+
+  list.addEventListener('dragover', e=>{ const s=e.target.closest('.photo-slot'); if(s) s.classList.add('dragover'); });
+  list.addEventListener('dragleave', e=>{ const s=e.target.closest('.photo-slot'); if(s) s.classList.remove('dragover'); });
+  list.addEventListener('drop', e=>{
+    const slot = e.target.closest('.photo-slot');
+    if (!slot) return;
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')){ toast('只能拖入图片', 'error'); return; }
+    setPhoto(tab, +slot.closest('.store-card').dataset.id, slot.dataset.type, file);
+  });
+});
+
+// 全局拦截拖拽默认行为，避免误拖导致浏览器跳转丢数据
+['dragenter','dragover','dragleave','drop'].forEach(ev=>{
+  document.addEventListener(ev, e=> e.preventDefault());
+});
+
+nameInput.addEventListener('input', scheduleSave);
+
+$('#resetBtn').addEventListener('click', ()=>{
+  if (!confirm('确定全部清空吗？会删除当前所有门店和照片，不可恢复。')) return;
+  data.shouyin.forEach(x=>{ freePhoto(x.door); freePhoto(x.second); });
+  data.guatiao.forEach(x=>{ freePhoto(x.door); freePhoto(x.second); });
+  data.shouyin = []; data.guatiao = [];
+  nameInput.value = '';
+  idbPut(null);
+  addStore('shouyin'); addStore('guatiao');
+  toast('已清空，重新开始', 'success');
+});
+
+function validate(){
+  const issues = [];
+  ['shouyin','guatiao'].forEach(tab=>{
+    data[tab].forEach((s,i)=>{
+      const lack = [];
+      if (!s.store.trim()) lack.push('门店名');
+      if (!s.door) lack.push('门头照');
+      if (!s.second) lack.push(TAB_LABEL[tab]+'照');
+      if (lack.length) issues.push(`【${TAB_LABEL[tab]}】第${i+1}家 缺：${lack.join('、')}`);
+    });
+  });
+  return issues;
+}
+function formatDate(v){ const [y,m,d] = v.split('-').map(Number); return `${y}年${m}月${d}日`; }
+
+async function compressImage(src, name){
+  try{
+    const bmp = await createImageBitmap(src);
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width*scale), h = Math.round(bmp.height*scale);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+    if (!blob) return new File([src], name, {type: src.type||'image/jpeg'});
+    return new File([blob], (name||'photo').replace(/\.[^.]+$/, '')+'.jpg', {type:'image/jpeg'});
+  }catch(e){ return new File([src], name||'photo.jpg', {type: src.type||'image/jpeg'}); }
+}
+
+exportBtn.addEventListener('click', async ()=>{
+  const name = nameInput.value.trim();
+  if (!name){ toast('请先填写「业务员名字」', 'error'); nameInput.focus(); return; }
+  if (!dateInput.value){ toast('请选择日期', 'error'); return; }
+  if (data.shouyin.length===0 && data.guatiao.length===0){ toast('请先添加门店并上传照片', 'error'); return; }
+
+  const issues = validate();
+  if (issues.length){
+    renderAll();
+    toast('以下门店不完整，请补全或删除：\n\n' + issues.join('\n'), 'error');
+    return;
+  }
+  if (typeof JSZip === 'undefined'){ toast('压缩库加载失败，请检查网络后刷新', 'error'); return; }
+
+  const old = exportBtn.textContent;
+  exportBtn.disabled = true;
+  try{
+    const items = [];
+    data.shouyin.forEach((s,i)=>{ const seq=i+1, sn=sanitize(s.store)||('门店'+seq);
+      items.push(['sy', `${seq}${sn}门头`, s.door.file]);
+      items.push(['sy', `${seq}${sn}收银台`, s.second.file]);
+    });
+    data.guatiao.forEach((s,i)=>{ const seq=i+1, sn=sanitize(s.store)||('门店'+seq);
+      items.push(['gt', `${seq}${sn}门头`, s.door.file]);
+      items.push(['gt', `${seq}${sn}挂条`, s.second.file]);
+    });
+
+    const doCompress = compressChk.checked;
+    const prepared = [];
+    for (let k=0; k<items.length; k++){
+      const [folder, base, file] = items[k];
+      const f = doCompress ? await compressImage(file, file.name) : file;
+      prepared.push([folder, `${base}.${ext(f.name)}`, f]);
+      exportBtn.textContent = doCompress ? `🗜️ 压缩中 ${k+1}/${items.length}` : `📦 准备中 ${k+1}/${items.length}`;
+    }
+
+    const zip = new JSZip();
+    const sy = zip.folder('收银台陈列');
+    const gt = zip.folder('挂条陈列');
+    prepared.forEach(([folder, fname, f])=> (folder==='sy' ? sy : gt).file(fname, f));
+
+    const blob = await zip.generateAsync({ type:'blob' }, meta=>{
+      exportBtn.textContent = `📦 打包中 ${Math.round(meta.percent)}%`;
+    });
+
+    const zipName = `${formatDate(dateInput.value)}+${name}.zip`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = zipName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 5000);
+    toast('✅ 打包完成：' + zipName, 'success');
+  }catch(err){
+    toast('打包失败：' + err.message, 'error');
+  }finally{
+    exportBtn.disabled = false;
+    exportBtn.textContent = old;
+  }
+});
+
+// —— 初始化 ——
+  setToday();
+  try{
+    const saved = await idbGet();
+    if (saved && ((saved.shouyin&&saved.shouyin.length) || (saved.guatiao&&saved.guatiao.length) || saved.name)){
+      const d = deserialize(saved);
+      data.shouyin = d.shouyin; data.guatiao = d.guatiao;
+      nameInput.value = d.name;
+      uid = Math.max(uid, ...data.shouyin.map(x=>x.id), ...data.guatiao.map(x=>x.id), 0) + 1;
+      const n = data.shouyin.length + data.guatiao.length;
+      if (n) toast('已恢复上次未完成的整理（' + n + '家）', 'success');
+    } else {
+      addStore('shouyin'); addStore('guatiao');
+    }
+  }catch(e){
+    addStore('shouyin'); addStore('guatiao');
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>

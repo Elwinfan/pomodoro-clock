@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>周伟 · 减脂保肌食谱（34岁）</title>
+<style>
+  :root{
+    --green:#1a7f5a; --green-light:#e8f5ef; --green-border:#bfe3d4;
+    --amber:#b45309; --amber-light:#fef6e7; --amber-border:#f5d9a8;
+    --red:#b91c1c; --red-light:#fdeaea; --red-border:#f3c1c1;
+    --ink:#1f2937; --muted:#6b7280; --bg:#f4f7f5; --card:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65; padding-bottom:48px;
+    -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 16px;}
+  header{
+    background:linear-gradient(135deg,#0f6b4b,#27a374); color:#fff;
+    padding:32px 0 26px; text-align:center;
+  }
+  header h1{font-size:clamp(20px,4vw,28px); letter-spacing:1px;}
+  header p{opacity:.9; font-size:14px; margin-top:6px;}
+
+  .card{
+    background:var(--card); border-radius:14px; padding:20px;
+    margin-top:18px; box-shadow:0 1px 4px rgba(0,0,0,.06);
+  }
+  .card h2{font-size:18px; color:var(--green); margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .card h2 .n{
+    background:var(--green); color:#fff; width:24px; height:24px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none;
+  }
+
+  /* 安全底线 */
+  .safety{
+    border:2px solid var(--amber-border); background:var(--amber-light);
+    border-radius:14px; padding:18px 20px; margin-top:18px;
+  }
+  .safety h3{color:var(--amber); font-size:16px; margin-bottom:8px;}
+  .safety li{margin:6px 0 6px 1.2em; font-size:14px;}
+
+  /* 档案 */
+  .profile-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;}
+  .profile-grid .cell{border:1px solid var(--green-border); border-radius:10px; padding:10px 12px; background:#fafcfb;}
+  .profile-grid small{display:block; font-size:11.5px; color:var(--muted); margin-bottom:2px;}
+  .profile-grid b{font-size:15px;}
+  .profile-grid b.bad{color:var(--red);}
+  .profile-grid b.good{color:var(--green);}
+  .profile-note{font-size:13px; color:var(--muted); margin-top:10px;}
+
+  /* 原则/宏量 */
+  .rules{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px;}
+  .rule{
+    background:var(--green-light); border:1px solid var(--green-border);
+    border-radius:10px; padding:12px 14px; font-size:14px;
+  }
+  .rule b{color:var(--green);}
+
+  /* 食谱 */
+  .days{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px;}
+  .day{
+    border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; background:#fff;
+  }
+  .day-head{
+    background:var(--green); color:#fff; padding:8px 14px;
+    font-weight:600; font-size:15px; display:flex; justify-content:space-between;
+  }
+  .day-head span{font-weight:400; opacity:.85; font-size:12px;}
+  .meal{padding:10px 14px; border-bottom:1px dashed #eee; font-size:13.5px;}
+  .meal:last-child{border-bottom:none;}
+  .meal b{color:var(--green); font-size:13px; display:block; margin-bottom:2px;}
+  .staple-tag{
+    display:inline-block; background:var(--amber-light); border:1px solid var(--amber-border);
+    color:var(--amber); border-radius:6px; padding:0 8px; font-size:12.5px; margin-left:6px;
+  }
+  .p-tag{
+    display:inline-block; background:#eef4fb; border:1px solid #ccd9ea; color:#3b5f8a;
+    border-radius:6px; padding:0 7px; font-size:11.5px; margin-left:6px; vertical-align:1px;
+  }
+  .kcal-tag{
+    display:inline-block; background:#f0f4f2; border:1px solid #d5ded9; color:#5f6f66;
+    border-radius:6px; padding:0 7px; font-size:11.5px; margin-left:6px; vertical-align:1px;
+  }
+
+  /* 红黄绿灯 */
+  .lights{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px;}
+  .light{border-radius:12px; padding:14px 16px; font-size:14px;}
+  .light h3{font-size:15px; margin-bottom:8px;}
+  .light.g{background:var(--green-light); border:1.5px solid var(--green-border);}
+  .light.g h3{color:var(--green);}
+  .light.y{background:var(--amber-light); border:1.5px solid var(--amber-border);}
+  .light.y h3{color:var(--amber);}
+  .light.r{background:var(--red-light); border:1.5px solid var(--red-border);}
+  .light.r h3{color:var(--red);}
+  .light li{margin:4px 0 4px 1.2em;}
+  .light label{display:flex; align-items:flex-start; gap:8px; margin:5px 0; cursor:pointer; font-size:13.5px;}
+  .light input{margin-top:4px; accent-color:var(--green); flex:none;}
+
+  footer{
+    text-align:center; margin-top:28px; font-size:12px; color:var(--muted); padding:0 16px;
+  }
+
+  /* ===== 导航标签 ===== */
+  .tabs{
+    position:sticky; top:0; z-index:50;
+    display:flex; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.08);
+  }
+  .tabs button{
+    flex:1; padding:13px 8px; border:none; background:#fff;
+    font-size:15px; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent;
+  }
+  .tabs button.on{color:var(--green); border-bottom-color:var(--green); font-weight:700;}
+  #tab-records{display:none;}
+
+  /* ===== 变化成绩单卡片 ===== */
+  .delta-cards{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;}
+  .dcard{border:1px solid var(--green-border); border-radius:12px; padding:12px 10px; background:var(--green-light); text-align:center;}
+  .dcard small{display:block; font-size:12px; color:var(--muted);}
+  .dcard b{font-size:28px; color:var(--ink); display:block; margin:3px 0 2px; line-height:1.2;}
+  .dcard b i{font-size:13px; font-style:normal; color:var(--muted); margin-left:2px;}
+  .dcard .d-dn{color:var(--green); font-weight:700; font-size:14px;}
+  .dcard .d-up{color:var(--red); font-weight:700; font-size:14px;}
+  .dcard .d-flat{color:var(--muted); font-weight:700; font-size:14px;}
+  .dcard .d-first{color:var(--amber); font-weight:700; font-size:13px;}
+  .dcard em{display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:4px;}
+
+  /* ===== 今日食谱弹窗 ===== */
+  .modal-mask{
+    position:fixed; inset:0; background:rgba(15,40,30,.5); z-index:100;
+    display:flex; align-items:center; justify-content:center; padding:18px;
+  }
+  .modal-card{
+    background:#fff; border-radius:16px; width:100%; max-width:400px;
+    max-height:84vh; overflow-y:auto; padding:16px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25);
+  }
+  .modal-head{
+    display:flex; justify-content:space-between; align-items:center;
+    font-weight:700; font-size:16px; color:var(--green); margin-bottom:10px;
+  }
+  .modal-head button{background:none; border:none; font-size:18px; cursor:pointer; color:#9ca3af; padding:2px 6px;}
+  .modal-card .day{border:1px solid #e5e7eb; border-radius:12px; overflow:hidden;}
+  .modal-stat{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:7px 0; border-bottom:1px dashed #e5e7eb; font-size:14.5px;}
+  .modal-stat:last-child{border-bottom:none;}
+  .modal-stat span{color:var(--muted); font-size:13px;}
+  .modal-stat b{font-weight:600; text-align:right;}
+
+  /* ===== 体测记录 ===== */
+  .chart-box{width:100%; overflow:hidden;}
+  #chart{width:100%; height:230px; display:block;}
+  .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .rc-table{border-collapse:collapse; font-size:12px; white-space:nowrap; width:100%;}
+  .rc-table th,.rc-table td{border:1px solid #e2e8e4; padding:6px 8px; text-align:center;}
+  .rc-table th{background:var(--green-light); color:#14532d;}
+  .diet-table td{white-space:normal; vertical-align:top; text-align:left; min-width:80px;}
+  .diet-table th{text-align:left;}
+  .add-row td{background:#fafcfb; padding:4px 5px;}
+  .cell-in{
+    width:60px; padding:4px 5px; border:1px solid #d1d5db; border-radius:6px;
+    font-size:12px; outline:none; -webkit-appearance:none; appearance:none;
+  }
+  .cell-in:focus{border-color:var(--green);}
+  .cell-date{width:96px;}
+  .btn-add{
+    background:var(--green); color:#fff; border:none; border-radius:50%;
+    width:24px; height:24px; line-height:1; cursor:pointer; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .btn-add:active{transform:scale(.94);}
+  .train-form{font-size:13.5px; color:var(--muted); margin-bottom:12px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center;}
+  .train-form label{display:inline-flex; align-items:center; gap:4px;}
+  .seg{display:inline-flex; gap:4px;}
+  .seg-btn{
+    background:#fff; border:1.5px solid #d1d5db; color:var(--muted);
+    border-radius:8px; padding:3px 10px; font-size:12.5px; cursor:pointer;
+  }
+  .seg-btn.on{background:var(--green); border-color:var(--green); color:#fff; font-weight:600;}
+  .cell-num{width:52px; text-align:center;}
+  .ledger .row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:7px 0; border-bottom:1px dashed #e5e7eb; font-size:14px;}
+  .ledger .row:last-child{border-bottom:none;}
+  .ledger .row span{color:var(--muted); font-size:13px;}
+  .ledger .row b{color:var(--ink); font-weight:600; text-align:right;}
+  .ledger .row.gap b{color:var(--green); font-weight:700;}
+  .btn-main{
+    background:var(--green); color:#fff; border:none; border-radius:10px;
+    padding:11px 24px; font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .btn-main:active{transform:scale(.97);}
+  .del-btn{
+    background:#eef2f0; color:#8a9590; border:none; border-radius:50%;
+    width:24px; height:24px; cursor:pointer; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .del-btn:hover{background:var(--red-light); color:var(--red);}
+  .delta-dn{color:var(--green); font-size:10px;}
+  .delta-up{color:var(--red); font-size:10px;}
+  .empty-tip{color:var(--muted); font-size:13px; text-align:center; padding:18px 0;}
+  .chart-legend{display:flex; gap:16px; font-size:12px; color:var(--muted); margin-top:6px; justify-content:center;}
+  .chart-legend i{display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px;}
+
+  /* ===== 手机端优化 ===== */
+  @media (max-width:600px){
+    header{padding:22px 0 18px;}
+    .wrap{padding:0 12px;}
+    .card,.safety{padding:14px; margin-top:12px;}
+    .safety li{font-size:13px;}
+    .profile-grid{grid-template-columns:repeat(2,1fr); gap:8px;}
+    .profile-grid .cell{padding:8px 10px;}
+    .profile-grid b{font-size:13.5px;}
+    .profile-note{font-size:12.5px;}
+    .rules{grid-template-columns:1fr; gap:8px;}
+    .rule{font-size:13.5px;}
+    .days{grid-template-columns:1fr; gap:10px;}
+    .meal{font-size:13px; padding:9px 12px;}
+    .lights{grid-template-columns:1fr; gap:10px;}
+    .light{font-size:13.5px;}
+    .light label{font-size:13px;}
+    footer{font-size:11px; margin-top:20px;}
+    /* 输入框 16px 防 iOS 聚焦缩放，加高利触摸 */
+    .cell-in{font-size:16px; width:50px; height:34px;}
+    .cell-date{width:104px; font-size:13px;}
+    .rc-table td{padding:4px 4px;}
+    /* 能量账窄屏上下堆叠，防长数值挤爆 */
+    .ledger .row{flex-direction:column; align-items:flex-start; gap:2px; padding:6px 0;}
+    .ledger .row b{text-align:left; font-size:14px;}
+    /* 触摸目标放大 */
+    .btn-add,.del-btn{width:32px; height:32px;}
+    /* 食谱表手机字号 */
+    .diet-table th,.diet-table td{font-size:12px;}
+  }
+
+  /* ===== A4 打印适配 ===== */
+  @media print{
+    @page{size:A4; margin:11mm;}
+    body{
+      background:#fff; padding-bottom:0;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .wrap{max-width:100%; padding:0;}
+    .tabs{display:none;}
+    #tab-records{display:block;}
+    header{
+      background:#fff !important; color:#0f6b4b;
+      padding:0 0 6px; border-bottom:2.5px solid #0f6b4b;
+    }
+    header p{color:#555; font-size:12px;}
+    .card,.safety{
+      box-shadow:none; border:1px solid #d5ded9;
+      margin-top:10px; padding:12px 14px; break-inside:avoid-page;
+    }
+    .safety{border:1.5px solid #b45309;}
+    .card h2{font-size:14px; margin-bottom:8px;}
+    .rules{grid-template-columns:1fr 1fr; gap:6px;}
+    .rule{font-size:11px; padding:7px 10px;}
+    .days{grid-template-columns:1fr 1fr; gap:8px;}
+    .day{break-inside:avoid; border:1px solid #cbd5d0;}
+    .day-head{padding:4px 10px; font-size:12px;}
+    .day-head span{display:none;}
+    .meal{padding:5px 10px; font-size:10.5px;}
+    .meal b{font-size:10.5px;}
+    .staple-tag,.p-tag{font-size:9.5px; padding:0 5px;}
+    .lights{grid-template-columns:1fr 1fr 1fr; gap:8px;}
+    .light{break-inside:avoid; font-size:10.5px; padding:8px 10px;}
+    .light h3{font-size:12px;}
+    .light label{font-size:10.5px; margin:3px 0;}
+    .profile-grid .cell{padding:6px 8px;}
+    .profile-grid b{font-size:12px;}
+    .profile-grid small{font-size:9.5px;}
+    .profile-note{font-size:10px;}
+    footer{font-size:9px; margin-top:8px;}
+    .modal-mask{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>🥗 周伟 · 减脂保肌食谱（34岁）</h1>
+    <p>第二阶段：接着掉秤、保住肌肉、尿酸别抬头 · 低嘌呤 · 家常做法</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button id="tabBtnDiet" class="on" onclick="switchTab('diet')">📋 食谱方案</button>
+  <button id="tabBtnRec" onclick="switchTab('rec')">📈 体测记录</button>
+</nav>
+
+<div class="wrap" id="tab-diet">
+
+  <!-- 0. 档案 -->
+  <div class="card">
+    <h2><span class="n">📋</span>周伟 · 饮食方案档案</h2>
+    <div class="profile-grid">
+      <div class="cell"><small>姓名</small><b>周伟</b></div>
+      <div class="cell"><small>性别 / 年龄</small><b>男 · 34岁</b></div>
+      <div class="cell"><small>身高</small><b>180 cm</b></div>
+      <div class="cell"><small>体重</small><b>85 kg（170 斤）</b></div>
+      <div class="cell"><small>目标体重</small><b class="good">82.5 kg</b></div>
+      <div class="cell"><small>BMI</small><b>26.2</b></div>
+      <div class="cell"><small>体脂（真实测后更新）</small><b>≈18%</b></div>
+      <div class="cell"><small>执行版本</small><b class="good">🟠 减脂保肌版</b></div>
+      <div class="cell"><small>建档日期</small><b>2026-08-23</b></div>
+      <div class="cell"><small>基础代谢</small><b id="bmrCell">—</b></div>
+      <div class="cell"><small>体型判定（成人标准）</small><b class="bad">超重（待体测校准）</b></div>
+    </div>
+    <p class="profile-note">判定过程：BMI = 85 ÷ 1.80² ≈ 26.2，按中国成人标准 WS/T 428-2013（18.5~23.9 正常，24~27.9 超重，≥28 肥胖）落在超重档。但 BMI 分不清肌肉和脂肪——按你自报的 18% 体脂，85kg 里瘦体重约 70kg，这个"超重"一大半是肌肉撑的。真实档位等体测的体脂、腰围数据出来再定。</p>
+  </div>
+
+  <!-- 0.5 能量账 -->
+  <div class="card">
+    <h2><span class="n">⚡</span>能量账（改参数，账自动重算）</h2>
+    <div class="train-form">
+      <label>每周练 <input id="t_days" class="cell-in cell-num" inputmode="numeric" value="5"> 次</label>
+      <label>每次力量 <input id="t_mins" class="cell-in cell-num" inputmode="numeric" value="60"> 分钟</label>
+      <label>其中有氧 <input id="t_cardio" class="cell-in cell-num" inputmode="numeric" value="0"> 分钟</label>
+      <label>力量强度
+        <span class="seg">
+          <button type="button" class="seg-btn" data-v="0.06">小</button>
+          <button type="button" class="seg-btn on" data-v="0.08">中</button>
+          <button type="button" class="seg-btn" data-v="0.11">大</button>
+        </span>
+      </label>
+    </div>
+    <div class="ledger">
+      <div class="row"><span>基础代谢（躺着不动）</span><b id="e_bmr">—</b></div>
+      <div class="row"><span>训练日总消耗</span><b id="e_trainBurn">—</b></div>
+      <div class="row"><span>休息日总消耗</span><b id="e_restBurn">—</b></div>
+      <div class="row"><span>照表吃（摄入）</span><b>训练日 ≈2100-2200 ｜ 休息日 ≈1800-1900</b></div>
+      <div class="row gap"><span>→ 每天缺口</span><b id="e_gap">—</b></div>
+      <div class="row"><span>→ 一周掉秤</span><b id="e_loss">—</b></div>
+      <div class="row gap"><span>→ 距目标 82.5kg</span><b id="e_goal">—</b></div>
+    </div>
+    <p class="profile-note" style="margin-top:10px;">构成：蛋白 160-170g ｜ 碳水 220-240g（休息日 170-180）｜ 脂肪 ≈60g ｜ 水 2.5-3L。腰不舒服停练的日子按休息日吃。估算口径，以每周体重走势为准。</p>
+  </div>
+
+  <!-- 1. 食谱 -->
+  <div class="card">
+    <h2><span class="n">🍚</span>食谱</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+      不分周几，练与不练就差"练后"那行。克数按标的来：写生重就是生重，写熟重就是熟重。蔬菜随便吃，不算数。
+    </p>
+    <div class="table-wrap">
+      <table class="rc-table diet-table">
+        <tr><th>餐次</th><th>吃什么</th><th>蛋白</th><th>备注</th></tr>
+        <tr><td>第一餐<br>早起</td><td>全蛋 3 个 + 乳清 1 勺（牛奶冲）+ 燕麦 60g（生重）</td><td>≈50g</td><td>燕麦可换杂粮馒头 1 个 / 红薯 200g</td></tr>
+        <tr><td>第二餐<br>午餐</td><td>鸡胸 170g（熟重）+ 米饭 150g（熟重）+ 蔬菜适量</td><td>≈42g</td><td>鸡胸可换牛腱 150g / 清蒸鱼 150g</td></tr>
+        <tr><td>练后<br>当天练才有</td><td>乳清 1 勺 + 香蕉 1 根</td><td>≈25g</td><td>不练的日子这行划掉</td></tr>
+        <tr><td>第三餐<br>晚餐</td><td>鸡胸或鱼 170g（熟重）+ 米饭 100g（熟重）+ 蔬菜适量</td><td>≈42g</td><td>虾贝一周 ≤2 次，一次 ≤150g</td></tr>
+        <tr><td>第四餐<br>睡前</td><td>无糖酸奶 1 杯（或分离乳清 1 勺）</td><td>≈12g</td><td>奶制品助降尿酸，这餐别省</td></tr>
+        <tr><td>每天顺手</td><td>鱼油 500EPA + 男士复合维生素</td><td>—</td><td>油：全天 2 瓷勺内；酱油醋盐代糖胡椒粉随便用</td></tr>
+      </table>
+    </div>
+    <p class="profile-note" style="margin-top:12px;">
+      休息日：午晚米饭各减 50g、练后那行撤，其他不动。全天蛋白到不了 160g，乳清补。
+    </p>
+  </div>
+
+  <!-- 2. 建议 -->
+  <div class="safety">
+    <h3>⚠️ 建议</h3>
+    <ul>
+      <li><b>酒和甜饮料一口不碰</b>（奶茶、鲜榨果汁也算）——你有痛风史，破一次可能换一次发作。能入口的就四样：水、纯牛奶、无糖豆浆、无糖茶。</li>
+      <li><b>浓汤、内脏、生腌不碰</b>——嘌呤全在汤和内脏里。鱼虾能吃：一餐 ≤150g，虾贝一周 ≤2 次。</li>
+      <li><b>别断碳</b>——酮体跟尿酸抢排泄通道，热量别压到基础代谢（≈1810）以下。三个月抽一次血看尿酸，目标 420 以下。</li>
+    </ul>
+  </div>
+
+  <footer>
+    本方案由 <b>晋江何教练 · 速乐健运动</b> 定制指导<br>
+    参考：成人体重判定（WS/T 428-2013）· 中国居民膳食指南（2022）· 高尿酸血症与痛风患者膳食指导（WS/T 560-2017）
+  </footer>
+
+</div>
+
+<div class="wrap" id="tab-records">
+
+  <!-- 趋势图 -->
+  <div class="card">
+    <h2><span class="n">📈</span>趋势（体重 / 腰围）</h2>
+    <div class="delta-cards" id="deltaCards"></div>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+    <div class="chart-legend">
+      <span><i style="background:#1a7f5a;"></i>体重 kg</span>
+      <span><i style="background:#b45309;"></i>腰围 cm</span>
+    </div>
+    <p id="chartTip" class="empty-tip" style="display:none;">记录满 2 次后自动画出变化趋势</p>
+  </div>
+
+  <!-- 历次记录 + 行内新增 -->
+  <div class="card">
+    <h2><span class="n">📚</span>历次记录</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">📐 每周固定一天、晨起空腹，在表格第一行直接填，点 <b>✓</b> 记入；填错了点行末 <b>✗</b> 删掉。围度单位 cm。</p>
+    <p id="formMsg" class="empty-tip" style="display:none;padding:4px 0;"></p>
+    <p id="emptyTip" class="empty-tip" style="display:none;">暂无记录</p>
+    <div class="table-wrap">
+      <table class="rc-table">
+        <thead>
+          <tr><th>日期</th><th>体重</th><th>体脂</th><th>腰围</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr class="add-row">
+            <td><input type="date" id="f_date" class="cell-in cell-date"></td>
+            <td><input id="f_w" class="cell-in" inputmode="decimal" placeholder="体重"></td>
+            <td><input id="f_bf" class="cell-in" inputmode="decimal" placeholder="体脂%"></td>
+            <td><input id="f_waist" class="cell-in" inputmode="decimal" placeholder="腰围"></td>
+            <td><button class="btn-add" onclick="addRecord()" aria-label="记入"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.2 5.2L20 6.8" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>
+          </tr>
+        </tbody>
+        <tbody id="rcBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- 开屏弹窗：达标庆祝 / 体测提醒 / 进度打卡 -->
+<div class="modal-mask" id="todayModal" style="display:none;" onclick="maskClose(event)">
+  <div class="modal-card">
+    <div class="modal-head"><span id="modalTitle"></span><button onclick="closeModal()" aria-label="关闭">✕</button></div>
+    <div id="modalBody" style="font-size:14.5px;"></div>
+    <button class="btn-main" style="width:100%; margin-top:12px;" id="modalBtn" onclick="closeModal()">知道了</button>
+  </div>
+</div>
+
+<script>
+  // ===== 导航标签 =====
+  function switchTab(t){
+    document.getElementById('tab-diet').style.display = t === 'diet' ? 'block' : 'none';
+    document.getElementById('tab-records').style.display = t === 'rec' ? 'block' : 'none';
+    document.getElementById('tabBtnDiet').className = t === 'diet' ? 'on' : '';
+    document.getElementById('tabBtnRec').className = t === 'rec' ? 'on' : '';
+    window.scrollTo(0, 0);
+    try{ history.replaceState(null, '', t === 'rec' ? '#rec' : location.pathname); }catch(e){}
+    if(t === 'rec') drawChart();
+  }
+  function applyHash(){
+    switchTab(location.hash === '#rec' ? 'rec' : 'diet');
+  }
+  window.addEventListener('hashchange', applyHash);
+
+  // ===== 体测记录（只读档案：数据写死在下方数组，复测后发数据给何教练更新）=====
+  var COLS = [
+    ['date','日期'],['w','体重'],['bf','体脂'],['waist','腰围']
+  ];
+  // ===== 记录存储（本机浏览器 localStorage，自己记自己看）=====
+  var STORE_KEY = 'zhouwei_records_v1';
+  var RECORDS = loadRecords();
+  function loadRecords(){
+    try{
+      var s = localStorage.getItem(STORE_KEY);
+      if(s){
+        var arr = JSON.parse(s);
+        if(Object.prototype.toString.call(arr) === '[object Array]') return arr;
+      }
+    }catch(e){}
+    var seed = [{ date: '2026-08-23', w: 85 }]; // 建档基线
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(seed)); }catch(e){}
+    return seed;
+  }
+  function saveRecords(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(RECORDS)); }
+    catch(e){ flash('formMsg', '保存失败：这台设备的浏览器存储不可用'); }
+  }
+
+  // ===== 录入 / 删除 =====
+  var FIELDS = [['f_w','w'],['f_bf','bf'],['f_waist','waist']];
+  function setDefaultDate(){
+    var d = new Date();
+    document.getElementById('f_date').value =
+      d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+  }
+  function flash(id, text){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = text;
+    el.style.color = '#b45309';
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.style.display = 'none'; }, 2500);
+  }
+  function addRecord(){
+    var date = document.getElementById('f_date').value;
+    if(!date){ flash('formMsg', '日期没填'); return; }
+    var r = { date: date };
+    FIELDS.forEach(function(k){
+      var v = document.getElementById(k[0]).value.trim();
+      if(v !== '') r[k[1]] = v;
+    });
+    if(!r.w && !r.bf && !r.waist){ flash('formMsg', '体重、体脂、腰围至少填一个'); return; }
+    RECORDS.push(r);
+    RECORDS.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+    saveRecords();
+    FIELDS.forEach(function(k){ document.getElementById(k[0]).value = ''; });
+    setDefaultDate();
+    flash('formMsg', '已记上 ✓');
+    render();
+    renderBMR();
+  }
+  function delRecord(i){
+    RECORDS.splice(i, 1);
+    saveRecords();
+    render();
+    renderBMR();
+  }
+
+  // ===== 变化成绩单卡片 =====
+  function renderDeltaCards(){
+    var box = document.getElementById('deltaCards');
+    if(!box) return;
+    var list = RECORDS;
+    function card(title, key, unit){
+      var i = -1;
+      for(var k = list.length - 1; k >= 0; k--){ if(list[k][key]){ i = k; break; } }
+      if(i < 0) return '<div class="dcard"><small>' + title + '</small><b>—</b><span class="d-first">暂无数据</span></div>';
+      var curStr = list[i][key], cur = parseFloat(curStr);
+      var prev = -1;
+      for(var j = i - 1; j >= 0; j--){ if(list[j][key]){ prev = j; break; } }
+      var delta, foot;
+      if(prev < 0){
+        delta = '<span class="d-first">📌 首次记录</span>';
+        foot = list[i].date.slice(5).replace('-','/');
+      } else {
+        var d = Math.round((cur - parseFloat(list[prev][key])) * 10) / 10;
+        var cls = d < 0 ? 'd-dn' : (d > 0 ? 'd-up' : 'd-flat');
+        var arr = d < 0 ? '↓' : (d > 0 ? '↑' : '→');
+        delta = '<span class="' + cls + '">' + arr + ' ' + Math.abs(d) + ' ' + unit + '</span>';
+        foot = list[prev][key] + ' → ' + curStr + ' ' + unit;
+      }
+      return '<div class="dcard"><small>' + title + '</small><b>' + curStr + '<i>' + unit + '</i></b>' + delta + '<em>' + foot + '</em></div>';
+    }
+    box.innerHTML = card('⚖️ 体重', 'w', 'kg') + card('📏 腰围', 'waist', 'cm');
+  }
+
+  function render(){
+    renderDeltaCards();
+    var list = RECORDS.slice().reverse(); // 最新在前
+    var body = document.getElementById('rcBody');
+    var empty = document.getElementById('emptyTip');
+    if(list.length === 0){
+      body.innerHTML = '';
+      empty.style.display = 'block';
+      drawChart();
+      return;
+    }
+    empty.style.display = 'none';
+    var html = '';
+    list.forEach(function(r, i){
+      var prev = list[i+1]; // 上一条（更早）
+      html += '<tr>' + COLS.map(function(c){
+        var k = c[0], v = r[k] || '—';
+        var d = '';
+        if(prev && (k === 'w' || k === 'waist') && r[k] && prev[k]){
+          var diff = (parseFloat(r[k]) - parseFloat(prev[k]));
+          if(Math.abs(diff) >= 0.05){
+            // 体重/腰围下降 = 好（绿色↓），上升 = 提醒（红色↑）
+            var good = diff < 0;
+            d = '<br><span class="' + (good ? 'delta-dn' : 'delta-up') + '">' + (diff>0?'+':'') + diff.toFixed(1) + '</span>';
+          }
+        }
+        return '<td>' + v + d + '</td>';
+      }).join('') + '<td><button class="del-btn" onclick="delRecord(' + (RECORDS.length - 1 - i) + ')" aria-label="删除"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></td></tr>';
+    });
+    body.innerHTML = html;
+    drawChart();
+  }
+
+  // ===== 趋势图（体重 / 腰围，手绘 canvas）=====
+  function drawChart(){
+    var cv = document.getElementById('chart');
+    var tip = document.getElementById('chartTip');
+    var list = RECORDS;
+    var hasW = list.some(function(r){ return r.w; });
+    var hasWaist = list.some(function(r){ return r.waist; });
+    if(list.length < 2 || (!hasW && !hasWaist)){
+      tip.style.display = 'block';
+      clearChart(cv);
+      return;
+    }
+    tip.style.display = 'none';
+
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth || 340, H = 230;
+    cv.width = W * dpr; cv.height = H * dpr;
+    var ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    var padL = 14, padR = 20, padT = 18, padB = 34;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var n = list.length;
+    function xAt(i){ return n === 1 ? padL + plotW/2 : padL + plotW * i / (n-1); }
+
+    function drawSeries(key, color){
+      var pts = list.map(function(r, i){ return { x: xAt(i), v: r[key] ? parseFloat(r[key]) : null, date: r.date }; });
+      var vals = pts.filter(function(p){ return p.v !== null && !isNaN(p.v); });
+      if(vals.length === 0) return;
+      var min = Math.min.apply(null, vals.map(function(p){ return p.v; }));
+      var max = Math.max.apply(null, vals.map(function(p){ return p.v; }));
+      if(max === min){ min -= 1; max += 1; }
+      var margin = (max - min) * 0.12;
+      min -= margin; max += margin;
+      function yAt(v){ return padT + plotH * (1 - (v - min) / (max - min)); }
+
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+      ctx.beginPath(); var started = false;
+      pts.forEach(function(p){
+        if(p.v === null || isNaN(p.v)){ started = false; return; }
+        if(!started){ ctx.moveTo(p.x, yAt(p.v)); started = true; }
+        else ctx.lineTo(p.x, yAt(p.v));
+      });
+      ctx.stroke();
+      pts.forEach(function(p){
+        if(p.v === null || isNaN(p.v)) return;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(p.x, yAt(p.v), 3, 0, Math.PI*2); ctx.fill();
+      });
+      var first = vals[0], last = vals[vals.length-1];
+      ctx.font = '10px sans-serif'; ctx.fillStyle = color; ctx.textAlign = 'center';
+      function labelAt(p){
+        var lx = Math.min(Math.max(p.x, padL + 14), W - padR - 14);
+        ctx.fillText(p.v, lx, yAt(p.v) - 8);
+      }
+      if(vals.length === 1){ labelAt(vals[0]); }
+      else { labelAt(first); labelAt(last); }
+    }
+
+    if(hasW) drawSeries('w', '#1a7f5a');
+    if(hasWaist) drawSeries('waist', '#b45309');
+
+    // x 轴日期
+    var ctx2 = ctx;
+    ctx2.fillStyle = '#9ca3af'; ctx2.font = '10px sans-serif'; ctx2.textAlign = 'center';
+    var step = Math.ceil(n / 6);
+    list.forEach(function(r, i){
+      if(i % step === 0 || i === n-1){
+        ctx2.fillText(r.date.slice(5).replace('-','/'), xAt(i), H - 12);
+      }
+    });
+  }
+  function clearChart(cv){
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = (cv.clientWidth || 340) * dpr; cv.height = 230 * dpr;
+    cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+  }
+
+  // ===== 开屏弹窗（优先级：达标庆祝 > 体测提醒 > 进度打卡）=====
+  var CELE_KEY = 'zhouwei_goal_celebrated';
+  function showStartupModal(){
+    var mask = document.getElementById('todayModal');
+    var title = document.getElementById('modalTitle');
+    var body = document.getElementById('modalBody');
+    var btn = document.getElementById('modalBtn');
+    var GOAL = 82.5;
+    function open(){
+      btn.textContent = '知道了';
+      btn.onclick = closeModal;
+      mask.style.display = 'flex';
+    }
+    function latest(key){
+      for(var i = RECORDS.length - 1; i >= 0; i--){
+        if(RECORDS[i][key]) return { v: parseFloat(RECORDS[i][key]), raw: RECORDS[i][key], date: RECORDS[i].date, i: i };
+      }
+      return null;
+    }
+    function deltaStr(prev, cur){
+      if(prev === null) return '';
+      var d = prev - cur;
+      if(Math.abs(d) < 0.05) return '';
+      return d > 0 ? ' ↓' + d.toFixed(1) : ' ↑' + Math.abs(d).toFixed(1);
+    }
+    function prevOf(key, i){
+      for(var j = i - 1; j >= 0; j--){ if(RECORDS[j][key]) return parseFloat(RECORDS[j][key]); }
+      return null;
+    }
+    var w = latest('w');
+    var wv = w ? w.v : PROFILE.baseW;
+
+    // 1) 达标庆祝（只弹一次）
+    try{
+      if(wv <= GOAL && !localStorage.getItem(CELE_KEY)){
+        localStorage.setItem(CELE_KEY, '1');
+        open();
+        title.textContent = '🎉 82.5 达成';
+        body.innerHTML =
+          '<div class="modal-stat"><span>建档</span><b>85.0 kg</b></div>' +
+          '<div class="modal-stat"><span>现在</span><b>' + wv.toFixed(1) + ' kg</b></div>' +
+          '<div class="modal-stat"><span>下一步</span><b>测个体脂，找何教练定新目标</b></div>';
+        btn.textContent = '牛逼，收工 💪';
+        return;
+      }
+    }catch(e){}
+
+    // 2) 体测提醒：最新一条记录距今 ≥7 天
+    var lastRec = RECORDS[RECORDS.length - 1];
+    var daysSince = Math.floor((Date.now() - new Date(lastRec.date + 'T00:00:00').getTime()) / 86400000);
+    if(daysSince >= 7){
+      open();
+      title.textContent = '📐 该量了';
+      body.innerHTML =
+        '<p style="color:var(--muted);font-size:13px;margin-bottom:4px;">上次体测是 ' + daysSince + ' 天前。每周固定一天、晨起空腹：</p>' +
+        '<div class="modal-stat"><span>量三样</span><b>体重 · 体脂 · 腰围</b></div>' +
+        '<div class="modal-stat"><span>填在哪</span><b>体测记录 · 表格第一行</b></div>';
+      btn.textContent = '去记录 →';
+      btn.onclick = function(){ closeModal(); switchTab('rec'); };
+      return;
+    }
+
+    // 3) 进度打卡
+    open();
+    title.textContent = '🎯 第二阶段进度';
+    var goalHtml = (window.__goal && window.__goal.left > 0.05)
+      ? '<div class="modal-stat"><span>距 82.5</span><b>还剩 ' + window.__goal.left.toFixed(1) + ' kg ≈ ' + window.__goal.days + ' 天</b></div>'
+      : '<div class="modal-stat"><span>距 82.5</span><b>已达标 ✓</b></div>';
+    var wLine = w
+      ? '<b>' + w.raw + ' kg（' + w.date.slice(5).replace('-', '/') + deltaStr(prevOf('w', w.i), w.v) + '）</b>'
+      : '<b>还没记过，去体测页记一笔</b>';
+    var ws = latest('waist');
+    var wsLine = ws
+      ? '<b>' + ws.raw + ' cm' + deltaStr(prevOf('waist', ws.i), ws.v) + '</b>'
+      : '<b>还没量过</b>';
+    body.innerHTML = goalHtml +
+      '<div class="modal-stat"><span>最新体重</span>' + wLine + '</div>' +
+      '<div class="modal-stat"><span>腰围</span>' + wsLine + '</div>' +
+      '<p style="color:var(--muted);font-size:13px;margin-top:10px;line-height:1.6;">数直接往里填就行，退出网页也丢不了。坚持记着——<b>瘦没瘦，记了才知道</b>。</p>';
+  }
+  function closeModal(){
+    document.getElementById('todayModal').style.display = 'none';
+  }
+  function maskClose(e){
+    if(e.target === document.getElementById('todayModal')) closeModal();
+  }
+
+  // ===== 基础代谢 =====
+  // 成人 Mifflin-St Jeor（男）：BMR = 10×体重 + 6.25×身高 − 5×年龄 + 5
+  var PROFILE = { h: 180, age: 34, baseW: 85 };
+  function calcBMR(w){
+    return 10 * w + 6.25 * PROFILE.h - 5 * PROFILE.age + 5;
+  }
+  function renderBMR(){
+    var w = null;
+    for(var i = RECORDS.length - 1; i >= 0; i--){ if(RECORDS[i].w){ w = parseFloat(RECORDS[i].w); break; } }
+    if(w === null) w = PROFILE.baseW; // 没有记录时回退建档体重
+    var cell = document.getElementById('bmrCell');
+    if(!cell) return;
+    cell.textContent = '≈' + Math.round(calcBMR(w)) + ' kcal/天';
+    calcEnergy(); // 体重变了能量账跟着重算
+  }
+
+  // ===== 能量账（训练参数自填，localStorage 记忆）=====
+  var TRAIN_KEY = 'zhouwei_train_v1';
+  function loadTrain(){
+    var t = { days: 5, mins: 60, cardio: 0, coef: 0.08 };
+    try{
+      var s = JSON.parse(localStorage.getItem(TRAIN_KEY) || 'null');
+      if(s){ ['days','mins','cardio','coef'].forEach(function(k){ if(s[k] !== undefined) t[k] = s[k]; }); }
+    }catch(e){}
+    document.getElementById('t_days').value = t.days;
+    document.getElementById('t_mins').value = t.mins;
+    document.getElementById('t_cardio').value = t.cardio;
+    var btns = document.querySelectorAll('.seg-btn');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].className = 'seg-btn' + (parseFloat(btns[i].getAttribute('data-v')) === parseFloat(t.coef) ? ' on' : '');
+    }
+  }
+  function saveTrain(){
+    var on = document.querySelector('.seg-btn.on');
+    try{
+      localStorage.setItem(TRAIN_KEY, JSON.stringify({
+        days: document.getElementById('t_days').value,
+        mins: document.getElementById('t_mins').value,
+        cardio: document.getElementById('t_cardio').value,
+        coef: on ? on.getAttribute('data-v') : '0.08'
+      }));
+    }catch(e){}
+  }
+  function calcEnergy(){
+    var w = null;
+    for(var i = RECORDS.length - 1; i >= 0; i--){ if(RECORDS[i].w){ w = parseFloat(RECORDS[i].w); break; } }
+    if(w === null) w = PROFILE.baseW;
+    var bmr = calcBMR(w);
+    var rest = bmr * 1.35;
+    var mins = parseFloat(document.getElementById('t_mins').value) || 0;
+    var cardio = parseFloat(document.getElementById('t_cardio').value) || 0;
+    var coefEl = document.querySelector('.seg-btn.on');
+    var coef = coefEl ? parseFloat(coefEl.getAttribute('data-v')) : 0.08; // 力量强度系数：小0.06 / 中0.08 / 大0.11（≈MET 3.5/4.6/6.4）
+    var burn = coef * w * mins + 0.10 * w * cardio; // 单次训练消耗
+    var train = rest + burn;
+    var eatT = 2150, eatR = 1850; // 照表吃的中值
+    var gapT = train - eatT, gapR = rest - eatR;
+    var days = Math.min(7, Math.max(0, parseFloat(document.getElementById('t_days').value) || 0));
+    var weekDeficit = days * gapT + (7 - days) * gapR;
+    var weekLoss = weekDeficit / 7700; // 1kg 脂肪 ≈ 7700 kcal
+    function r10(x){ return Math.round(x / 10) * 10; }
+    document.getElementById('e_bmr').textContent = '≈' + Math.round(bmr) + ' kcal/天';
+    document.getElementById('e_trainBurn').textContent = '≈' + r10(train) + ' kcal（含训练约 ' + r10(burn) + '）';
+    document.getElementById('e_restBurn').textContent = '≈' + r10(rest) + ' kcal';
+    document.getElementById('e_gap').textContent = '训练日 ≈' + r10(gapT) + ' ｜ 休息日 ≈' + r10(gapR);
+    document.getElementById('e_loss').textContent = weekLoss > 0.05
+      ? '≈' + weekLoss.toFixed(1) + ' kg 脂肪（周缺口 ' + r10(weekDeficit) + ' kcal）'
+      : '缺口不足，掉秤会停——加训练或再减主食';
+    // 目标倒数：距 82.5kg 还剩多少、按当前节奏还要几天
+    var GOAL = 82.5, left = w - GOAL;
+    if(left > 0.05){
+      var dailyDeficit = weekDeficit / 7;
+      var goalDays = Math.ceil(left * 7700 / dailyDeficit);
+      window.__goal = { left: left, days: goalDays };
+      document.getElementById('e_goal').textContent =
+        '还剩 ' + left.toFixed(1) + ' kg ≈ ' + goalDays + ' 天（按当前节奏）';
+    } else {
+      window.__goal = null;
+      document.getElementById('e_goal').textContent = GOAL + ' 已达标 ✓';
+    }
+  }
+
+  // ===== 初始化 =====
+  applyHash();
+  setDefaultDate();
+  loadTrain();
+  ['t_days','t_mins','t_cardio'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(){ saveTrain(); calcEnergy(); });
+  });
+  // 力量强度三档点选
+  Array.prototype.forEach.call(document.querySelectorAll('.seg-btn'), function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.seg-btn'), function(x){ x.className = 'seg-btn'; });
+      b.className = 'seg-btn on';
+      saveTrain();
+      calcEnergy();
+    });
+  });
+  // 输入框回车 = 记入（手机键盘"完成"键直接提交）
+  ['f_date','f_w','f_bf','f_waist'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') addRecord(); });
+  });
+  render();
+  renderBMR();
+  if(location.hash !== '#rec') showStartupModal();
+</script>
+
+</body>
+</html>
