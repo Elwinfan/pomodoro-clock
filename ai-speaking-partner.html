@@ -199,6 +199,7 @@ label.field{display:block;font-size:13px;font-weight:600;color:var(--text-2);mar
 .mic-btn:disabled{background:#cbd5e1;box-shadow:none}
 .chat-status{font-size:12px;color:var(--text-3);text-align:center}
 .chat-status.warn{color:#b45309}
+.chat-status.live{color:var(--accent-ink);font-weight:700}
 .summary{background:#fff;border:2px solid #a6f4c5;border-radius:14px;padding:14px 16px;max-width:92%;align-self:center;width:100%}
 .summary h3{font-size:15px;display:flex;align-items:center;gap:6px}
 .summary h3 svg{width:18px;height:18px;color:var(--green)}
@@ -1320,10 +1321,11 @@ window.KY = (function () {
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    let stopped = false;
+    let stopped = false, ended = false;
     let finalText = '';
     let interimText = '';
     let lastResult = Date.now();
+    rec.onstart = () => { opts.onStart && opts.onStart(); };
     rec.onresult = e => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -1338,7 +1340,8 @@ window.KY = (function () {
     rec.onerror = e => { if (!stopped) opts.onError && opts.onError(e); };
     rec.onend = () => {
       stopped = true;
-      opts.onEnd && opts.onEnd(finalText.trim() || interimText.trim());
+      // 部分浏览器先触发 onend 再补发最终结果，稍等 350ms 再交付，避免"说了话却被当成没听到"
+      setTimeout(() => { if (!ended) { ended = true; opts.onEnd && opts.onEnd(finalText.trim() || interimText.trim()); } }, 350);
     };
     try { rec.start(); } catch (e) { opts.onError && opts.onError({ code: 'busy', error: e }); }
     return {
@@ -1905,15 +1908,16 @@ window.KY = (function () {
     });
     mic.addEventListener('click', () => {
       if (chat.finished) { K.toast('对话已结束，点击“再来一次”开始新对话', 'warn'); return; }
-      if (chat.speaking) { K.stopSpeak(); chat.speaking = false; mic.disabled = false; status.className = 'chat-status'; status.textContent = '已打断艾琳老师，请说'; return; }
+      if (chat.speaking) { K.stopSpeak(); chat.speaking = false; mic.disabled = false; status.className = 'chat-status'; }  // 打断老师并直接开始录音
       if (rec) { rec.stop(); return; }
       if (!K.speechSupported) { input.focus(); K.toast('当前浏览器不支持语音识别，请用键盘输入', 'warn'); return; }
       input.value = '';
       const t0 = Date.now();
       mic.classList.add('mic-on'); mic.innerHTML = icon('stop');
-      status.className = 'chat-status'; status.textContent = '正在聆听…说完后再点一次结束';
+      status.className = 'chat-status live'; status.textContent = '正在打开麦克风…';
       interim.classList.add('live');
       rec = K.recognize({
+        onStart: () => { status.textContent = '正在聆听，现在说…说完再点一次结束'; },
         onInterim: t => { interim.textContent = t ? '…' + t : ''; if (t) input.value = t; },
         onError: e => { const msg = K.REC_ERR[e.error] || K.REC_ERR[e.code] || '语音识别出错，请重试'; if (e.error !== 'aborted' && e.code !== 'aborted') K.toast(msg, 'warn', 3200); },
         onEnd: text => {
@@ -1923,6 +1927,7 @@ window.KY = (function () {
           status.className = 'chat-status'; status.textContent = K.speechSupported ? '点击麦克风说话，或直接输入文字' : '请用键盘输入';
           const dur = Math.round((Date.now() - t0) / 1000);
           input.value = '';
+          if (!text) { chat.empty = (chat.empty || 0) + 1; if (chat.empty >= 2) K.toast('连续两次没听到：请用 Edge 浏览器并允许麦克风；点麦克风后等出现“正在聆听”再开口，或直接在输入框打字', 'warn', 6000); } else chat.empty = 0;
           handleUtterance(text, { typed: false, dur });
         }
       });
@@ -1975,7 +1980,7 @@ window.KY = (function () {
     for (const p of parts) { if (!chat || !chat.speaking) break; await K.speak(p); }
     if (chat) chat.speaking = false;
     const mic2 = $('#chat-mic'); if (mic2) mic2.disabled = false;
-    const st2 = $('#chat-status'); if (st2) { st2.className = 'chat-status'; st2.textContent = K.speechSupported ? '点击麦克风说话，或直接输入文字' : '请用键盘输入'; }
+    const st2 = $('#chat-status'); if (st2 && !rec) { st2.className = 'chat-status'; st2.textContent = K.speechSupported ? '点击麦克风说话，或直接输入文字' : '请用键盘输入'; }
     const inp = $('#chat-text'); if (inp && !K.speechSupported) inp.focus();
   }
 
@@ -1985,7 +1990,7 @@ window.KY = (function () {
     text = String(text || '').trim();
     if (opts.forceEnd) { meSay('今天到这里', { typed: true }); finishChat('bye'); return; }
     if (!text) {
-      aiSay("Sorry, I didn't catch that. 请再说一次，声音大一点。", '没听清，请靠近麦克风再说一次', { speak: ["Sorry, I didn't catch that."] });
+      aiSay("Sorry, I didn't catch that. 请再说一次。", '没听清：点麦克风后等出现「正在聆听」再开口，声音大一点；也可以直接在输入框打字', { speak: ["Sorry, I didn't catch that. Please say it again."] });
       return;
     }
     meSay(text, opts);
@@ -2945,6 +2950,7 @@ window.KY = (function () {
       <div class="card faq">
         <div class="card-title">${icon('help')}常见问题</div>
         <details open><summary>推荐用什么浏览器？</summary><p>电脑端推荐 Edge 或 Chrome；手机端推荐 Edge、Chrome 或系统浏览器。语音识别需要联网，国内网络下 Edge 最稳定。</p></details>
+        <details open><summary>说了话，艾琳老师却回答 "Sorry, I didn't catch that"？（没听到）</summary><p>说明语音识别没拿到声音。按顺序检查：① 用的是 Edge 浏览器（Chrome 在国内常识别不了，会提示“语音识别需要联网”）；② 点麦克风后，等状态栏出现“正在聆听，现在说…”再开口——刚点下去的 1 秒内识别器还没启动；③ 说完再点一次麦克风结束；④ 浏览器地址栏允许麦克风。都不行就直接在输入框打字，对话和评分不受影响。</p></details>
         <details><summary>点了麦克风没有反应？</summary><p>在浏览器地址栏允许麦克风权限；确认系统麦克风可用；仍不行可改用键盘输入，对话和评分功能不受影响。</p></details>
         <details><summary>换一台设备，记录还在吗？</summary><p>记录保存在本机浏览器，换设备不会同步。请及时在“我的报告”导出报告卡 / 复制报告码提交。</p></details>
         <details><summary>报告码是什么？</summary><p>一段以 KY1. 开头的文本，包含编号、单元、时长、学到的表达等，不含姓名。教师端“报告导入”粘贴即可汇总。</p></details>
