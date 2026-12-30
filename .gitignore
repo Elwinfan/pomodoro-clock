@@ -28,6 +28,8 @@ build/
 !README.md
 !*.html
 !*.py
+# ai-speaking-partner 的教材配套音频（pack_audio.py 生成，mp3）
+!audio/
 
 # Desktop 下只放行 HTML 工具
 !Desktop/

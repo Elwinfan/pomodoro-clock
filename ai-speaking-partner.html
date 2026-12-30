@@ -129,7 +129,23 @@ label.field{display:block;font-size:13px;font-weight:600;color:var(--text-2);mar
 .unit-group + .unit-group{margin-top:12px}
 .unit-group-head{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
 .unit-group-head small{font-weight:400;color:var(--text-2);font-size:12px}
-.tb-audio.playing{background:var(--accent);color:#fff;border-color:var(--accent)}
+.audio-panel{max-height:min(46vh,440px);overflow-y:auto;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.audio-panel[hidden]{display:none}
+.audio-panel-head{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.audio-panel-head svg{width:16px;height:16px;color:var(--accent)}
+.audio-panel-head .muted{font-weight:400;font-size:12px}
+.audio-group{margin-top:6px}
+.audio-group-head{font-size:12px;color:var(--text-2);font-weight:700;margin-bottom:4px}
+.audio-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.audio-item{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 8px;font-size:13px;text-align:left;cursor:pointer}
+.audio-item:hover{border-color:#b5e8df;background:var(--accent-soft)}
+.audio-item .ai-ic{color:var(--accent);display:inline-flex;flex:none}
+.audio-item .ai-ic svg{width:14px;height:14px}
+.audio-item small{margin-left:auto;color:var(--text-3);font-size:11px;white-space:nowrap}
+.audio-item.playing{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(15,157,138,.15)}
+.ta-tracks{margin-top:4px}
+.ta-tracks summary{cursor:pointer;font-size:12px;color:var(--accent-ink)}
+.ta-tracks .btn{margin:2px 4px 2px 0}
 
 /* ============ 学生端：聊天 ============ */
 .chat-wrap{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
@@ -659,6 +675,388 @@ window.KY_DATA = (function () {
       ]
     }
   ];
+
+/* 由 scripts/pack_audio.py 生成：内置课本原音清单 */
+window.AUDIO_MANIFEST = {
+ "1": [
+  {
+   "src": "audio/u1-1.mp3",
+   "label": "Activity 1-c",
+   "group": "Listening & Speaking",
+   "kb": 250
+  },
+  {
+   "src": "audio/u1-2.mp3",
+   "label": "Activity 2",
+   "group": "Listening & Speaking",
+   "kb": 261
+  },
+  {
+   "src": "audio/u1-3.mp3",
+   "label": "Activity 2",
+   "group": "Function",
+   "kb": 407
+  },
+  {
+   "src": "audio/u1-4.mp3",
+   "label": "Activity 3",
+   "group": "Function",
+   "kb": 403
+  },
+  {
+   "src": "audio/u1-5.mp3",
+   "label": "Activity 1",
+   "group": "Pronunciation",
+   "kb": 583
+  },
+  {
+   "src": "audio/u1-6.mp3",
+   "label": "Activity 2 (2)",
+   "group": "Pronunciation",
+   "kb": 374
+  },
+  {
+   "src": "audio/u1-7.mp3",
+   "label": "Activity 3",
+   "group": "Pronunciation",
+   "kb": 350
+  },
+  {
+   "src": "audio/u1-8.mp3",
+   "label": "Activity 2",
+   "group": "Theme Reading",
+   "kb": 530
+  },
+  {
+   "src": "audio/u1-9.mp3",
+   "label": "Activity 1",
+   "group": "Oral Communication",
+   "kb": 1063
+  },
+  {
+   "src": "audio/u1-10.mp3",
+   "label": "Activity 1",
+   "group": "Project & Review",
+   "kb": 474
+  }
+ ],
+ "2": [
+  {
+   "src": "audio/u2-1.mp3",
+   "label": "Activity 1-c",
+   "group": "Listening & Speaking",
+   "kb": 258
+  },
+  {
+   "src": "audio/u2-2.mp3",
+   "label": "Activity 2",
+   "group": "Listening & Speaking",
+   "kb": 325
+  },
+  {
+   "src": "audio/u2-3.mp3",
+   "label": "Activity 2",
+   "group": "Function",
+   "kb": 375
+  },
+  {
+   "src": "audio/u2-4.mp3",
+   "label": "Activity 3",
+   "group": "Function",
+   "kb": 360
+  },
+  {
+   "src": "audio/u2-5.mp3",
+   "label": "Activity 1",
+   "group": "Pronunciation",
+   "kb": 454
+  },
+  {
+   "src": "audio/u2-6.mp3",
+   "label": "Activity 2",
+   "group": "Pronunciation",
+   "kb": 620
+  },
+  {
+   "src": "audio/u2-7.mp3",
+   "label": "Activity 3",
+   "group": "Pronunciation",
+   "kb": 221
+  },
+  {
+   "src": "audio/u2-8.mp3",
+   "label": "Activity 2",
+   "group": "Theme Reading",
+   "kb": 426
+  },
+  {
+   "src": "audio/u2-9.mp3",
+   "label": "Activity 1",
+   "group": "Oral Communication",
+   "kb": 791
+  },
+  {
+   "src": "audio/u2-10.mp3",
+   "label": "Activity 1",
+   "group": "Project & Review",
+   "kb": 319
+  }
+ ],
+ "3": [
+  {
+   "src": "audio/u3-1.mp3",
+   "label": "Activity 1-c",
+   "group": "Listening & Speaking",
+   "kb": 190
+  },
+  {
+   "src": "audio/u3-2.mp3",
+   "label": "Activity 2",
+   "group": "Listening & Speaking",
+   "kb": 279
+  },
+  {
+   "src": "audio/u3-3.mp3",
+   "label": "Activity 2",
+   "group": "Function",
+   "kb": 440
+  },
+  {
+   "src": "audio/u3-4.mp3",
+   "label": "Activity 3",
+   "group": "Function",
+   "kb": 448
+  },
+  {
+   "src": "audio/u3-5.mp3",
+   "label": "Activity 1",
+   "group": "Pronunciation",
+   "kb": 224
+  },
+  {
+   "src": "audio/u3-6.mp3",
+   "label": "Activity 2",
+   "group": "Pronunciation",
+   "kb": 567
+  },
+  {
+   "src": "audio/u3-7.mp3",
+   "label": "Activity 4",
+   "group": "Pronunciation",
+   "kb": 275
+  },
+  {
+   "src": "audio/u3-8.mp3",
+   "label": "Activity 2",
+   "group": "Theme Reading",
+   "kb": 508
+  },
+  {
+   "src": "audio/u3-9.mp3",
+   "label": "Activity 1",
+   "group": "Oral Communication",
+   "kb": 868
+  },
+  {
+   "src": "audio/u3-10.mp3",
+   "label": "Activity 1",
+   "group": "Project & Review",
+   "kb": 392
+  }
+ ],
+ "4": [
+  {
+   "src": "audio/u4-1.mp3",
+   "label": "Activity 1-c",
+   "group": "Listening & Speaking",
+   "kb": 215
+  },
+  {
+   "src": "audio/u4-2.mp3",
+   "label": "Activity 2",
+   "group": "Listening & Speaking",
+   "kb": 236
+  },
+  {
+   "src": "audio/u4-3.mp3",
+   "label": "Activity 2",
+   "group": "Function",
+   "kb": 478
+  },
+  {
+   "src": "audio/u4-4.mp3",
+   "label": "Activity 3",
+   "group": "Function",
+   "kb": 484
+  },
+  {
+   "src": "audio/u4-5.mp3",
+   "label": "Activity 1",
+   "group": "Pronunciation",
+   "kb": 217
+  },
+  {
+   "src": "audio/u4-6.mp3",
+   "label": "Activity 2",
+   "group": "Pronunciation",
+   "kb": 635
+  },
+  {
+   "src": "audio/u4-7.mp3",
+   "label": "Activity 3",
+   "group": "Pronunciation",
+   "kb": 452
+  },
+  {
+   "src": "audio/u4-8.mp3",
+   "label": "Activity 4",
+   "group": "Pronunciation",
+   "kb": 266
+  },
+  {
+   "src": "audio/u4-9.mp3",
+   "label": "Activity 2",
+   "group": "Theme Reading",
+   "kb": 506
+  },
+  {
+   "src": "audio/u4-10.mp3",
+   "label": "Activity 1",
+   "group": "Oral Communication",
+   "kb": 802
+  },
+  {
+   "src": "audio/u4-11.mp3",
+   "label": "Activity 1",
+   "group": "Project & Review",
+   "kb": 414
+  }
+ ],
+ "5": [
+  {
+   "src": "audio/u5-1.mp3",
+   "label": "Activity 1-c",
+   "group": "Listening & Speaking",
+   "kb": 175
+  },
+  {
+   "src": "audio/u5-2.mp3",
+   "label": "Activity 2",
+   "group": "Listening & Speaking",
+   "kb": 186
+  },
+  {
+   "src": "audio/u5-3.mp3",
+   "label": "Activity 2",
+   "group": "Function",
+   "kb": 546
+  },
+  {
+   "src": "audio/u5-4.mp3",
+   "label": "Activity 3",
+   "group": "Function",
+   "kb": 544
+  },
+  {
+   "src": "audio/u5-5.mp3",
+   "label": "Activity 1",
+   "group": "Pronunciation",
+   "kb": 367
+  },
+  {
+   "src": "audio/u5-6.mp3",
+   "label": "Activity 2",
+   "group": "Pronunciation",
+   "kb": 720
+  },
+  {
+   "src": "audio/u5-7.mp3",
+   "label": "Activity 4",
+   "group": "Pronunciation",
+   "kb": 306
+  },
+  {
+   "src": "audio/u5-8.mp3",
+   "label": "Activity 2",
+   "group": "Theme Reading",
+   "kb": 536
+  },
+  {
+   "src": "audio/u5-9.mp3",
+   "label": "Activity 1",
+   "group": "Oral Communication",
+   "kb": 1191
+  },
+  {
+   "src": "audio/u5-10.mp3",
+   "label": "Activity 1",
+   "group": "Project & Review",
+   "kb": 514
+  }
+ ],
+ "6": [
+  {
+   "src": "audio/u6-1.mp3",
+   "label": "Activity 1-c",
+   "group": "Listening & Speaking",
+   "kb": 281
+  },
+  {
+   "src": "audio/u6-2.mp3",
+   "label": "Activity 2",
+   "group": "Listening & Speaking",
+   "kb": 213
+  },
+  {
+   "src": "audio/u6-3.mp3",
+   "label": "Activity 2",
+   "group": "Function",
+   "kb": 545
+  },
+  {
+   "src": "audio/u6-4.mp3",
+   "label": "Activity 3",
+   "group": "Function",
+   "kb": 547
+  },
+  {
+   "src": "audio/u6-5.mp3",
+   "label": "Activity 1",
+   "group": "Pronunciation",
+   "kb": 294
+  },
+  {
+   "src": "audio/u6-6.mp3",
+   "label": "Activity 2",
+   "group": "Pronunciation",
+   "kb": 736
+  },
+  {
+   "src": "audio/u6-7.mp3",
+   "label": "Activity 3",
+   "group": "Pronunciation",
+   "kb": 313
+  },
+  {
+   "src": "audio/u6-8.mp3",
+   "label": "Activity 2",
+   "group": "Theme Reading",
+   "kb": 521
+  },
+  {
+   "src": "audio/u6-9.mp3",
+   "label": "Activity 1",
+   "group": "Oral Communication",
+   "kb": 946
+  },
+  {
+   "src": "audio/u6-10.mp3",
+   "label": "Activity 1",
+   "group": "Project & Review",
+   "kb": 434
+  }
+ ]
+};
 
 
   /* ---------- 语法检查规则（基于语音转写文本，对齐教材语法板块） ---------- */
@@ -1399,6 +1797,18 @@ window.KY = (function () {
   }
 
   /* ================= 对话 ================= */
+  /* 课本原音面板：教材配套音频按课本板块分组（内置 mp3，随网页打包） */
+  function audioPanelHtml(u) {
+    const files = (D.AUDIO_FILES && D.AUDIO_FILES[u.id]) || [];
+    if (!files.length) return '';
+    const groups = [];
+    files.forEach(f => { let g = groups.find(x => x.name === (f.group || '课文音频')); if (!g) groups.push(g = { name: f.group || '课文音频', items: [] }); g.items.push(f); });
+    const size = kb => kb ? (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') : '';
+    return `<div class="audio-panel" id="tb-panel" hidden>
+      <div class="audio-panel-head">${icon('book')}课本原音 · ${esc(u.book)} Unit ${u.id} <span class="muted">教材配套音频 · 先听再说</span></div>
+      ${groups.map(g => `<div class="audio-group"><div class="audio-group-head">${esc(g.name)}</div><div class="audio-items">${g.items.map(f => '<button type="button" class="audio-item" data-tb-audio="' + esc(f.src) + '"><span class="ai-ic">' + icon('play') + '</span><span class="ai-lab">' + esc(f.label) + '</span><small>' + size(f.kb) + '</small></button>').join('')}</div></div>`).join('')}
+    </div>`;
+  }
   function chatHeader(u) {
     return `<div class="chat-head">
       <div class="avatar">${icon('sparkles')}</div>
@@ -1415,6 +1825,7 @@ window.KY = (function () {
       ${chatHeader(u)}
       <div class="chat-body" id="chat-body"></div>
       <div class="chat-foot">
+        ${audioPanelHtml(u)}
         <div class="interim" id="chat-interim"></div>
         <div class="row">
           <button class="mic-btn" id="chat-mic" title="点击开始说话，再点结束">${icon('mic')}</button>
@@ -1423,7 +1834,7 @@ window.KY = (function () {
         </div>
         <div class="row">
           <div class="chat-status" id="chat-status" style="flex:1;text-align:left">${K.speechSupported ? '点击麦克风说话，或直接输入文字' : '当前浏览器不支持语音，请用键盘输入（推荐 Edge 浏览器）'}</div>
-          ${(D.AUDIO_FILES && D.AUDIO_FILES[u.id] ? D.AUDIO_FILES[u.id] : []).map((f, i) => '<button class="btn btn-sm tb-audio" data-tb-audio="' + i + '" title="' + esc(f.label) + '（课本原音）">' + icon('play') + '课本原音' + (D.AUDIO_FILES[u.id].length > 1 ? ' ' + (i + 1) : '') + '</button>').join('')}
+          ${(D.AUDIO_FILES && D.AUDIO_FILES[u.id] && D.AUDIO_FILES[u.id].length) ? '<button class="btn btn-sm" id="tb-toggle" title="教材配套课文音频，先听再说">' + icon('volume') + '课本原音 ' + D.AUDIO_FILES[u.id].length + '</button>' : ''}
           <button class="btn btn-sm" id="chat-audio" title="课本配套音频（只保存在本机）">${icon('volume')}<span id="chat-audio-lab">课本音频</span></button>
           <a href="#" id="chat-audio-set" class="muted" style="font-size:12px;display:none">更换</a>
           <input type="file" id="chat-audio-file" accept="audio/*" hidden>
@@ -1457,16 +1868,17 @@ window.KY = (function () {
     const mic = root.querySelector('#chat-mic'), status = root.querySelector('#chat-status'), interim = root.querySelector('#chat-interim'), input = root.querySelector('#chat-text');
     root.querySelector('#chat-back').addEventListener('click', () => { if (chat && !chat.finished) { if (!confirm('对话还没结束，确定返回吗？本次记录将不会保存。')) return; } stopChatTimer(); rec && rec.stop(); K.stopSpeak(); chat = null; sub = 'home'; renderStudent(); });
     root.querySelector('#chat-end').addEventListener('click', () => handleUtterance('bye', { typed: true, forceEnd: true }));
-    // 课本音频：内置原音（随网页打包的 mp3）直接播放；本机导入的 mp3 存 IndexedDB
+    // 课本音频：内置原音（随网页打包的 mp3，按板块分组的面板）直接播放；本机导入的 mp3 存 IndexedDB
     const aBtn = root.querySelector('#chat-audio'), aLab = root.querySelector('#chat-audio-lab'), aSet = root.querySelector('#chat-audio-set'), aFile = root.querySelector('#chat-audio-file');
     const tbFiles = (D.AUDIO_FILES && D.AUDIO_FILES[u.id]) || [];
+    const tbToggle = root.querySelector('#tb-toggle'), tbPanel = root.querySelector('#tb-panel');
+    if (tbToggle) tbToggle.addEventListener('click', () => { tbPanel.hidden = !tbPanel.hidden; });
     root.querySelectorAll('[data-tb-audio]').forEach(b => b.addEventListener('click', () => {
-      const i = +b.dataset.tbAudio, f = tbFiles[i]; if (!f) return;
-      const r = K.audioPlaySrc('u' + u.id + ':' + i, f.src);
-      root.querySelectorAll('.tb-audio').forEach(x => x.classList.toggle('playing', r === 'playing' && x === b));
-      if (r === 'playing') K.toast('正在播放：' + f.label);
+      const r = K.audioPlaySrc('tb:' + b.dataset.tbAudio, b.dataset.tbAudio);
+      root.querySelectorAll('.audio-item').forEach(x => x.classList.toggle('playing', r === 'playing' && x === b));
+      if (r === 'playing') K.toast('正在播放：' + b.querySelector('.ai-lab').textContent);
     }));
-    window.addEventListener('ky-audio-end', () => { if (document.body.contains(aLab)) { aLab.textContent = tbFiles.length ? '本机导入' : '播放课本原音'; root.querySelectorAll('.tb-audio.playing').forEach(x => x.classList.remove('playing')); } });
+    window.addEventListener('ky-audio-end', () => { root.querySelectorAll('.audio-item.playing').forEach(x => x.classList.remove('playing')); if (document.body.contains(aLab)) { aLab.textContent = tbFiles.length ? '本机导入' : '播放课本原音'; } });
     const audioLabel = rec => { aLab.textContent = tbFiles.length ? '本机导入' : rec ? '播放课本原音' : '导入课本音频'; aSet.style.display = rec ? '' : 'none'; aBtn.title = rec ? '播放 / 暂停：' + rec.name + '（' + K.fmtSize(rec.size) + '）' : '选择教材配套音频 mp3，只保存在本机浏览器'; };
     K.audioGet(u.id).then(audioLabel);
     aBtn.addEventListener('click', () => K.audioGet(u.id).then(rec => { if (!rec) { aFile.click(); return; } K.audioPlay(u.id).then(r => { aLab.textContent = r === 'playing' ? '暂停播放' : '播放课本原音'; }); }));
@@ -2321,8 +2733,8 @@ window.KY = (function () {
       </div>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <div class="card-title">${icon('volume')}课本音频 <span class="right">教材配套 mp3 · 只存本机，不上传</span></div>
-      <p class="note">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '网页已内置教材配套原音（按钮直接播放）。' : '网页尚未内置课本原音。'}也可从教材配套资源取得音频后按单元导入本机（支持 mp3 / m4a / wav，单个 ≤20MB）。音频只保存在<b>本机浏览器</b>，学生端对话页可点“播放课本原音”跟读；学生用自己的设备时需同样导入。未导入时由浏览器语音合成朗读。</p>
+      <div class="card-title">${icon('volume')}课本音频 <span class="right">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '已内置 ' + D.UNITS.filter(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length).map(u => 'Unit ' + u.id).join('、') + ' 的教材配套原音' : '尚未内置课本原音'} · 本机导入只存本机</span></div>
+      <p class="note">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '网页已内置教材配套课文音频（按课本板块分组），学生对话页点“课本原音”即可先听再说，教师端点“试听”核对。' : '网页尚未内置课本原音，学生端由浏览器语音合成朗读。'}也可从教材配套资源取得音频后按单元导入本机（支持 mp3 / m4a / wav，单个 ≤20MB），本机导入的音频只保存在<b>本机浏览器</b>，学生用自己的设备时需同样导入。</p>
       <div id="ta-list"><div class="note">读取中…</div></div>
     </div>
     <div class="grid grid-3" style="margin-bottom:16px">
@@ -2344,8 +2756,10 @@ window.KY = (function () {
     const renderAudio = all => {
       taList.innerHTML = '<div class="table-wrap" style="border:0"><table class="table" style="min-width:720px"><thead><tr><th>单元</th><th>课本</th><th>状态</th><th style="width:250px">操作</th></tr></thead><tbody>' + D.UNITS.map(u => {
         const r = all[u.id], tb = (D.AUDIO_FILES && D.AUDIO_FILES[u.id]) || [];
-        const status = (tb.length ? tb.map((f, i) => '<button class="btn btn-sm" data-tb-play="' + esc(f.src) + '" title="' + esc(f.label) + '">' + icon('play') + '原音 ' + (i + 1) + (f.kb ? ' · ' + Math.round(f.kb / 1024) + 'MB' : '') + '</button>').join(' ') : '') + (r ? '<span class="tag ok">' + esc(r.name) + ' · ' + K.fmtSize(r.size) + '</span>' : '') + (!tb.length && !r ? '<span class="muted">未导入</span>' : '');
-        return '<tr><td style="white-space:normal"><b>Unit ' + u.id + '</b> ' + esc(u.en) + '</td><td>' + esc(u.book) + '</td><td style="white-space:normal">' + status + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换本机' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
+        const groups = []; tb.forEach(f => { let g = groups.find(x => x.name === (f.group || '课文音频')); if (!g) groups.push(g = { name: f.group || '课文音频', n: 0 }); g.n++; });
+        const status = (tb.length ? '<span class="tag ok">内置 ' + tb.length + ' 条</span> <small class="muted">' + esc(groups.map(g => g.name + ' ' + g.n).join(' · ')) + '</small>' : '') + (r ? '<span class="tag ok">' + esc(r.name) + ' · ' + K.fmtSize(r.size) + '</span>' : '') + (!tb.length && !r ? '<span class="muted">未导入</span>' : '');
+        const listen = tb.length ? '<details class="ta-tracks"><summary>试听</summary>' + tb.map(f => '<button class="btn btn-sm" data-tb-play="' + esc(f.src) + '">' + icon('play') + esc(f.group === '课文音频' ? '' : f.group.replace('Listening & Speaking', 'L&S').replace('Communication', 'Comm') + ' ') + esc(f.label) + '</button>').join('') + '</details>' : '';
+        return '<tr><td style="white-space:normal"><b>Unit ' + u.id + '</b> ' + esc(u.en) + '</td><td style="white-space:nowrap">' + esc(u.book) + '</td><td style="white-space:normal">' + status + listen + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换本机' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div><input type="file" id="ta-file" accept="audio/*" hidden>';
       const f = taList.querySelector('#ta-file');
       taList.querySelectorAll('[data-ta-pick]').forEach(b => b.addEventListener('click', () => { f.dataset.unit = b.dataset.taPick; f.click(); }));
@@ -2516,7 +2930,7 @@ window.KY = (function () {
           <div class="step"><div><b>看板复盘</b><p>教师端切换班级查看完成率、得分分布、零提交名单；生成干预清单反馈班主任、联系家长。</p></div></div>
           <div class="step"><div><b>随机抽听</b><p>抽 5—10 人核对本人开口，勾选共性问题，形成班级发音热力图。</p></div></div>
           <div class="step"><div><b>调整下周</b><p>按热力图排名安排最小对立词专项，更新提示词纠音重点；每月复盘一次。</p></div></div>
-          <div class="step"><div><b>课本音频（可选）</b><p>"数据导入 → 课本音频“按单元导入教材配套 mp3，学生对话页可点”播放课本原音"先听后说；音频只存本机浏览器。</p></div></div>
+          <div class="step"><div><b>课本原音（已内置七上 Unit 1—6）</b><p>学生对话页点“课本原音”展开按课本板块分组的课文音频，先听再说；其他单元可在“数据导入 → 课本音频”按单元导入教材配套 mp3（只存本机）。</p></div></div>
         </div>
       </div>
       <div class="card">
@@ -2536,7 +2950,7 @@ window.KY = (function () {
         <details><summary>报告码是什么？</summary><p>一段以 KY1. 开头的文本，包含编号、单元、时长、学到的表达等，不含姓名。教师端“报告导入”粘贴即可汇总。</p></details>
         <details><summary>评分和“智能作业平台”的分数为什么不一样？</summary><p>本应用的朗读评分基于浏览器语音识别结果计算，用于练习反馈；正式数据以平台自动评分和课堂人工验收为准。</p></details>
         <details><summary>离线能用吗？</summary><p>本文件可双击离线打开：对话脚本、评分算法、教师看板都可用；只有语音识别和在线示范音需要网络。</p></details>
-        <details><summary>课本原音从哪里来？</summary><p>教材配套音频由国家中小学智慧教育平台 / 出版社提供，需登录获取，本应用不内置也不转发。教师在“数据导入 → 课本音频”按单元导入 mp3，文件只保存在本机浏览器；未导入时由浏览器语音合成朗读。</p></details>
+        <details><summary>课本原音从哪里来？</summary><p>七年级上册 Unit 1—6 的课文音频来自教材配套资源，已随网页打包（压缩为 64kbps 单声道 mp3，按课本 Listening & Speaking、Function、Pronunciation、Theme Reading、Oral Communication、Project & Review 板块分组）；下册单元可由教师在“数据导入 → 课本音频”按单元导入 mp3，文件只保存在本机浏览器。未内置时由浏览器语音合成朗读。</p></details>
         <details><summary>单元怎么对应教材？</summary><p>登录页按“七年级上册 / 下册”分组列出 12 个单元，每个单元的话题、目标表达、语音重点均对应课本的 Listening & Speaking、Function 和 Pronunciation 板块；朗读短文由教师依据单元词汇自编。</p></details>
       </div>
     </div>`;
