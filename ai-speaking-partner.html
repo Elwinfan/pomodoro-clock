@@ -129,6 +129,7 @@ label.field{display:block;font-size:13px;font-weight:600;color:var(--text-2);mar
 .unit-group + .unit-group{margin-top:12px}
 .unit-group-head{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
 .unit-group-head small{font-weight:400;color:var(--text-2);font-size:12px}
+.tb-audio.playing{background:var(--accent);color:#fff;border-color:var(--accent)}
 
 /* ============ 学生端：聊天 ============ */
 .chat-wrap{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
@@ -727,6 +728,9 @@ window.KY_DATA = (function () {
   ];
   const classByKey = k => CLASSES.find(c => c.key === k) || CLASSES[0];
 
+  /* ---------- 内置课本原音清单（由 scripts/pack_audio.py 生成 audio_manifest.js，构建时拼接；无音频文件时为空） ---------- */
+  const AUDIO_FILES = window.AUDIO_MANIFEST || {};
+
   /* ---------- 提示词（附件1） ---------- */
   const PROMPTS = {
     main: {
@@ -778,7 +782,7 @@ window.KY_DATA = (function () {
     { t: '摸底与复测', d: '学期初、期中、期末用朗读评测提示词各测一次，留存分数形成前后对比数据。' }
   ];
 
-  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf };
+  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf, AUDIO_FILES };
 })();
 
 </script>
@@ -1216,12 +1220,19 @@ window.KY = (function () {
       speakToken++; try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
       if (audioEl) { const same = audioEl.dataset.unit === String(unit); audioStop(); if (same) return 'paused'; }
       if (!audioUrls[unit]) audioUrls[unit] = URL.createObjectURL(rec.blob);
-      audioEl = new Audio(audioUrls[unit]); audioEl.dataset.unit = String(unit);
-      audioEl.onended = () => { audioEl = null; window.dispatchEvent(new Event('ky-audio-end')); };
-      const p = audioEl.play(); if (p && p.catch) p.catch(() => { audioEl = null; });
-      return 'playing';
+      return audioPlaySrc('u' + unit, audioUrls[unit]);
     });
   }
+  /* 播放任意音频源（内置课本原音文件或本机导入的 objectURL）；key 相同则暂停 */
+  function audioPlaySrc(key, src) {
+    speakToken++; try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    if (audioEl) { const same = audioEl.dataset.key === key; audioStop(); if (same) return 'paused'; }
+    audioEl = new Audio(src); audioEl.dataset.key = key; audioEl.dataset.unit = key.split(':')[0].replace(/^u/, '');
+    audioEl.onended = () => { audioEl = null; window.dispatchEvent(new Event('ky-audio-end')); };
+    const p = audioEl.play(); if (p && p.catch) p.catch(() => { audioEl = null; audioError(src); });
+    return 'playing';
+  }
+  function audioError(src) { toast('音频无法播放（' + String(src).split('/').pop() + '）', 'warn'); $$('.tb-audio.playing').forEach(b => b.classList.remove('playing')); }
   function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 
   return { D, $, $$, esc, pad2, fmtTime, fmtDate, fmtDateTime, uid, clamp, shuffle, sample, avg, sum, debounce,
@@ -1229,7 +1240,7 @@ window.KY = (function () {
     speechSupported, recognize, REC_ERR, speak, stopSpeak, pickVoice,
     tokenize, alignWords, scoreReading, phonemeAdvice, verdict, drawBars, drawLine, setupCanvas, FONT,
     encodeReport, decodeReport, download,
-    audioSave, audioGet, audioDel, audioAll, audioPlay, audioStop, fmtSize };
+    audioSave, audioGet, audioDel, audioAll, audioPlay, audioPlaySrc, audioStop, fmtSize };
 })();
 
 </script>
@@ -1353,7 +1364,7 @@ window.KY = (function () {
       <div class="card">
         <div class="card-title">${icon('message')}AI 学伴对话 <span class="right">约 10 分钟</span></div>
         <p class="note">围绕本周话题和艾琳老师语音对话。每一轮：先肯定 → 纠 1 个发音或语法 → 教 1 个新表达 → 追问。说得流利会追问开放问题，卡住了会给句首提示。</p>
-        <p class="note" style="margin-top:8px">本单元重点音素：${u.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].name) + '</span>').join(' ')}</p>
+        <p class="note" style="margin-top:8px">本单元重点音素：${u.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].name) + '</span>').join(' ')}${(D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length ? '<span class="tag ok">内置课本原音 ' + D.AUDIO_FILES[u.id].length + ' 条</span>' : ''}</p>
         <div class="field-row" style="margin-top:14px">
           <button class="btn btn-primary btn-lg" data-act="chat">${icon('mic')}开始对话</button>
         </div>
@@ -1412,6 +1423,7 @@ window.KY = (function () {
         </div>
         <div class="row">
           <div class="chat-status" id="chat-status" style="flex:1;text-align:left">${K.speechSupported ? '点击麦克风说话，或直接输入文字' : '当前浏览器不支持语音，请用键盘输入（推荐 Edge 浏览器）'}</div>
+          ${(D.AUDIO_FILES && D.AUDIO_FILES[u.id] ? D.AUDIO_FILES[u.id] : []).map((f, i) => '<button class="btn btn-sm tb-audio" data-tb-audio="' + i + '" title="' + esc(f.label) + '（课本原音）">' + icon('play') + '课本原音' + (D.AUDIO_FILES[u.id].length > 1 ? ' ' + (i + 1) : '') + '</button>').join('')}
           <button class="btn btn-sm" id="chat-audio" title="课本配套音频（只保存在本机）">${icon('volume')}<span id="chat-audio-lab">课本音频</span></button>
           <a href="#" id="chat-audio-set" class="muted" style="font-size:12px;display:none">更换</a>
           <input type="file" id="chat-audio-file" accept="audio/*" hidden>
@@ -1445,18 +1457,25 @@ window.KY = (function () {
     const mic = root.querySelector('#chat-mic'), status = root.querySelector('#chat-status'), interim = root.querySelector('#chat-interim'), input = root.querySelector('#chat-text');
     root.querySelector('#chat-back').addEventListener('click', () => { if (chat && !chat.finished) { if (!confirm('对话还没结束，确定返回吗？本次记录将不会保存。')) return; } stopChatTimer(); rec && rec.stop(); K.stopSpeak(); chat = null; sub = 'home'; renderStudent(); });
     root.querySelector('#chat-end').addEventListener('click', () => handleUtterance('bye', { typed: true, forceEnd: true }));
-    // 课本音频：已导入 → 播放/暂停；未导入 → 选择教材配套 mp3（只存本机 IndexedDB）
+    // 课本音频：内置原音（随网页打包的 mp3）直接播放；本机导入的 mp3 存 IndexedDB
     const aBtn = root.querySelector('#chat-audio'), aLab = root.querySelector('#chat-audio-lab'), aSet = root.querySelector('#chat-audio-set'), aFile = root.querySelector('#chat-audio-file');
-    const audioLabel = rec => { aLab.textContent = rec ? '播放课本原音' : '导入课本音频'; aSet.style.display = rec ? '' : 'none'; aBtn.title = rec ? '播放 / 暂停：' + rec.name + '（' + K.fmtSize(rec.size) + '）' : '选择教材配套音频 mp3，只保存在本机浏览器'; };
+    const tbFiles = (D.AUDIO_FILES && D.AUDIO_FILES[u.id]) || [];
+    root.querySelectorAll('[data-tb-audio]').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.tbAudio, f = tbFiles[i]; if (!f) return;
+      const r = K.audioPlaySrc('u' + u.id + ':' + i, f.src);
+      root.querySelectorAll('.tb-audio').forEach(x => x.classList.toggle('playing', r === 'playing' && x === b));
+      if (r === 'playing') K.toast('正在播放：' + f.label);
+    }));
+    window.addEventListener('ky-audio-end', () => { if (document.body.contains(aLab)) { aLab.textContent = tbFiles.length ? '本机导入' : '播放课本原音'; root.querySelectorAll('.tb-audio.playing').forEach(x => x.classList.remove('playing')); } });
+    const audioLabel = rec => { aLab.textContent = tbFiles.length ? '本机导入' : rec ? '播放课本原音' : '导入课本音频'; aSet.style.display = rec ? '' : 'none'; aBtn.title = rec ? '播放 / 暂停：' + rec.name + '（' + K.fmtSize(rec.size) + '）' : '选择教材配套音频 mp3，只保存在本机浏览器'; };
     K.audioGet(u.id).then(audioLabel);
-    aBtn.addEventListener('click', () => K.audioGet(u.id).then(rec => { if (!rec) { aFile.click(); return; } K.audioPlay(u.id).then(r => { aLab.textContent = r === 'playing' ? '暂停课本原音' : '播放课本原音'; }); }));
+    aBtn.addEventListener('click', () => K.audioGet(u.id).then(rec => { if (!rec) { aFile.click(); return; } K.audioPlay(u.id).then(r => { aLab.textContent = r === 'playing' ? '暂停播放' : '播放课本原音'; }); }));
     aSet.addEventListener('click', e => { e.preventDefault(); aFile.click(); });
     aFile.addEventListener('change', () => {
       const f = aFile.files[0]; if (!f) return;
       K.audioSave(u.id, f).then(() => { K.toast('课本音频已保存到本机，点击“播放课本原音”试听'); return K.audioGet(u.id); }).then(audioLabel).catch(() => K.toast('音频超过 20MB 或浏览器不支持存储，请换一个文件', 'warn'));
       aFile.value = '';
     });
-    window.addEventListener('ky-audio-end', () => { if (document.body.contains(aLab)) aLab.textContent = '播放课本原音'; });
     root.querySelector('#chat-send').addEventListener('click', () => { const v = input.value.trim(); if (!v) return; input.value = ''; handleUtterance(v, { typed: true }); });
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { const v = input.value.trim(); if (!v) return; input.value = ''; handleUtterance(v, { typed: true }); } });
     body.addEventListener('click', e => {
@@ -2303,7 +2322,7 @@ window.KY = (function () {
     </div>
     <div class="card" style="margin-bottom:16px">
       <div class="card-title">${icon('volume')}课本音频 <span class="right">教材配套 mp3 · 只存本机，不上传</span></div>
-      <p class="note">从教材配套资源取得各单元音频后按单元导入（支持 mp3 / m4a / wav，单个 ≤20MB）。音频只保存在<b>本机浏览器</b>，学生端对话页可点“播放课本原音”跟读；学生用自己的设备时需同样导入。未导入时由浏览器语音合成朗读。</p>
+      <p class="note">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '网页已内置教材配套原音（按钮直接播放）。' : '网页尚未内置课本原音。'}也可从教材配套资源取得音频后按单元导入本机（支持 mp3 / m4a / wav，单个 ≤20MB）。音频只保存在<b>本机浏览器</b>，学生端对话页可点“播放课本原音”跟读；学生用自己的设备时需同样导入。未导入时由浏览器语音合成朗读。</p>
       <div id="ta-list"><div class="note">读取中…</div></div>
     </div>
     <div class="grid grid-3" style="margin-bottom:16px">
@@ -2324,11 +2343,13 @@ window.KY = (function () {
     const taList = body.querySelector('#ta-list');
     const renderAudio = all => {
       taList.innerHTML = '<div class="table-wrap" style="border:0"><table class="table" style="min-width:720px"><thead><tr><th>单元</th><th>课本</th><th>状态</th><th style="width:250px">操作</th></tr></thead><tbody>' + D.UNITS.map(u => {
-        const r = all[u.id];
-        return '<tr><td style="white-space:normal"><b>Unit ' + u.id + '</b> ' + esc(u.en) + '</td><td>' + esc(u.book) + '</td><td>' + (r ? '<span class="tag ok">' + esc(r.name) + ' · ' + K.fmtSize(r.size) + '</span>' : '<span class="muted">未导入</span>') + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
+        const r = all[u.id], tb = (D.AUDIO_FILES && D.AUDIO_FILES[u.id]) || [];
+        const status = (tb.length ? tb.map((f, i) => '<button class="btn btn-sm" data-tb-play="' + esc(f.src) + '" title="' + esc(f.label) + '">' + icon('play') + '原音 ' + (i + 1) + (f.kb ? ' · ' + Math.round(f.kb / 1024) + 'MB' : '') + '</button>').join(' ') : '') + (r ? '<span class="tag ok">' + esc(r.name) + ' · ' + K.fmtSize(r.size) + '</span>' : '') + (!tb.length && !r ? '<span class="muted">未导入</span>' : '');
+        return '<tr><td style="white-space:normal"><b>Unit ' + u.id + '</b> ' + esc(u.en) + '</td><td>' + esc(u.book) + '</td><td style="white-space:normal">' + status + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换本机' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div><input type="file" id="ta-file" accept="audio/*" hidden>';
       const f = taList.querySelector('#ta-file');
       taList.querySelectorAll('[data-ta-pick]').forEach(b => b.addEventListener('click', () => { f.dataset.unit = b.dataset.taPick; f.click(); }));
+      taList.querySelectorAll('[data-tb-play]').forEach(b => b.addEventListener('click', () => K.audioPlaySrc('tb:' + b.dataset.tbPlay, b.dataset.tbPlay)));
       taList.querySelectorAll('[data-ta-play]').forEach(b => b.addEventListener('click', () => K.audioPlay(+b.dataset.taPlay)));
       taList.querySelectorAll('[data-ta-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('删除本机保存的 Unit ' + b.dataset.taDel + ' 课本音频？')) return; K.audioDel(+b.dataset.taDel).then(refreshAudio); }));
       f.addEventListener('change', () => {
