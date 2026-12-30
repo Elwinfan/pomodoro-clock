@@ -677,6 +677,23 @@ window.KY_DATA = (function () {
     }
   ];
 
+
+  /* ---------- 课本 Theme Reading 课文原文（仁爱版七上 Unit 1–6、七下 Unit 7–12，逐字取自教材；自编短文改为“补充练习”） ---------- */
+  const THEME = {
+    1: { section: 'Kangkang and his friends', title: 'Kangkang and His Friends', text: "Hi, I'm Kangkang. I'm from Beijing. I'm in Class Six, Grade Seven. I'm twelve. I like science. Here are my friends. Xiao Ya is from Tianjin. She's in Class Six, too. She is kind and cute. She likes singing and playing the guitar. Li Xiang is from Beijing, too. He is in Class Three, Grade Seven. He is tall and strong. He likes hiking. Lingling is my classmate. She's friendly and quiet. She likes reading. We are all new here, and we are very happy to meet each other at the new school!" },
+    2: { section: 'Family time', title: 'Family Time', text: "My name is Kangkang. My mother is a teacher, and my father is a doctor. They are very busy most of the time. But after work, we do many things together. My grandparents don't live with us. We often visit them on weekends and have dinner together. We all do something for dinner. My parents cook the food. My sister helps our grandparents set the table and I clean up with my father after dinner. I love my family, and I enjoy my family time." },
+    3: { section: "Kangkang's school life", title: "Kangkang's School Life", text: "I'm Kangkang and I study at a middle school in Beijing. Our school life is fun and colorful. On the morning of every Monday, we raise the national flag. We start the first class at 8:00 a.m. every day. We study Chinese, English, math, science and many other subjects. My favorite class is PE. Every afternoon, we have one PE class on the playground. There are many student clubs in our school. We can make friends with other students there. We have different activities in the clubs after school. I enjoy singing and playing the guitar in the music club. I really love going to school." },
+    4: { section: 'A football game', title: 'A Football Game', text: "Wang Junfeng loves football. He often plays football with his classmates after class on Friday. Now it's sunny out there. All the boys are having fun on the playground. Wang Junfeng's team is not playing very well at the start. But Wang Junfeng doesn't give up. He keeps running and passing the ball. In the end, they win the game two to one. His PE teacher, Mr. Li, is watching the game. He hopes Wang Junfeng can play for the school football team, and that is Wang Junfeng's wish, too. Now he is feeling like a big football star!" },
+    5: { section: 'Rainforests and deserts', title: 'Rainforests and Deserts', text: "Rainforests and deserts are two very different living places in nature. In a rainforest, it is warm and wet, and it rains a lot. You can find many kinds of plants and animals there. Plants can grow very tall, and animals have plenty of food to eat. The desert is hot and dry. It rains very little there. There are also some kinds of plants in the desert, like cactuses. These plants can keep water. Only a few animals can live in the desert because animals don't have much to eat. Most desert animals live on other small animals. Rainforests and deserts are wonders of nature. They are home to many animals and plants." },
+    6: { section: 'Celebrating the Spring Festival', title: 'Celebrating the Spring Festival', text: "It's the last day of the Chinese lunar year, and we are having celebrations to welcome the Spring Festival. Look, my father is putting up the Spring Festival couplets. And here in the kitchen, my mother is making some delicious dishes with my aunts. Now, it's time for dinner. We are having a big meal. Everybody is eating and drinking happily. And at the table, my grandparents give some lucky money to my young cousins and me. Finally, here comes the TV show for the Spring Festival! All the Chinese around the world watch the show and welcome the Chinese New Year together. We all enjoy the family time and are excited to celebrate the Spring Festival together." },
+    7: { section: 'How to be a smart shopper', title: 'A Smart and Careful Shopper', text: "Li Xiang is a smart shopper. He often shops in the supermarket. Things there are not expensive, and he can make different choices. He always makes a shopping list and only buys things on the list. This can help him save time and money as well. He also likes to look for sales, so he can buy things at good prices. Li Xiang is very careful when he is doing shopping. He always checks the price and date before he makes a choice. And when he is making payments, he checks everything again. He is also very careful not to waste money. For example, if he can share something with his friends, he never wastes money on the same thing." },
+    8: { section: 'Saving water in deserts', title: 'Saving Water in Deserts', text: "Are there any people living in the desert? The answer is yes. As a matter of fact, the desert is home to many people. I know a family living in the desert. Water is so important and valuable for them. The family don't have enough water. They seldom plant flowers or grass. They can only take a quick shower once a week. During the shower, they must collect the water. After the shower, they reuse the water. It doesn't rain much in the desert. Most people get water from the underground, so they have to spend a lot of money digging wells. I feel lucky. I don't need to worry about water, but now I start to save water. Join me and let's make a difference together." },
+    9: { section: "Li Xiang's family camping", title: "Li Xiang's Family Camping", text: "My family love camping. Last weekend, we had an unforgettable trip to a forest park. At first, my father and I set up the tent, and my mother prepared for dinner. It was lots of fun. But then, we didn't have enough water, so my father and I went around to look for some. After some time, we found a small river. It was so clean. We got a big bottle of fresh water from it. Next, you know what? We couldn't find the way back! It was dark. I held my father's hand. He told me not to worry and took out a map from his bag. Later, we followed the map all the way back. Finally, we returned to our tent. My mother was so happy to see us back and gave us a big hug. The night was clear and quiet. We enjoyed our food and shared our stories." },
+    10: { section: 'Moving to a new community', title: 'The New Family in Our Community', text: "The Zhao family are from a small town. They just moved to my community last week. Everything was new to them, but everyone in the community offered help to them. When the Zhao family arrived, Mr. Wang helped them carry boxes to their house. Mrs. Wang brought them some dishes. Miss Gao is a teacher. She showed Mrs. Zhao the way to the school. Dr. Li loves flowers. He helped Mr. Zhao clean up the garden. Last Sunday, we held a welcome party for the Zhaos in the community center. Many people came and chatted with them. The community is a place of love and care. We all love our community very much!" },
+    11: { section: 'Benefits of following rules', title: 'Why We Follow Rules', text: "We live in a world of rules. We should follow the rules because they can bring us advantages. Rules keep us safe. When we cross the road, we must listen to the crossing guards and follow the traffic lights. In this way, we can keep away from traffic accidents. Also, rules keep things in order. For example, we shouldn't eat, drink or make any noise in the library. In a nice environment, people can study or work better. What's more, rules can bring us more fun. When we play games, we should follow the rules. A game is fun when it is fair. Rules can give us safety, order and fun. The world is a better place with rules." },
+    12: { section: 'Working together to develop our hometown', title: 'Working Together to Develop Our Hometown', text: "Zhou Dong is a hero in his hometown village. He was an engineer in a big company. But, last year, he gave up his job and returned home to help the villagers grow and sell oranges. Many villagers in his hometown grew oranges. The oranges were tasty but didn't sell well. Zhou felt so sorry for them. Last year, he finally made up his mind to help them. He returned with three of his friends and set up an online shop to sell the oranges. Zhou's team tried every means to let people know the tasty oranges, and shoppers could get the oranges in just one or two days through online shopping. Soon, they sold out all the oranges. But there was another problem for most orange gardens. That's heavy water and soil loss. Water and soil are important to the taste of the oranges. To solve this problem, Zhou's team helped change the water ways and improve the soil. Zhou and his friends decided to stay and help bring more changes to their hometown." }
+  };
+
 /* 由 scripts/pack_audio.py 生成：内置课本原音清单 */
 window.AUDIO_MANIFEST = {
  "1": [
@@ -1060,6 +1077,14 @@ window.AUDIO_MANIFEST = {
 };
 
 
+  /* ---------- 朗读材料：默认用课本 Theme Reading 课文原文（配课本原音）；教师自编短文保留为“补充练习” ---------- */
+  UNITS.forEach(u => {
+    const t = THEME[u.id];
+    if (t) { u.extra = Object.assign({ src: '自编短文' }, u.passage); u.passage = { title: t.title, text: t.text, src: '课本 Theme Reading', section: t.section }; }
+    else { u.passage.src = u.passage.src || '自编短文'; }
+  });
+  const themeAudio = u => ((AUDIO_FILES && AUDIO_FILES[u.id]) || []).find(f => /theme/i.test(f.group || ''));
+
   /* ---------- 语法检查规则（基于语音转写文本，对齐教材语法板块） ---------- */
   const GRAMMAR_RULES = [
     { re: /\bmy name\s+(?!is\b)([a-z]+)/i, fix: 'My name is ...', zh: 'name 后面要加 is，说 My name is ...' },
@@ -1181,7 +1206,7 @@ window.AUDIO_MANIFEST = {
     { t: '摸底与复测', d: '学期初、期中、期末用朗读评测提示词各测一次，留存分数形成前后对比数据。' }
   ];
 
-  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf, AUDIO_FILES };
+  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf, AUDIO_FILES, themeAudio };
 })();
 
 </script>
@@ -1319,7 +1344,7 @@ window.KY = (function () {
     const rec = new SR();
     rec.lang = opts.lang || 'en-US';
     rec.interimResults = true;
-    rec.continuous = false;
+    rec.continuous = !!opts.continuous;
     rec.maxAlternatives = 1;
     let stopped = false, ended = false;
     let finalText = '';
@@ -1772,7 +1797,7 @@ window.KY = (function () {
       </div>
       <div class="card">
         <div class="card-title">${icon('audio')}朗读评测 <span class="right">准确性 · 流利度 · 完整度</span></div>
-        <p class="note">朗读本单元短文《${esc(u.passage.title)}》，即时得到三项评分、逐句问题标注、最需要练的 3 个音素和最小对立词练习。</p>
+        <p class="note">${u.passage.src === '课本 Theme Reading' ? '先听课文原音，再朗读课本 Theme Reading 课文' : '朗读本单元短文'}《${esc(u.passage.title)}》${u.extra ? '（另附自编补充短文）' : ''}，即时得到三项评分、逐句问题标注、最需要练的 3 个音素和最小对立词练习。</p>
         <div class="field-row" style="margin-top:14px">
           <button class="btn btn-primary btn-lg" data-act="read">${icon('play')}开始朗读</button>
           <button class="btn btn-lg" data-act="pairs">${icon('target')}纠音小练</button>
@@ -2091,27 +2116,44 @@ window.KY = (function () {
   }
 
   /* ================= 朗读评测 ================= */
-  let readState = null;
+  let readState = null, readSpeak = null;
+  const readMaterial = (u, st) => (st.material === 'extra' && u.extra) ? u.extra : u.passage;
+  function stopModel() { if (readSpeak) { readSpeak.stop = true; readSpeak = null; } $$('#read-model.speaking').forEach(b => b.classList.remove('speaking')); }
+  /* 示范朗读：浏览器合成长文会被截断，按句分段顺序朗读；再点一次停止 */
+  function speakModel(text, btn) {
+    if (readSpeak) { K.stopSpeak(); stopModel(); return; }
+    K.audioStop();
+    const st = { stop: false }; readSpeak = st; btn.classList.add('speaking');
+    (async () => {
+      for (const s of text.split(/(?<=[.!?])\s+/)) { if (st.stop) break; await K.speak(s, { rate: 0.9 }); }
+      if (!st.stop) stopModel();
+    })();
+  }
   function renderRead(root) {
-    if (!readState) readState = { unit: cur.unit, recording: false, t0: 0, seconds: 0, result: null, transcript: '', timer: null };
-    const u = unitById(readState.unit), p = u.passage;
+    if (!readState) readState = { unit: cur.unit, material: 'theme', recording: false, t0: 0, seconds: 0, result: null, transcript: '', timer: null };
+    const u = unitById(readState.unit), p = readMaterial(u, readState);
+    const tb = readState.material === 'extra' ? null : D.themeAudio(u);
     const sents = p.text.split(/(?<=[.!?])\s+/);
     const sentencesHtml = readState.result
       ? readState.result.sentences.map(s => '<span class="sent ' + (s.ratio >= 0.9 ? 'ok' : s.ratio >= 0.6 ? '' : 'bad') + '">' + K.esc(s.text) + '</span> ').join('')
       : sents.map(s => '<span class="sent">' + K.esc(s.text) + '</span> ').join('');
-    const r = readState.result;
+    const r = readState.result, words = K.tokenize(p.text).length;
     root.innerHTML = `
     <div class="page-head">
-      <div><h1>朗读评测 <span class="tag info">Unit ${u.id} · ${esc(u.topic)}</span></h1><div class="desc">朗读下面的短文，系统从<b>准确性、流利度、完整度</b>三项打分，并给出逐句标注与最小对立词练习。评分从严，仅供练习参考。</div></div>
+      <div><h1>朗读评测 <span class="tag info">${esc(u.book)} Unit ${u.id} · ${esc(u.topic)}</span></h1><div class="desc"><b>先听课文原音，再朗读打分。</b>系统从<b>准确性、流利度、完整度</b>三项打分，并给出逐句标注与最小对立词练习。评分从严，仅供练习参考。</div></div>
       <div class="field-row">
-        <select class="input" id="read-unit" style="width:auto">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>Unit ' + x.id + ' · ' + esc(x.en) + '</option>').join('')}</select>
+        <select class="input" id="read-unit" style="width:auto">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + x.id + ' · ' + esc(x.en) + '</option>').join('')}</select>
         <button class="btn btn-sm" id="read-back">${icon('user')}返回首页</button>
       </div>
     </div>
     <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
       <div class="card">
-        <div class="card-title">${icon('book')}《${esc(p.title)}》 <span class="right">${K.tokenize(p.text).length} 词 · 约 ${Math.round(K.tokenize(p.text).length / 105 * 60)} 秒</span></div>
-        <button class="btn btn-sm btn-soft" id="read-model" style="margin-bottom:10px">${icon('volume')}听示范朗读</button>
+        <div class="card-title">${icon('book')}《${esc(p.title)}》 <span class="tag ${p.src === '课本 Theme Reading' ? 'accent' : ''}">${esc(p.src || '')}</span><span class="right">${words} 词 · 约 ${Math.round(words / 105 * 60)} 秒</span></div>
+        <div class="field-row" style="margin-bottom:10px;flex-wrap:wrap">
+          ${tb ? '<button class="btn btn-primary" id="read-tb-audio" data-src="' + esc(tb.src) + '" title="' + esc(tb.label) + '">' + icon('volume') + '听课文原音</button>' : ''}
+          <button class="btn ${tb ? '' : 'btn-primary'}" id="read-model">${icon('volume')}听示范朗读（合成）</button>
+          ${u.extra && u.passage.src === '课本 Theme Reading' ? '<span class="seg" id="read-material" style="margin-left:auto"><button type="button" data-m="theme" class="' + (readState.material !== 'extra' ? 'active' : '') + '">课文原文</button><button type="button" data-m="extra" class="' + (readState.material === 'extra' ? 'active' : '') + '">补充短文</button></span>' : ''}
+        </div>
         <div class="passage" id="read-passage">${sentencesHtml}</div>
         <div class="rec-panel">
           <button class="btn btn-lg ${readState.recording ? 'btn-danger' : 'btn-primary'}" id="read-mic">${icon(readState.recording ? 'stop' : 'mic')}${readState.recording ? '停止并评分' : '开始朗读'}</button>
@@ -2119,7 +2161,7 @@ window.KY = (function () {
           <div class="note" style="flex:1">${readState.recording ? '正在录音识别，读完后点“停止并评分”。' : '读完后自动评分；也可以把朗读文字粘贴到下方文本框。'}</div>
         </div>
         ${readState.recording ? '' : `<details style="margin-top:10px"><summary class="note" style="cursor:pointer">没有麦克风？粘贴 / 输入你读的内容</summary>
-          <div class="field-row" style="margin-top:8px"><input class="input" id="read-text" placeholder="输入或粘贴朗读内容" value="${K.esc(readState.transcript)}"><input class="input" id="read-secs" type="number" min="5" max="300" value="${readState.seconds || Math.round(K.tokenize(p.text).length / 105 * 60)}" style="width:110px" title="朗读用时（秒）"><button class="btn" id="read-score">评分</button></div></details>`}
+          <div class="field-row" style="margin-top:8px"><input class="input" id="read-text" placeholder="输入或粘贴朗读内容" value="${K.esc(readState.transcript)}"><input class="input" id="read-secs" type="number" min="5" max="300" value="${readState.seconds || Math.round(words / 105 * 60)}" style="width:110px" title="朗读用时（秒）"><button class="btn" id="read-score">评分</button></div></details>`}
         <div class="interim live" id="read-interim" style="margin-top:8px"></div>
       </div>
       <div>
@@ -2132,11 +2174,16 @@ window.KY = (function () {
           <p class="note" style="margin-top:10px">评测结束会自动保存到“我的报告”，并累计到你的发音档案。学期初、期中、期末各测一次，就能看到进步曲线。</p></div>`}
       </div>
     </div>`;
-    root.querySelector('#read-unit').addEventListener('change', e => { stopRead(); readState = { unit: +e.target.value, recording: false, seconds: 0, result: null, transcript: '' }; renderStudent(); });
+    root.querySelector('#read-unit').addEventListener('change', e => { stopRead(); readState = { unit: +e.target.value, material: 'theme', recording: false, seconds: 0, result: null, transcript: '' }; renderStudent(); });
     root.querySelector('#read-back').addEventListener('click', () => { stopRead(); readState = null; sub = 'home'; renderStudent(); });
-    root.querySelector('#read-model').addEventListener('click', e => K.speak(p.text, { btn: e.currentTarget, rate: 0.9 }));
+    root.querySelector('#read-model').addEventListener('click', e => speakModel(p.text, e.currentTarget));
+    const tbb = root.querySelector('#read-tb-audio');
+    if (tbb) tbb.addEventListener('click', () => { stopModel(); K.stopSpeak(); const res = K.audioPlaySrc('read:' + u.id, tbb.dataset.src); tbb.classList.toggle('speaking', res === 'playing'); });
+    window.addEventListener('ky-audio-end', () => { const b = $('#read-tb-audio'); if (b) b.classList.remove('speaking'); });
+    const rm = root.querySelector('#read-material');
+    if (rm) rm.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; stopRead(); readState.material = b.dataset.m; readState.result = null; readState.transcript = ''; renderStudent(); });
     root.querySelector('#read-mic').addEventListener('click', () => {
-      if (readState.recording) { rec && rec.stop(); return; }
+      if (readState.recording) { readState.userStop = true; rec && rec.stop(); return; }
       startReadRec();
     });
     const rs = root.querySelector('#read-score');
@@ -2181,31 +2228,45 @@ window.KY = (function () {
   }
   function startReadRec() {
     if (!K.speechSupported) { K.toast('当前浏览器不支持语音识别，请用下方文本框输入', 'warn', 3000); readState.recording = false; renderStudent(); return; }
-    K.stopSpeak();
-    readState.recording = true; readState.t0 = Date.now(); readState.seconds = 0; readState.transcript = '';
+    stopModel(); K.stopSpeak(); K.audioStop();
+    readState.recording = true; readState.t0 = Date.now(); readState.seconds = 0; readState.transcript = ''; readState.parts = []; readState.userStop = false;
     renderStudent();
-    readState.timer = setInterval(() => { readState.seconds = Math.round((Date.now() - readState.t0) / 1000); const el = $('#read-timer'); if (el) el.textContent = K.fmtTime(readState.seconds); if (readState.seconds >= 300) rec && rec.stop(); }, 500);
+    readState.timer = setInterval(() => { readState.seconds = Math.round((Date.now() - readState.t0) / 1000); const el = $('#read-timer'); if (el) el.textContent = K.fmtTime(readState.seconds); if (readState.seconds >= 300) { readState.userStop = true; rec && rec.stop(); } }, 500);
     const interimEl = () => $('#read-interim');
-    rec = K.recognize({
-      onInterim: t => { const el = interimEl(); if (el) el.textContent = t ? '识别中：…' + t : ''; },
-      onError: e => { if (e.error !== 'aborted') K.toast(K.REC_ERR[e.error] || '识别出错', 'warn', 3000); },
-      onEnd: text => {
-        rec = null; clearInterval(readState.timer);
-        readState.recording = false; readState.seconds = Math.round((Date.now() - readState.t0) / 1000);
-        if (K.tokenize(text).length < 5) { K.toast('没有识别到足够内容，请靠近麦克风或改用文本框', 'warn', 3000); renderStudent(); return; }
-        applyScore(text, readState.seconds);
-      }
-    });
+    const target = K.tokenize(readMaterial(unitById(readState.unit), readState).text).length;
+    // 课文较长：用连续识别；浏览器中途自动结束而学生还没读完时自动续录，拼接后再评分
+    const startRec = () => {
+      const st = readState;
+      rec = K.recognize({
+        continuous: true,
+        onInterim: t => { const el = interimEl(); if (el) el.textContent = t ? '识别中：…' + t : ''; },
+        onError: e => { if (e.error !== 'aborted' && e.error !== 'no-speech') K.toast(K.REC_ERR[e.error] || '识别出错', 'warn', 3000); },
+        onEnd: text => {
+          if (st !== readState) return;   // 已切换单元 / 离开页面：丢弃迟到的结果
+          rec = null;
+          if (text) st.parts.push(text);
+          st.transcript = st.parts.join(' ').trim();
+          const got = K.tokenize(st.transcript).length;
+          if (!st.userStop && st.recording && st.seconds < 300 && got < target * 0.85) { startRec(); return; }
+          clearInterval(st.timer);
+          st.recording = false; st.seconds = Math.round((Date.now() - st.t0) / 1000);
+          if (got < 5) { K.toast('没有识别到足够内容，请靠近麦克风或改用文本框', 'warn', 3000); renderStudent(); return; }
+          applyScore(st.transcript, st.seconds);
+        }
+      });
+    };
+    startRec();
   }
-  function stopRead() { if (readState && readState.timer) clearInterval(readState.timer); rec && rec.stop(); rec = null; K.stopSpeak(); }
+  function stopRead() { if (readState && readState.timer) clearInterval(readState.timer); if (readState) readState.userStop = true; rec && rec.stop(); rec = null; stopModel(); K.stopSpeak(); K.audioStop(); }
   function applyScore(transcript, seconds) {
     const u = unitById(readState.unit);
-    const r = K.scoreReading(u.passage.text, transcript, seconds);
+    const p = readMaterial(u, readState);
+    const r = K.scoreReading(p.text, transcript, seconds);
     r.advice = K.phonemeAdvice(r.problemWords, u.ph, 3);
     r.at = Date.now(); r.transcript = transcript;
     readState.result = r; readState.transcript = transcript; readState.seconds = seconds;
     const d = studentData();
-    d.reads.push({ unit: u.id, unitEn: u.en, at: r.at, total: r.total, accuracy: r.accuracy, fluency: r.fluency, completeness: r.completeness, wpm: r.wpm, problems: r.problemWords, phonemes: r.advice.map(a => a.key) });
+    d.reads.push({ unit: u.id, unitEn: u.en, title: p.title, src: p.src, at: r.at, total: r.total, accuracy: r.accuracy, fluency: r.fluency, completeness: r.completeness, wpm: r.wpm, problems: r.problemWords, phonemes: r.advice.map(a => a.key) });
     saveData(d);
     // 把最近一次朗读得分挂到今天最近一次对话上，报告卡一起呈现
     const todaySess = d.sessions.filter(s => s.date === K.fmtDate(new Date()));
@@ -2899,7 +2960,7 @@ window.KY = (function () {
     <div class="card" style="margin-top:16px">
       <div class="card-title">${icon('target')}话题库 <span class="right">仁爱版七上 Unit 1–6 + 七下 Unit 7–12 · 含对话脚本 / 朗读短文 / 重点音素</span></div>
       <div class="table-wrap" style="border:0"><table class="hist-table" style="min-width:960px"><thead><tr><th>单元</th><th>课本板块</th><th>话题</th><th>目标表达</th><th>重点音素</th><th>朗读短文</th></tr></thead><tbody>
-        ${D.UNITS.map(x => '<tr><td style="white-space:normal"><b>' + esc(x.book) + ' Unit ' + x.id + '</b><br><small>' + esc(x.en) + '</small></td><td style="white-space:normal;font-size:13px">Function：' + esc(x.func) + '<br><small>语音：' + esc(x.pron) + '</small></td><td>' + esc(x.topic) + '</td><td style="white-space:normal;font-size:13px">' + x.expressions.map(esc).join('<br>') + '</td><td>' + x.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') + '</td><td>《' + esc(x.passage.title) + '》<br><small>' + K.tokenize(x.passage.text).length + ' 词</small></td></tr>').join('')}
+        ${D.UNITS.map(x => '<tr><td style="white-space:normal"><b>' + esc(x.book) + ' Unit ' + x.id + '</b><br><small>' + esc(x.en) + '</small></td><td style="white-space:normal;font-size:13px">Function：' + esc(x.func) + '<br><small>语音：' + esc(x.pron) + '</small></td><td>' + esc(x.topic) + '</td><td style="white-space:normal;font-size:13px">' + x.expressions.map(esc).join('<br>') + '</td><td>' + x.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') + '</td><td>《' + esc(x.passage.title) + '》<br><small>' + esc(x.passage.src || '') + ' · ' + K.tokenize(x.passage.text).length + ' 词</small>' + (x.extra ? '<br><small>补充短文《' + esc(x.extra.title) + '》</small>' : '') + '</td></tr>').join('')}
       </tbody></table></div>
     </div>`;
     root.querySelector('#pr-unit').addEventListener('change', e => { promptUnit = +e.target.value; renderPrompts(); });
@@ -2923,7 +2984,7 @@ window.KY = (function () {
         <div class="steps">
           <div class="step"><div><b>编号登录</b><p>选择班级（七年级 13 班 / 14 班），输入学号编号（如 07），再选本周单元（按七上 / 七下分组）。只用编号，不填真实姓名。</p></div></div>
           <div class="step"><div><b>和艾琳老师聊 10 分钟</b><p>点麦克风说话（或键盘输入）。每轮 AI 会先肯定、纠 1 个发音或语法、教 1 个课本表达，再追问。说“今天到这里”结束并总结。</p></div></div>
-          <div class="step"><div><b>朗读评测 + 纠音小练</b><p>朗读本单元短文得到三项评分和逐句标注；按推荐的最小对立词听示范、跟读、对比。</p></div></div>
+          <div class="step"><div><b>朗读评测 + 纠音小练</b><p>先点“听课文原音”听一遍课本 Theme Reading 课文，再朗读打分：三项评分、逐句标注、最需要练的音素与最小对立词练习；另附自编补充短文。</p></div></div>
           <div class="step"><div><b>提交报告卡</b><p>"我的报告"→ 导出报告卡图片或复制报告码，按编号提交到班级作业。</p></div></div>
         </div>
       </div>
@@ -2957,7 +3018,7 @@ window.KY = (function () {
         <details><summary>评分和“智能作业平台”的分数为什么不一样？</summary><p>本应用的朗读评分基于浏览器语音识别结果计算，用于练习反馈；正式数据以平台自动评分和课堂人工验收为准。</p></details>
         <details><summary>离线能用吗？</summary><p>本文件可双击离线打开：对话脚本、评分算法、教师看板都可用；只有语音识别和在线示范音需要网络。</p></details>
         <details><summary>课本原音从哪里来？</summary><p>七年级上册 Unit 1—6 的课文音频来自教材配套资源，已随网页打包（压缩为 64kbps 单声道 mp3，按课本 Listening & Speaking、Function、Pronunciation、Theme Reading、Oral Communication、Project & Review 板块分组）；下册单元可由教师在“数据导入 → 课本音频”按单元导入 mp3，文件只保存在本机浏览器。未内置时由浏览器语音合成朗读。</p></details>
-        <details><summary>单元怎么对应教材？</summary><p>登录页按“七年级上册 / 下册”分组列出 12 个单元，每个单元的话题、目标表达、语音重点均对应课本的 Listening & Speaking、Function 和 Pronunciation 板块；朗读短文由教师依据单元词汇自编。</p></details>
+        <details><summary>单元怎么对应教材？</summary><p>登录页按“七年级上册 / 下册”分组列出 12 个单元，每个单元的话题、目标表达、语音重点均对应课本的 Listening & Speaking、Function 和 Pronunciation 板块；朗读评测使用课本 Theme Reading 课文原文并配备课文原音，另附教师自编的补充短文。</p></details>
       </div>
     </div>`;
   }
