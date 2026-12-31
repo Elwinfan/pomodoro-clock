@@ -13789,7 +13789,7 @@ window.KY = (function () {
       </div>
       <div class="field-row" style="margin-top:14px"><button class="btn btn-primary btn-lg" id="w-start">${icon('play')}${dict ? '开始听写' : '开始测试'}</button></div>
       <p class="note" style="margin-top:10px">${dict
-        ? (ws.dictMode === 'e2z' ? '系统播放教材读音，你在文本框写出中文意思，回车判定；不会就点「不会」看答案。' : '显示中文意思和词性，你在文本框写出英文，回车判定；卡住了点「发音提示」听读音。英美拼写都算对。')
+        ? (ws.dictMode === 'e2z' ? '系统播放教材读音，你在文本框写出中文意思，回车判定；不会就点「不会」看答案。' : '显示中文意思和词性，你在文本框写出英文，回车判定；不给读音提示，不会就点「不会」看答案。英美拼写都算对。')
         : '看到单词后点「开始读」，读完点「读完了」，系统判断读音对不对（识别到的词里有它就算对；短语按读到的词比例）。没读对可以再读一次。'}</p>
     </div>
     <div class="card"><div class="card-title">${icon('award')}本单元${name}记录 <span class="right">最近 ${recs.length} 次</span></div>
@@ -13815,14 +13815,14 @@ window.KY = (function () {
     const res = j ? `<div class="vc-result ${j.ok ? 'ok' : 'bad'}">${j.ok ? (dict ? '✓ 写对了' : '✓ 读对了') : (dict ? (j.gaveUp ? '正确答案：' : '✗ 不对，正确答案：') : '✗ 听到的是：' + esc(j.heard || '（什么都没听到）'))}${j.ok ? '' : '<small>' + esc(en) + (kind === 'words' && it.ipa ? ' /' + esc(it.ipa) + '/' : '') + ' ' + esc(it.zh) + '</small>'}</div>` : '';
     const acts = !j
       ? (dict
-        ? `<div class="field-row" style="margin-top:16px">${e2z ? '<button class="btn" id="w-slow">' + icon('volume') + '慢速</button>' : '<button class="btn" id="w-play">' + icon('volume') + '发音提示</button>'}<input class="input dict-input" id="w-ans" placeholder="${e2z ? '写出中文意思，回车判定' : '写出英文，回车判定'}" autocomplete="off" maxlength="80"><button class="btn btn-primary" id="w-go">判定</button><button class="btn" id="w-giveup">不会</button></div>`
+        ? `<div class="field-row" style="margin-top:16px">${e2z ? '<button class="btn" id="w-slow">' + icon('volume') + '慢速</button>' : ''}<input class="input dict-input" id="w-ans" placeholder="${e2z ? '写出中文意思，回车判定' : '写出英文，回车判定'}" autocomplete="off" maxlength="80"><button class="btn btn-primary" id="w-go">判定</button><button class="btn" id="w-giveup">不会</button></div>`
         : `<div class="field-row" style="margin-top:16px"><button class="btn" id="w-play">${icon('volume')}听原音</button><button class="btn btn-lg ${t.rec ? 'btn-danger mic-on' : 'btn-primary'}" id="w-mic">${icon(t.rec ? 'stop' : 'mic')}${t.rec ? '读完了点这里' : '开始读'}</button></div><div class="interim live" id="w-interim" style="margin-top:8px">${esc(t.interim || '')}</div>
           <details style="margin-top:8px"><summary class="note" style="cursor:pointer">没有麦克风？输入你读的内容</summary><div class="field-row" style="margin-top:6px"><input class="input" id="w-type" placeholder="输入你读的${kind === 'words' ? '单词' : '短语'}" autocomplete="off"><button class="btn" id="w-type-go">判定</button></div></details>`)
       : `<div class="field-row" style="margin-top:14px"><button class="btn" id="w-play">${icon('volume')}再听一遍</button>${!dict && !j.ok ? '<button class="btn" id="w-retry">' + icon('mic') + '再读一次</button>' : ''}<button class="btn btn-primary btn-lg" id="w-next">${icon('play')}${t.i + 1 < t.queue.length ? '下一个' : '看结果'}</button></div>`;
     return `<div class="vocab-grid"><div class="card vocab-card">
       <div class="vc-top"><span>第 <b>${t.i + 1}</b> / ${t.queue.length} 题</span><span class="tag ok">✓ ${okN}</span><span class="tag bad">✗ ${badN}</span><span class="right muted">${esc(dict ? (e2z ? '听英文写中文' : '看中文写英文') : (t.topic ? topicShort(t.topic) : '全部话题'))}</span></div>
       ${head}${res}${acts}</div>
-      <div class="card"><div class="card-title">${icon('target')}小提示</div><p class="note">${dict ? (e2z ? '先听整条读音，想不起意思再点「慢速」听一遍；写主要意思即可，多个释义写对一个就算对。' : '先看词性和中文，想不起拼写点「发音提示」听读音；注意英美拼写都可以。') : '先听一遍原音，再点「开始读」对着读；只读这个单词，读完停一下等系统判断。'}</p>
+      <div class="card"><div class="card-title">${icon('target')}小提示</div><p class="note">${dict ? (e2z ? '先听整条读音，想不起意思再点「慢速」听一遍；写主要意思即可，多个释义写对一个就算对。' : '只看中文和词性写出英文，不给读音提示；英美拼写都可以，实在想不起来点「不会」看答案。') : '先听一遍原音，再点「开始读」对着读；只读这个单词，读完停一下等系统判断。'}</p>
       <p class="note" style="margin-top:8px">本次错过的词最后会集中列出来，可以「只练错的」再来一遍。</p></div></div>`;
   }
   function bindTestCard(root, t, all, kind) {
