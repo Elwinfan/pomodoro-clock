@@ -330,6 +330,8 @@ textarea.code-out{width:100%;font-family:var(--mono);font-size:12px;padding:10px
 .word-chip.speaking{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(15,157,138,.18)}
 .word-chip.chk{border-style:dotted}
 .word-chip.wrong{border-color:#fecaca;background:#fff7f7}
+.word-chip.static{cursor:default}
+.word-chip.static:hover{border-color:#fecaca;background:#fff7f7}
 .word-chip b{font-size:15px}
 .word-chip .ipa{font-family:var(--mono);color:var(--accent-ink);font-size:12.5px}
 .word-chip .pos{color:var(--text-3);font-size:12px}
@@ -13753,7 +13755,7 @@ window.KY = (function () {
     const tolist = root.querySelector('#w-tolist'); if (tolist) tolist.addEventListener('click', () => { ws.test = null; ws.tab = 'list'; renderStudent(); });
     const rw = root.querySelector('#w-retry-wrong'); if (rw) rw.addEventListener('click', () => { const t = ws.test; startTest(ws.tab, t.results.filter(r => !r.ok).map(r => r.i)); });
     const t = ws.test;
-    if (t && !t.done && t.mode === 'dict' && !t.judged) setTimeout(() => { if (ws && ws.test === t && !t.judged) playWord(ws.unit, ws.kind, t.queue[t.i]); }, 350);
+    if (t && !t.done && t.mode === 'dict' && ws.dictMode === 'e2z' && !t.judged) setTimeout(() => { if (ws && ws.test === t && !t.judged) playWord(ws.unit, ws.kind, t.queue[t.i]); }, 350);   // 只有听英文写中文自动播放；看中文写英文全程不放读音
     bindTestCard(root, t, all, kind);
   }
   function wordsListHtml(u, kind, all, shown, topics, audio, cues) {
@@ -13789,7 +13791,7 @@ window.KY = (function () {
       </div>
       <div class="field-row" style="margin-top:14px"><button class="btn btn-primary btn-lg" id="w-start">${icon('play')}${dict ? '开始听写' : '开始测试'}</button></div>
       <p class="note" style="margin-top:10px">${dict
-        ? (ws.dictMode === 'e2z' ? '系统播放教材读音，你在文本框写出中文意思，回车判定；不会就点「不会」看答案。' : '显示中文意思和词性，你在文本框写出英文，回车判定；不给读音提示，不会就点「不会」看答案。英美拼写都算对。')
+        ? (ws.dictMode === 'e2z' ? '系统播放教材读音，你在文本框写出中文意思，回车判定；不会就点「不会」看答案。' : '显示中文意思和词性，你在文本框写出英文，回车判定；全程不放英语读音，不会就点「不会」看答案。英美拼写都算对。')
         : '看到单词后点「开始读」，读完点「读完了」，系统判断读音对不对（识别到的词里有它就算对；短语按读到的词比例）。没读对可以再读一次。'}</p>
     </div>
     <div class="card"><div class="card-title">${icon('award')}本单元${name}记录 <span class="right">最近 ${recs.length} 次</span></div>
@@ -13801,7 +13803,7 @@ window.KY = (function () {
     const pool = only || all.map((it, i) => i).filter(i => !ws.topic || all[i].topic === ws.topic);
     if (!pool.length) { K.toast('这个范围没有词条', 'warn'); return; }
     const order = ws.rand && !only ? K.shuffle(pool.slice()) : pool.slice();
-    ws.test = { mode, queue: ws.count && !only ? order.slice(0, ws.count) : order, i: 0, results: [], judged: null, topic: ws.topic, t0: Date.now(), rec: false, interim: '' };
+    ws.test = { mode, sub: mode === 'dict' ? ws.dictMode : '', queue: ws.count && !only ? order.slice(0, ws.count) : order, i: 0, results: [], judged: null, topic: ws.topic, t0: Date.now(), rec: false, interim: '' };
     renderStudent();
   }
   function testCardHtml(t, all, kind, mode) {
@@ -13818,11 +13820,11 @@ window.KY = (function () {
         ? `<div class="field-row" style="margin-top:16px">${e2z ? '<button class="btn" id="w-slow">' + icon('volume') + '慢速</button>' : ''}<input class="input dict-input" id="w-ans" placeholder="${e2z ? '写出中文意思，回车判定' : '写出英文，回车判定'}" autocomplete="off" maxlength="80"><button class="btn btn-primary" id="w-go">判定</button><button class="btn" id="w-giveup">不会</button></div>`
         : `<div class="field-row" style="margin-top:16px"><button class="btn" id="w-play">${icon('volume')}听原音</button><button class="btn btn-lg ${t.rec ? 'btn-danger mic-on' : 'btn-primary'}" id="w-mic">${icon(t.rec ? 'stop' : 'mic')}${t.rec ? '读完了点这里' : '开始读'}</button></div><div class="interim live" id="w-interim" style="margin-top:8px">${esc(t.interim || '')}</div>
           <details style="margin-top:8px"><summary class="note" style="cursor:pointer">没有麦克风？输入你读的内容</summary><div class="field-row" style="margin-top:6px"><input class="input" id="w-type" placeholder="输入你读的${kind === 'words' ? '单词' : '短语'}" autocomplete="off"><button class="btn" id="w-type-go">判定</button></div></details>`)
-      : `<div class="field-row" style="margin-top:14px"><button class="btn" id="w-play">${icon('volume')}再听一遍</button>${!dict && !j.ok ? '<button class="btn" id="w-retry">' + icon('mic') + '再读一次</button>' : ''}<button class="btn btn-primary btn-lg" id="w-next">${icon('play')}${t.i + 1 < t.queue.length ? '下一个' : '看结果'}</button></div>`;
+      : `<div class="field-row" style="margin-top:14px">${dict && !e2z ? '' : '<button class="btn" id="w-play">' + icon('volume') + '再听一遍</button>'}${!dict && !j.ok ? '<button class="btn" id="w-retry">' + icon('mic') + '再读一次</button>' : ''}<button class="btn btn-primary btn-lg" id="w-next">${icon('play')}${t.i + 1 < t.queue.length ? '下一个' : '看结果'}</button></div>`;
     return `<div class="vocab-grid"><div class="card vocab-card">
       <div class="vc-top"><span>第 <b>${t.i + 1}</b> / ${t.queue.length} 题</span><span class="tag ok">✓ ${okN}</span><span class="tag bad">✗ ${badN}</span><span class="right muted">${esc(dict ? (e2z ? '听英文写中文' : '看中文写英文') : (t.topic ? topicShort(t.topic) : '全部话题'))}</span></div>
       ${head}${res}${acts}</div>
-      <div class="card"><div class="card-title">${icon('target')}小提示</div><p class="note">${dict ? (e2z ? '先听整条读音，想不起意思再点「慢速」听一遍；写主要意思即可，多个释义写对一个就算对。' : '只看中文和词性写出英文，不给读音提示；英美拼写都可以，实在想不起来点「不会」看答案。') : '先听一遍原音，再点「开始读」对着读；只读这个单词，读完停一下等系统判断。'}</p>
+      <div class="card"><div class="card-title">${icon('target')}小提示</div><p class="note">${dict ? (e2z ? '先听整条读音，想不起意思再点「慢速」听一遍；写主要意思即可，多个释义写对一个就算对。' : '只看中文和词性写出英文，全程不放读音；英美拼写都可以，实在想不起来点「不会」看答案。') : '先听一遍原音，再点「开始读」对着读；只读这个单词，读完停一下等系统判断。'}</p>
       <p class="note" style="margin-top:8px">本次错过的词最后会集中列出来，可以「只练错的」再来一遍。</p></div></div>`;
   }
   function bindTestCard(root, t, all, kind) {
@@ -13878,7 +13880,7 @@ window.KY = (function () {
   }
   function wordsSummaryHtml(t, kind) {
     const all = wlist(ws.unit, kind), dict = t.mode === 'dict';
-    const okN = t.results.filter(r => r.ok).length, wrong = t.results.filter(r => !r.ok);
+    const okN = t.results.filter(r => r.ok).length, wrong = t.results.filter(r => !r.ok), mute = dict && t.sub === 'z2e';   // 看中文写英文：全程不放英语读音
     return `<div class="card vocab-card" id="w-card">
       <div class="card-title">${icon('award')}${dict ? '听写' : '语音测试'}完成 <span class="right">${esc(unitById(ws.unit).book)} Unit ${ws.unit} · ${kind === 'words' ? '单词' : '短语'} · 用时 ${K.fmtTime(Math.round((t.t1 - t.t0) / 1000))}</span></div>
       <div class="score-cards" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
@@ -13886,7 +13888,7 @@ window.KY = (function () {
         <div class="score-card"><b>${okN}</b><span>${dict ? '写对' : '读对'}</span></div>
         <div class="score-card"><b>${wrong.length}</b><span>要再练</span></div>
       </div>
-      ${wrong.length ? `<div class="card-title">${icon('target')}这些要再练 <span class="right">点一下听读音</span></div><div class="word-grid" style="margin-top:8px">${wrong.map(r => { const it = all[r.i]; return '<button type="button" class="word-chip wrong" data-tspeak="' + r.i + '"><b>' + esc(kind === 'words' ? it.w : it.en) + '</b>' + (kind === 'words' && it.ipa ? '<span class="ipa">/' + esc(it.ipa) + '/</span>' : '') + '<span class="zh">' + esc(it.zh) + '</span></button>'; }).join('')}</div>` : '<div class="tag ok" style="font-size:14px">全对，太棒了！</div>'}
+      ${wrong.length ? `<div class="card-title">${icon('target')}这些要再练 <span class="right">${mute ? '看中文写英文，不放读音' : '点一下听读音'}</span></div><div class="word-grid" style="margin-top:8px">${wrong.map(r => { const it = all[r.i]; return '<' + (mute ? 'div class="word-chip wrong static"' : 'button type="button" class="word-chip wrong" data-tspeak="' + r.i + '"') + '><b>' + esc(kind === 'words' ? it.w : it.en) + '</b>' + (kind === 'words' && it.ipa ? '<span class="ipa">/' + esc(it.ipa) + '/</span>' : '') + '<span class="zh">' + esc(it.zh) + '</span></' + (mute ? 'div' : 'button') + '>'; }).join('')}</div>` : '<div class="tag ok" style="font-size:14px">全对，太棒了！</div>'}
       <div class="field-row" style="margin-top:14px">${wrong.length ? '<button class="btn btn-primary" id="w-retry-wrong">' + icon('refresh') + '只练错的</button>' : ''}<button class="btn" id="w-again">${icon('shuffle')}再来一组</button><button class="btn" id="w-tolist">${icon('book')}回到词表</button></div>
       <p class="note" style="margin-top:8px">已记入「我的报告」。</p>
     </div>`;
