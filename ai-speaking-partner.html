@@ -28390,12 +28390,37 @@ window.KY = (function () {
   let tableFilter = 'all', tableSearch = '', tableSort = 'id';
   let sampleN = 8, sampleRiskFirst = true, picked = [];
   let importPreview = null, rosterPreview = null;
+  let reportPick = null;                                   // 数据导入页点开查看的那份报告（键 = 编号|日期|开口秒）
+  const rkey = r => r.id + '|' + r.date + '|' + r.dur;
+
+  /* 一份导入报告的完整内容（和学生端报告卡一致）：学到的表达可点听读音、发音 / 语法提醒、朗读三项分 */
+  function reportDetailHtml(r) {
+    const read = r.read || null, tips = (r.tips || []).filter(Boolean);
+    const ph = tips.filter(t => t.type === 'phoneme'), gr = tips.filter(t => t.type !== 'phoneme');
+    const taught = (r.taught || []).map(x => typeof x === 'string' ? x : x.en).filter(Boolean);
+    const phTag = t => { const p = D.PHONEMES[t.ph]; return `<span class="tag warn">${esc(t.word || '')} ${esc(p ? p.ipa : t.ph || '')}${p ? ' · ' + esc(p.name) : ''}</span>`; };
+    return `<div class="card" id="rp-detail" style="margin-top:16px;border-left:4px solid ${TEAL}">
+      <div class="card-title">${icon('file')}${esc(r.id)} 的报告 <span class="right">Unit ${D.unitNo(r.unit)}${r.unitEn ? ' · ' + esc(r.unitEn) : ''} · ${esc(r.date)} · <a href="#" id="rp-close">收起</a></span></div>
+      <div class="grid grid-4" style="margin-bottom:12px">
+        <div class="kpi"><div class="v">${K.fmtTime(r.dur)}</div><div class="l">开口时长</div></div>
+        <div class="kpi"><div class="v">${r.rounds || 0}<small>轮</small></div><div class="l">对话轮次</div></div>
+        <div class="kpi"><div class="v">${r.words || 0}<small>个</small></div><div class="l">说出单词</div></div>
+        <div class="kpi"><div class="v">${read ? r.read.total : '—'}${read ? '<small>分</small>' : ''}</div><div class="l">朗读得分</div></div>
+      </div>
+      ${read ? `<p class="note">朗读评测：准确性 <b>${read.accuracy}</b> · 流利度 <b>${read.fluency}</b> · 完整度 <b>${read.completeness}</b></p>` : '<p class="note">这份报告没有朗读评测分数（学生当天先做了对话、之后没做朗读，或做完朗读后没有重新复制报告码）。</p>'}
+      <p class="note" style="font-weight:700">学到的表达（点一下听读音）</p>
+      <div class="word-grid">${taught.map(t => `<button type="button" class="word-chip" data-speak="${esc(t)}"><b>${esc(t)}</b></button>`).join('') || '<div class="empty">这次对话没有记录到新表达</div>'}</div>
+      <p class="note" style="font-weight:700;margin-top:10px">发音 / 语法提醒</p>
+      ${tips.length ? `<div class="field-row">${ph.map(phTag).join('')}${gr.map(t => `<span class="tag info">${esc(t.text || '')}</span>`).join('')}</div>` : '<p class="note">这次对话没有记录到需要纠正的地方。</p>'}
+      <p class="note">评分仅供练习参考，水平认定以课堂人工验收为准。</p>
+    </div>`;
+  }
 
   /* ---------- 当前班级 ---------- */
   const C = () => D.classByKey(K.teacher().cls);
   const STU = () => K.classStudents(K.teacher().cls);
   const CD = () => K.teacher().data[K.teacher().cls];
-  const setCur = k => { const t = K.teacher(); t.cls = k; K.store.set('teacher', t); picked = []; importPreview = null; rosterPreview = null; sub = 'dash'; };
+  const setCur = k => { const t = K.teacher(); t.cls = k; K.store.set('teacher', t); picked = []; importPreview = null; rosterPreview = null; reportPick = null; sub = 'dash'; };
 
   function hwStats(i) {
     const stu = STU(), sub = stu.filter(s => s.hw[i] != null);
@@ -28675,6 +28700,7 @@ window.KY = (function () {
   /* ================= 数据导入 ================= */
   function renderImport(body) {
     const c = C(), cd = CD(); const reps = cd.reports || [];
+    const pickedRep = reportPick ? reps.find(r => rkey(r) === reportPick) : null;   // 点开查看的那份（被清空后自动为空）
     const avgDur = K.avg(reps.map(r => r.dur)), totalRounds = K.sum(reps.map(r => r.rounds || 0)), reads = reps.filter(r => r.read);
     const perUnit = {}; reps.forEach(r => { perUnit[r.unit] = (perUnit[r.unit] || 0) + 1; });
     const units = Object.keys(perUnit).sort((a, b) => a - b);
@@ -28718,10 +28744,21 @@ window.KY = (function () {
       <div class="card"><div class="card-title">${icon('target')}报告中的发音提醒 <span class="right">按音素</span></div>
         ${heatHtml(cnt, 8).replace('还没有抽听记录', '导入后生成')}</div>
     </div>
-    <div class="card" style="margin-top:16px"><div class="card-title">${icon('users')}已导入明细 <span class="right">${reps.length} 条</span></div>
-      ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:640px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th></tr></thead><tbody>${reps.slice().reverse().map(r => `<tr><td><b>${esc(r.id)}</b></td><td>Unit ${D.unitNo(r.unit)}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
+    ${pickedRep ? reportDetailHtml(pickedRep) : ''}
+    <div class="card" style="margin-top:16px"><div class="card-title">${icon('users')}已导入明细 <span class="right">${reps.length} 条 · 点一行看整份报告</span></div>
+      ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:720px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th><th></th></tr></thead><tbody>${reps.slice().reverse().map(r => { const on = rkey(r) === reportPick; return `<tr data-rk="${esc(rkey(r))}" style="cursor:pointer;${on ? 'background:var(--accent-soft)' : ''}"><td><b>${esc(r.id)}</b></td><td>Unit ${D.unitNo(r.unit)}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td><td style="white-space:nowrap"><a href="#" class="tag ${on ? 'accent' : 'info'}">${on ? '收起' : '查看'}</a></td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
     </div>`;
     const cu = $('#c-units'); if (cu) { cu._draw = () => K.drawBars(cu, { labels: units.map(u => (D.bookOf({ id: u }).short) + ' Unit ' + D.unitNo(u)), series: [{ color: TEAL, data: units.map(u => perUnit[u]) }], height: 200, yMax: Math.max(4, ...units.map(u => perUnit[u])) * 1.3 }); cu._draw(); }
+    // ---- 已导入明细：点一行展开整份报告 ----
+    body.querySelectorAll('tr[data-rk]').forEach(tr => tr.addEventListener('click', e => {
+      e.preventDefault();
+      reportPick = reportPick === tr.dataset.rk ? null : tr.dataset.rk;
+      renderTeacher();
+      const d = $('#rp-detail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    const rpClose = body.querySelector('#rp-close');
+    if (rpClose) rpClose.addEventListener('click', e => { e.preventDefault(); reportPick = null; renderTeacher(); });
+    body.querySelectorAll('#rp-detail [data-speak]').forEach(b => b.addEventListener('click', () => K.speak(b.dataset.speak, { btn: b })));
     // ---- 课本音频（IndexedDB，本机） ----
     const taList = body.querySelector('#ta-list');
     const renderAudio = all => {
@@ -28777,17 +28814,18 @@ window.KY = (function () {
   function doImport(raw) {
     const lines = String(raw || '').split(/\s+/).filter(l => l.trim());
     const t = K.teacher(), reps = t.data[t.cls].reports;
-    let ok = 0, dup = 0, bad = 0, other = 0; const badLines = [];
+    let ok = 0, dup = 0, bad = 0, other = 0, upd = 0; const badLines = [];
     lines.forEach(l => {
       const r = K.decodeReport(l);
       if (!r) { bad++; if (l.length > 10) badLines.push(l.slice(0, 18) + '…'); return; }
       if (r.cls && r.cls !== t.cls) { other++; return; }
-      if (reps.some(x => x.id === r.id && x.date === r.date && x.dur === r.dur)) { dup++; return; }
+      const ex = reps.find(x => x.id === r.id && x.date === r.date && x.dur === r.dur);
+      if (ex) { if (r.read && !ex.read) { ex.read = r.read; upd++; } else dup++; return; }   // 同一次对话的码又发了一遍：只补上后来做的朗读分
       reps.push({ id: r.id, unit: r.unit, unitEn: r.unitEn, date: r.date, dur: r.dur, rounds: r.rounds, words: r.words, taught: r.taught, tips: r.tips, read: r.read, at: r.sentAt || Date.now() });
       ok++;
     });
     K.store.set('teacher', t);
-    importPreview = { raw: '', html: `<div class="note">解析完成：新增 <b>${ok}</b> 份${dup ? '，重复跳过 ' + dup + ' 份' : ''}${other ? '，其他班级 ' + other + ' 份（请切换班级后导入）' : ''}${bad ? '，无法识别 ' + bad + ' 行' : ''}${badLines.length ? '（如 ' + esc(badLines[0]) + '）' : ''}</div>` };
+    importPreview = { raw: '', html: `<div class="note">解析完成：新增 <b>${ok}</b> 份${upd ? '，补上朗读分 ' + upd + ' 份' : ''}${dup ? '，重复跳过 ' + dup + ' 份' : ''}${other ? '，其他班级 ' + other + ' 份（请切换班级后导入）' : ''}${bad ? '，无法识别 ' + bad + ' 行' : ''}${badLines.length ? '（如 ' + esc(badLines[0]) + '）' : ''}</div>` };
     renderTeacher();
     K.toast(ok ? '已导入 ' + ok + ' 份报告' : '没有可导入的报告码', ok ? 'ok' : 'warn');
   }
@@ -28925,7 +28963,7 @@ window.KY = (function () {
         <details open><summary>说了话，艾琳老师却回答 "Sorry, I didn't catch that"？（没听到）</summary><p>说明语音识别没拿到声音。按顺序检查：① 用的是 Edge 浏览器（Chrome 在国内常识别不了，会提示“语音识别需要联网”）；② 点麦克风后，等状态栏出现“正在聆听，现在说…”再开口——刚点下去的 1 秒内识别器还没启动；③ 说完再点一次麦克风结束；④ 浏览器地址栏允许麦克风。都不行就直接在输入框打字，对话和评分不受影响。</p></details>
         <details><summary>点了麦克风没有反应？</summary><p>在浏览器地址栏允许麦克风权限；确认系统麦克风可用；仍不行可改用键盘输入，对话和评分功能不受影响。</p></details>
         <details><summary>换一台设备，记录还在吗？</summary><p>记录保存在本机浏览器，换设备不会同步。请及时在“我的报告”导出报告卡 / 复制报告码提交。</p></details>
-        <details><summary>报告码是什么？</summary><p>一段以 KY1. 开头的文本，包含编号、单元、时长、学到的表达等，不含姓名。教师端“报告导入”粘贴即可汇总。</p></details>
+        <details><summary>报告码是什么？</summary><p>一段以 KY1. 开头的文本，是一次 AI 学伴对话的记录：编号、单元、开口时长、学到的表达、发音与语法提醒，同一天做过朗读评测的还带朗读分，不含姓名。教师端「数据导入 → 粘贴学生报告码」粘贴即可汇总，在下方「已导入明细」点一行可以看这个学生的整份报告。只做了朗读评测或单词专块、没做对话的，暂时没有报告码。</p></details>
         <details><summary>评分和“智能作业平台”的分数为什么不一样？</summary><p>本应用的朗读评分基于浏览器语音识别结果计算，用于练习反馈；正式数据以平台自动评分和课堂人工验收为准。</p></details>
         <details><summary>离线能用吗？</summary><p>本文件可双击离线打开：对话脚本、评分算法、教师看板都可用；只有语音识别和在线示范音需要网络。</p></details>
         <details><summary>课本原音从哪里来？</summary><p>${D.BOOKS.map(b => b.name + ' Unit ' + D.unitRange(b)).join('、')}的课文音频来自教材配套资源，已随网页打包（${tbUnits.length} 个单元共 ${tbCount} 条，压缩为 64kbps 单声道 mp3，按课本 Listening & Speaking、Function、Pronunciation、Theme Reading、Oral Communication、Project & Review 板块分组）；也可在“数据导入 → 课本音频”按单元导入自己的 mp3，文件只保存在本机浏览器。离线副本须与 audio 文件夹放在一起才有原音，否则由浏览器语音合成朗读。</p></details>
