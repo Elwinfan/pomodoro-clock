@@ -419,20 +419,24 @@ textarea.code-out{width:100%;font-family:var(--mono);font-size:12px;padding:10px
 <script>
 /* =====================================================================
    数据层：话题库 / 对话脚本 / 朗读短文 / 音素库 / 平台数据 / 提示词
-   单元依据：仁爱版（科普版）义务教育教科书 英语 七年级上册 Unit 1–6、七年级下册 Unit 7–12、八年级上册 Unit 13–18、八年级下册 Unit 19–24、九年级上册 Unit 25–30
+   单元依据：仁爱版（科普版）义务教育教科书 英语 七年级上册 Unit 1–6、七年级下册 Unit 7–12、八年级上册 Unit 1–6、八年级下册 Unit 7–12、九年级上册 Unit 1–6
+   （课本按年级连续编号；站内 id 全站连续 1–30，只作内部键用——音频文件名、点读时间点、学生记录都按 id；页面显示的单元号一律用 unitNo() 换算回课本编号）
    ===================================================================== */
 window.KY_DATA = (function () {
   'use strict';
 
   /* ---------- 教材配置 ---------- */
   const BOOKS = [
-    { key: '7a', name: '七年级上册', short: '七上', from: 1, to: 6, term: '2026 秋季学期' },
-    { key: '7b', name: '七年级下册', short: '七下', from: 7, to: 12, term: '2027 春季学期' },
-    { key: '8a', name: '八年级上册', short: '八上', from: 13, to: 18, term: '2026 秋季学期' },
-    { key: '8b', name: '八年级下册', short: '八下', from: 19, to: 24, term: '2027 春季学期' },
-    { key: '9a', name: '九年级上册', short: '九上', from: 25, to: 30, term: '2026 秋季学期' }
+    { key: '7a', name: '七年级上册', short: '七上', from: 1, to: 6, no: [1, 6], term: '2026 秋季学期' },
+    { key: '7b', name: '七年级下册', short: '七下', from: 7, to: 12, no: [7, 12], term: '2027 春季学期' },
+    { key: '8a', name: '八年级上册', short: '八上', from: 13, to: 18, no: [1, 6], term: '2026 秋季学期' },
+    { key: '8b', name: '八年级下册', short: '八下', from: 19, to: 24, no: [7, 12], term: '2027 春季学期' },
+    { key: '9a', name: '九年级上册', short: '九上', from: 25, to: 30, no: [1, 6], term: '2026 秋季学期' }
   ];
   const bookOf = u => BOOKS.find(b => u.id >= b.from && u.id <= b.to) || BOOKS[0];
+  // 页面显示用的课本单元号（八上 Unit 1–6、八下 Unit 7–12、九上 Unit 1–6），no = 该册在课本上的起止单元号
+  const unitNo = id => { const b = BOOKS.find(b => id >= b.from && id <= b.to); return b ? b.no[0] + (id - b.from) : id; };
+  const unitRange = b => b.no[0] + '–' + b.no[1];
 
   /* ---------- 音素库：每个音素配最小对立词（对齐教材各单元语音板块） ---------- */
   const PHONEMES = {
@@ -26615,7 +26619,7 @@ window.KY_WORD_CUES = {"1":{"words":{"src":"audio/u1-11.mp3","s":[{"s":8.56,"e":
     { t: '摸底与复测', d: '学期初、期中、期末用朗读评测提示词各测一次，留存分数形成前后对比数据。' }
   ];
 
-  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf, AUDIO_FILES, themeAudio, AUDIO_CUES, themeCues, WORDS, WORD_CUES, vocabAudio, vocabCues, appendixAudio };
+  return { STUDENTS, PHONEMES, WORD_PH, UNITS, GRAMMAR_RULES, HOMEWORK, STAGE, SEED_CHECKS, CLASSES, classByKey, PROMPTS, STEPS_USE, BOOKS, bookOf, unitNo, unitRange, AUDIO_FILES, themeAudio, AUDIO_CUES, themeCues, WORDS, WORD_CUES, vocabAudio, vocabCues, appendixAudio };
 })();
 
 </script>
@@ -26835,7 +26839,7 @@ window.KY = (function () {
 
   /* ---------- 评分：词级对齐 ---------- */
   /* 分句：句末标点后切分；Mr./Mrs./Ms./Dr. 这类缩写的点不当句末（"Mr. Wang"不会被切成两句）。
-     对话形式的句子（八上 Unit 15 聊天记录 "20:30, March 2nd Meimei: I'm an 8th grader."）：冒号后的话单独成句。
+     对话形式的句子（八上 Unit 3 聊天记录 "20:30, March 2nd Meimei: I'm an 8th grader."）：冒号后的话单独成句。
      scripts/make_cues.js 生成课文逐句时间点时用同样的规则 */
   function splitSentences(text) {
     const out = [];
@@ -27151,7 +27155,7 @@ window.KY = (function () {
 
   function unitGridHtml(activeId) {
     return D.BOOKS.map(b => {
-      const items = D.UNITS.filter(u => u.id >= b.from && u.id <= b.to).map(u => '<button type="button" class="unit-item' + (u.id === activeId ? ' active' : '') + '" data-unit="' + u.id + '"><div class="no">Unit ' + u.id + '</div><div class="en">' + esc(u.en) + '</div><div class="zh">' + esc(u.topic) + '</div></button>').join('');
+      const items = D.UNITS.filter(u => u.id >= b.from && u.id <= b.to).map(u => '<button type="button" class="unit-item' + (u.id === activeId ? ' active' : '') + '" data-unit="' + u.id + '"><div class="no">Unit ' + D.unitNo(u.id) + '</div><div class="en">' + esc(u.en) + '</div><div class="zh">' + esc(u.topic) + '</div></button>').join('');
       return '<div class="unit-group"><div class="unit-group-head">' + esc(b.name) + ' <small>' + esc(b.term) + '</small></div><div class="unit-grid">' + items + '</div></div>';
     }).join('');
   }
@@ -27210,12 +27214,12 @@ window.KY = (function () {
     const talkSec = K.sum(d.sessions.map(s => s.dur)), reads = d.reads.length;
     const lastRead = d.reads[d.reads.length - 1];
     const vocabTotal = { words: K.sum(D.UNITS.map(x => wlist(x.id, 'words').length)), phrases: K.sum(D.UNITS.map(x => wlist(x.id, 'phrases').length)) };
-    const units = D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>Unit ' + x.id + ' · ' + esc(x.en) + '</option>').join('');
+    const units = D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + D.unitNo(x.id) + ' · ' + esc(x.en) + '</option>').join('');
     root.innerHTML = `<div class="student-inner">
     <div class="page-head">
       <div>
         <h1>你好，${esc(cur.id)} <span class="tag accent">${esc(clsName())}</span></h1>
-        <div class="desc">本周话题：<b>${esc(u.book)} Unit ${u.id} ${esc(u.en)}</b> · ${esc(u.topic)} · 目标：${u.goals.map(esc).join(' / ')}</div>
+        <div class="desc">本周话题：<b>${esc(u.book)} Unit ${D.unitNo(u.id)} ${esc(u.en)}</b> · ${esc(u.topic)} · 目标：${u.goals.map(esc).join(' / ')}</div>
         <div class="desc" style="margin-top:4px">对应课本：Function「${esc(u.func)}」· 语音：${esc(u.pron)}</div>
       </div>
       <div class="field-row">
@@ -27263,7 +27267,7 @@ window.KY = (function () {
       </div>
       <div class="card" style="grid-column:1/-1">
         <div class="card-title">${icon('book')}本册话题库 <span class="right">${esc(D.bookOf(u).name)} · ${D.UNITS.filter(x => x.book === u.book).length} 个单元</span></div>
-        <div class="pair-list">${D.UNITS.filter(x => x.book === u.book).map(x => '<div class="pair-item"><span class="ph">Unit ' + x.id + '</span><b>' + esc(x.en) + '</b><span class="muted" style="font-size:13px">' + esc(x.topic) + '</span></div>').join('')}</div>
+        <div class="pair-list">${D.UNITS.filter(x => x.book === u.book).map(x => '<div class="pair-item"><span class="ph">Unit ' + D.unitNo(x.id) + '</span><b>' + esc(x.en) + '</b><span class="muted" style="font-size:13px">' + esc(x.topic) + '</span></div>').join('')}</div>
       </div>
     </div></div>`;
     const wrap = root.querySelector('.student-inner');
@@ -27286,14 +27290,14 @@ window.KY = (function () {
     files.forEach(f => { let g = groups.find(x => x.name === (f.group || '课文音频')); if (!g) groups.push(g = { name: f.group || '课文音频', items: [] }); g.items.push(f); });
     const size = kb => kb ? (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') : '';
     return `<div class="audio-panel" id="tb-panel" hidden>
-      <div class="audio-panel-head">${icon('book')}课本原音 · ${esc(u.book)} Unit ${u.id} <span class="muted">教材配套音频 · 先听再说</span></div>
+      <div class="audio-panel-head">${icon('book')}课本原音 · ${esc(u.book)} Unit ${D.unitNo(u.id)} <span class="muted">教材配套音频 · 先听再说</span></div>
       ${groups.map(g => `<div class="audio-group"><div class="audio-group-head">${esc(g.name)}</div><div class="audio-items">${g.items.map(f => '<button type="button" class="audio-item" data-tb-audio="' + esc(f.src) + '"><span class="ai-ic">' + icon('play') + '</span><span class="ai-lab">' + esc(f.label) + '</span><small>' + size(f.kb) + '</small></button>').join('')}</div></div>`).join('')}
     </div>`;
   }
   function chatHeader(u) {
     return `<div class="chat-head">
       <div class="avatar">${icon('sparkles')}</div>
-      <div><div class="t">艾琳英语陪练</div><div class="s">AI英语口语学伴 · ${esc(u.book)} Unit ${u.id} ${esc(u.en)} · ${esc(clsName())} ${esc(cur.id)}</div></div>
+      <div><div class="t">艾琳英语陪练</div><div class="s">AI英语口语学伴 · ${esc(u.book)} Unit ${D.unitNo(u.id)} ${esc(u.en)} · ${esc(clsName())} ${esc(cur.id)}</div></div>
       <div class="timer" id="chat-timer">10:00</div>
       <button class="btn btn-sm" id="chat-back" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">返回</button>
     </div>`;
@@ -27623,9 +27627,9 @@ window.KY = (function () {
     const r = readState.result, words = K.tokenize(p.text).length;
     root.innerHTML = `
     <div class="page-head">
-      <div><h1>朗读评测 <span class="tag info">${esc(u.book)} Unit ${u.id} · ${esc(u.topic)}</span></h1><div class="desc"><b>先听课文原音，再朗读打分。</b>系统从<b>准确性、流利度、完整度</b>三项打分，并给出逐句标注与最小对立词练习。评分从严，仅供练习参考。</div></div>
+      <div><h1>朗读评测 <span class="tag info">${esc(u.book)} Unit ${D.unitNo(u.id)} · ${esc(u.topic)}</span></h1><div class="desc"><b>先听课文原音，再朗读打分。</b>系统从<b>准确性、流利度、完整度</b>三项打分，并给出逐句标注与最小对立词练习。评分从严，仅供练习参考。</div></div>
       <div class="field-row">
-        <select class="input" id="read-unit" style="width:auto">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + x.id + ' · ' + esc(x.en) + '</option>').join('')}</select>
+        <select class="input" id="read-unit" style="width:auto">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + D.unitNo(x.id) + ' · ' + esc(x.en) + '</option>').join('')}</select>
         <button class="btn btn-sm" id="read-back">${icon('user')}返回首页</button>
       </div>
     </div>
@@ -27789,7 +27793,7 @@ window.KY = (function () {
     <div class="page-head">
       <div><h1>纠音小练 <span class="tag info">最小对立词</span></h1><div class="desc">只差一个音的两个词叫“最小对立词”。听示范 → 跟读 → 系统判断你读的是哪个，反复练到两个词都能分清。</div></div>
       <div class="field-row">
-        <select class="input" id="pairs-ph" style="width:auto"><option value="">本单元重点（Unit ${u.id}）</option>${allPh.map(k => '<option value="' + k + '"' + (pairsState.ph === k ? ' selected' : '') + '>' + K.esc(D.PHONEMES[k].ipa + ' ' + D.PHONEMES[k].name) + '</option>').join('')}</select>
+        <select class="input" id="pairs-ph" style="width:auto"><option value="">本单元重点（Unit ${D.unitNo(u.id)}）</option>${allPh.map(k => '<option value="' + k + '"' + (pairsState.ph === k ? ' selected' : '') + '>' + K.esc(D.PHONEMES[k].ipa + ' ' + D.PHONEMES[k].name) + '</option>').join('')}</select>
         <button class="btn btn-sm" id="pairs-back">${icon('user')}返回首页</button>
       </div>
     </div>
@@ -27959,9 +27963,9 @@ window.KY = (function () {
       : ws.test.done ? wordsSummaryHtml(ws.test, kind) : testCardHtml(ws.test, all, kind, ws.tab);
     root.innerHTML = `
     <div class="page-head">
-      <div><h1>单词专块 <span class="tag info">${esc(unit.book)} Unit ${u} · ${esc(unit.topic)}</span></h1><div class="desc"><b>课本各单元词汇表 + 常用表达，配教材单词音频。</b>词表点哪个读哪个；语音测试看词读音、自动判断读没读对；听写可切换「听英文写中文 / 看中文写英文」。结果自动记入「我的报告」。</div></div>
+      <div><h1>单词专块 <span class="tag info">${esc(unit.book)} Unit ${D.unitNo(u)} · ${esc(unit.topic)}</span></h1><div class="desc"><b>课本各单元词汇表 + 常用表达，配教材单词音频。</b>词表点哪个读哪个；语音测试看词读音、自动判断读没读对；听写可切换「听英文写中文 / 看中文写英文」。结果自动记入「我的报告」。</div></div>
       <div class="field-row">
-        <select class="input" id="w-unit" style="width:auto">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u ? ' selected' : '') + '>' + x.book + ' Unit ' + x.id + ' · ' + esc(x.en) + '</option>').join('')}</select>
+        <select class="input" id="w-unit" style="width:auto">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u ? ' selected' : '') + '>' + x.book + ' Unit ' + D.unitNo(x.id) + ' · ' + esc(x.en) + '</option>').join('')}</select>
         ${seg('w-kind', [['words', kind === 'words' ? 'active' : '', '单词 ' + wlist(u, 'words').length], ['phrases', kind === 'phrases' ? 'active' : '', '短语 ' + wlist(u, 'phrases').length]])}
         <button class="btn btn-sm" id="w-back">${icon('user')}返回首页</button>
       </div>
@@ -28005,7 +28009,7 @@ window.KY = (function () {
     const name = kind === 'words' ? '单词' : '短语';
     const chip = i => { const it = all[i], c = cues && cues[i]; return '<button type="button" class="word-chip' + (c && c.q < 80 ? ' chk' : '') + (ws.speaking === i ? ' speaking' : '') + '" data-wi="' + i + '" title="点击听' + (c ? '教材原音' : '合成读音') + (c && c.q < 80 ? '（自动对齐没把握，请核对）' : '') + '">' + (it.star ? '<i class="star">★</i>' : '') + '<b>' + esc(kind === 'words' ? it.w : it.en) + '</b>' + (it.ipa ? '<span class="ipa">/' + esc(it.ipa) + '/' + (it.ipa2 ? ' /' + esc(it.ipa2) + '/' : '') + '</span>' : '') + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : '') + '<span class="zh">' + esc(it.zh) + '</span></button>'; };
     return `<div class="card">
-      <div class="card-title">${icon('book')}${esc(unitById(u).book)} Unit ${u} ${name}表 <span class="right">${all.length} 个${name}${audio ? ' · 教材原音' : ' · 合成读音'}</span></div>
+      <div class="card-title">${icon('book')}${esc(unitById(u).book)} Unit ${D.unitNo(u)} ${name}表 <span class="right">${all.length} 个${name}${audio ? ' · 教材原音' : ' · 合成读音'}</span></div>
       <div class="field-row" style="margin-bottom:10px"><span class="muted" style="font-size:13px">话题</span><span class="seg topic-seg" id="w-topics"><button type="button" data-v="" class="${!ws.topic ? 'active' : ''}">全部</button>${topics.map(t => '<button type="button" data-v="' + esc(t) + '" class="' + (ws.topic === t ? 'active' : '') + '">' + esc(topicShort(t)) + '</button>').join('')}</span></div>
       <div class="field-row" style="margin-bottom:12px">
         <input class="input" id="w-q" placeholder="搜索单词或中文" value="${esc(ws.q)}" style="max-width:260px" autocomplete="off">
@@ -28024,7 +28028,7 @@ window.KY = (function () {
     const dict = tab === 'dict', name = kind === 'words' ? '单词' : '短语';
     const recs = (studentData().vocab || []).filter(r => r.unit === u && r.kind === kind && r.mode === tab).slice(-8).reverse();
     return `<div class="grid grid-2"><div class="card">
-      <div class="card-title">${icon(dict ? 'keyboard' : 'mic')}${dict ? '听写' : '语音测试'} <span class="right">Unit ${u} · ${name}</span></div>
+      <div class="card-title">${icon(dict ? 'keyboard' : 'mic')}${dict ? '听写' : '语音测试'} <span class="right">Unit ${D.unitNo(u)} · ${name}</span></div>
       ${dict ? '<label class="field">模式</label><span class="seg" id="w-dmode"><button type="button" data-v="e2z" class="' + (ws.dictMode === 'e2z' ? 'active' : '') + '">' + icon('volume') + '听英文写中文</button><button type="button" data-v="z2e" class="' + (ws.dictMode === 'z2e' ? 'active' : '') + '">' + icon('keyboard') + '看中文写英文</button></span>' : ''}
       <label class="field" style="margin-top:${dict ? '12px' : '0'}">题量与范围</label>
       <div class="field-row">
@@ -28125,7 +28129,7 @@ window.KY = (function () {
     const all = wlist(ws.unit, kind), dict = t.mode === 'dict';
     const okN = t.results.filter(r => r.ok).length, wrong = t.results.filter(r => !r.ok), mute = dict && t.sub === 'z2e';   // 看中文写英文：全程不放英语读音
     return `<div class="card vocab-card" id="w-card">
-      <div class="card-title">${icon('award')}${dict ? '听写' : '语音测试'}完成 <span class="right">${esc(unitById(ws.unit).book)} Unit ${ws.unit} · ${kind === 'words' ? '单词' : '短语'} · 用时 ${K.fmtTime(Math.round((t.t1 - t.t0) / 1000))}</span></div>
+      <div class="card-title">${icon('award')}${dict ? '听写' : '语音测试'}完成 <span class="right">${esc(unitById(ws.unit).book)} Unit ${D.unitNo(ws.unit)} · ${kind === 'words' ? '单词' : '短语'} · 用时 ${K.fmtTime(Math.round((t.t1 - t.t0) / 1000))}</span></div>
       <div class="score-cards" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
         <div class="score-card total"><b>${Math.round(100 * okN / t.results.length)}</b><span>正确率 %</span></div>
         <div class="score-card"><b>${okN}</b><span>${dict ? '写对' : '读对'}</span></div>
@@ -28170,7 +28174,7 @@ window.KY = (function () {
       <div>
         <div class="report-card" id="rep-card">${s ? cardHtml(s, d) : '<h3>还没有练习记录</h3><p class="sub">先去和艾琳老师聊 10 分钟吧。</p>'}</div>
         ${sessions.length ? `<div class="field-row" style="margin-top:12px">
-          <select class="input" id="rep-sel" style="width:auto;flex:1">${sessions.map(x => '<option value="' + x.sid + '"' + (x === s ? ' selected' : '') + '>' + x.date + ' · Unit ' + x.unit + ' · ' + K.fmtTime(x.dur) + '</option>').join('')}</select>
+          <select class="input" id="rep-sel" style="width:auto;flex:1">${sessions.map(x => '<option value="' + x.sid + '"' + (x === s ? ' selected' : '') + '>' + x.date + ' · Unit ' + D.unitNo(x.unit) + ' · ' + K.fmtTime(x.dur) + '</option>').join('')}</select>
           <button class="btn btn-primary" id="rep-download">${icon('download')}导出报告卡图片</button>
           <button class="btn" id="rep-code">${icon('copy')}复制报告码</button>
         </div>
@@ -28179,7 +28183,7 @@ window.KY = (function () {
       <div class="card">
         <div class="card-title">${icon('file')}练习记录 <span class="right">${hist.length} 条</span></div>
         ${hist.length ? `<div class="table-wrap" style="border:0"><table class="hist-table"><thead><tr><th>类型</th><th>单元</th><th>日期</th><th>详情</th><th>得分</th></tr></thead><tbody>
-          ${hist.slice(0, 12).map(h => '<tr><td><span class="tag ' + (h.type === '对话' ? 'accent' : h.type === '朗读' ? 'info' : 'ok') + '">' + h.type + '</span></td><td>Unit ' + h.unit + '</td><td>' + h.date + '</td><td>' + K.esc(h.main) + '</td><td><b>' + (h.score == null ? '—' : h.score) + '</b></td></tr>').join('')}
+          ${hist.slice(0, 12).map(h => '<tr><td><span class="tag ' + (h.type === '对话' ? 'accent' : h.type === '朗读' ? 'info' : 'ok') + '">' + h.type + '</span></td><td>Unit ' + D.unitNo(h.unit) + '</td><td>' + h.date + '</td><td>' + K.esc(h.main) + '</td><td><b>' + (h.score == null ? '—' : h.score) + '</b></td></tr>').join('')}
         </tbody></table></div>` : '<div class="empty">还没有记录</div>'}
         ${reads.length > 1 ? `<canvas id="rep-chart" data-draw style="margin-top:12px"></canvas>` : ''}
       </div>
@@ -28191,7 +28195,7 @@ window.KY = (function () {
           <div class="kpi"><div class="v">${pct(vsay) == null ? '—' : pct(vsay) + '<small>%</small>'}</div><div class="l">读对率</div></div>
           <div class="kpi"><div class="v">${vdict.length}<small>次</small></div><div class="l">听写</div></div>
           <div class="kpi"><div class="v">${pct(vdict) == null ? '—' : pct(vdict) + '<small>%</small>'}</div><div class="l">听写正确率</div></div>
-        </div>${lastWrong.length ? `<div class="note" style="margin-top:10px">最近要再练的词（点一下听读音）：</div><div class="word-grid" style="margin-top:6px">${lastWrong.map(x => { const it = wlist(x.u, x.k)[x.i]; return it ? '<button type="button" class="word-chip wrong" data-speak="' + esc(wtext(it, x.k)) + '"><b>' + esc(x.k === 'words' ? it.w : it.en) + '</b><span class="zh">Unit ' + x.u + ' · ' + esc(it.zh) + '</span></button>' : ''; }).join('')}</div>` : ''}`
+        </div>${lastWrong.length ? `<div class="note" style="margin-top:10px">最近要再练的词（点一下听读音）：</div><div class="word-grid" style="margin-top:6px">${lastWrong.map(x => { const it = wlist(x.u, x.k)[x.i]; return it ? '<button type="button" class="word-chip wrong" data-speak="' + esc(wtext(it, x.k)) + '"><b>' + esc(x.k === 'words' ? it.w : it.en) + '</b><span class="zh">Unit ' + D.unitNo(x.u) + ' · ' + esc(it.zh) + '</span></button>' : ''; }).join('')}</div>` : ''}`
         : '<div class="empty">还没有词汇练习记录。到「单词专块」做一次读音测试或听写吧。</div>'}
     </div>`;
     root.querySelector('#rep-back').addEventListener('click', () => { sub = 'home'; reportSel = null; renderStudent(); });
@@ -28205,7 +28209,7 @@ window.KY = (function () {
     const codeBtn = root.querySelector('#rep-code');
     if (codeBtn) codeBtn.addEventListener('click', () => { const out = root.querySelector('#rep-code-out'); out.value = sessionCode(s); K.copyText(sessionCode(s), '报告码已复制，粘贴到班级作业即可'); });
     const ch = root.querySelector('#rep-chart');
-    if (ch) { ch._draw = () => K.drawLine(ch, { labels: reads.map(x => 'Unit ' + x.unit), values: reads.map(x => x.total), yMax: 100, yMin: 40, valFmt: v => v + '分' }); ch._draw(); }
+    if (ch) { ch._draw = () => K.drawLine(ch, { labels: reads.map(x => 'Unit ' + D.unitNo(x.unit)), values: reads.map(x => x.total), yMax: 100, yMin: 40, valFmt: v => v + '分' }); ch._draw(); }
   }
   let reportSel = null;
   function cardHtml(s, d) {
@@ -28214,7 +28218,7 @@ window.KY = (function () {
     return `<h3>口语天天练 · 学习报告卡</h3><div class="sub">AI学伴「艾琳英语陪练」 · ${esc(clsName())}</div>
       <div class="rc-stats">
         <div class="rc-stat"><b>${esc(s.id.replace('学生', ''))}</b><span>学生编号</span></div>
-        <div class="rc-stat"><b>Unit ${s.unit}</b><span>${esc(s.unitEn)}</span></div>
+        <div class="rc-stat"><b>Unit ${D.unitNo(s.unit)}</b><span>${esc(s.unitEn)}</span></div>
         <div class="rc-stat"><b>${K.fmtTime(s.dur)}</b><span>开口时长</span></div>
         <div class="rc-stat"><b>${read ? read.total : s.rounds}</b><span>${read ? '朗读得分' : '对话轮次'}</span></div>
       </div>
@@ -28236,7 +28240,7 @@ window.KY = (function () {
     g.fillStyle = '#fff'; g.font = 'bold 46px ' + K.FONT; g.fillText('口语天天练 · 学习报告卡', 70, 110);
     g.font = '24px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillText('AI学伴「艾琳英语陪练」 · 晋江市养正中学英语教研组 · ' + clsName(), 70, 155);
     const read = s.read || null;
-    const stats = [[s.id.replace('学生', ''), '学生编号'], ['Unit ' + s.unit, s.unitEn], [K.fmtTime(s.dur), '开口时长'], [read ? String(read.total) : String(s.rounds), read ? '朗读得分' : '对话轮次']];
+    const stats = [[s.id.replace('学生', ''), '学生编号'], ['Unit ' + D.unitNo(s.unit), s.unitEn], [K.fmtTime(s.dur), '开口时长'], [read ? String(read.total) : String(s.rounds), read ? '朗读得分' : '对话轮次']];
     stats.forEach((st, i) => { const x = 70 + i * 230; g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, 200, 210, 120); g.fillStyle = '#fff'; g.font = 'bold 40px ' + K.FONT; g.fillText(String(st[0]).slice(0, 12), x + 20, 260); g.font = '20px ' + K.FONT; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(st[1], x + 20, 295); });
     g.fillStyle = '#fff'; g.font = '24px ' + K.FONT;
     const rows = [['练习日期', s.date], ['说出单词', s.words + ' 个'], ['对话轮次', s.rounds + ' 轮']];
@@ -28620,7 +28624,7 @@ window.KY = (function () {
       </div>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <div class="card-title">${icon('volume')}课本音频 <span class="right">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '已内置 ' + D.UNITS.filter(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length).map(u => 'Unit ' + u.id).join('、') + ' 的教材配套原音' : '尚未内置课本原音'} · 本机导入只存本机</span></div>
+      <div class="card-title">${icon('volume')}课本音频 <span class="right">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '已内置 ' + D.BOOKS.filter(b => D.UNITS.some(u => u.id >= b.from && u.id <= b.to && (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length)).map(b => b.short + ' Unit ' + D.unitRange(b)).join('、') + ' 的教材配套原音' : '尚未内置课本原音'} · 本机导入只存本机</span></div>
       <p class="note">${D.UNITS.some(u => (D.AUDIO_FILES && D.AUDIO_FILES[u.id] || []).length) ? '网页已内置教材配套课文音频（按课本板块分组），学生对话页点“课本原音”即可先听再说，教师端点“试听”核对。' : '网页尚未内置课本原音，学生端由浏览器语音合成朗读。'}也可从教材配套资源取得音频后按单元导入本机（支持 mp3 / m4a / wav，单个 ≤20MB），本机导入的音频只保存在<b>本机浏览器</b>，学生用自己的设备时需同样导入。</p>
       <div id="ta-list"><div class="note">读取中…</div></div>
     </div>
@@ -28635,9 +28639,9 @@ window.KY = (function () {
         ${heatHtml(cnt, 8).replace('还没有抽听记录', '导入后生成')}</div>
     </div>
     <div class="card" style="margin-top:16px"><div class="card-title">${icon('users')}已导入明细 <span class="right">${reps.length} 条</span></div>
-      ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:640px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th></tr></thead><tbody>${reps.slice().reverse().map(r => `<tr><td><b>${esc(r.id)}</b></td><td>Unit ${r.unit}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
+      ${reps.length ? `<div class="table-wrap" style="border:0;max-height:300px"><table class="hist-table" style="min-width:640px"><thead><tr><th>编号</th><th>单元</th><th>日期</th><th>时长</th><th>轮次</th><th>朗读</th><th>学到的表达</th></tr></thead><tbody>${reps.slice().reverse().map(r => `<tr><td><b>${esc(r.id)}</b></td><td>Unit ${D.unitNo(r.unit)}</td><td>${esc(r.date)}</td><td>${K.fmtTime(r.dur)}</td><td>${r.rounds}</td><td>${r.read ? r.read.total + '分' : '—'}</td><td style="white-space:normal;min-width:200px">${(r.taught || []).slice(0, 3).map(x => esc(typeof x === 'string' ? x : x.en)).join('；')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">还没有导入记录</div>'}
     </div>`;
-    const cu = $('#c-units'); if (cu) { cu._draw = () => K.drawBars(cu, { labels: units.map(u => 'Unit ' + u), series: [{ color: TEAL, data: units.map(u => perUnit[u]) }], height: 200, yMax: Math.max(4, ...units.map(u => perUnit[u])) * 1.3 }); cu._draw(); }
+    const cu = $('#c-units'); if (cu) { cu._draw = () => K.drawBars(cu, { labels: units.map(u => (D.bookOf({ id: u }).short) + ' Unit ' + D.unitNo(u)), series: [{ color: TEAL, data: units.map(u => perUnit[u]) }], height: 200, yMax: Math.max(4, ...units.map(u => perUnit[u])) * 1.3 }); cu._draw(); }
     // ---- 课本音频（IndexedDB，本机） ----
     const taList = body.querySelector('#ta-list');
     const renderAudio = all => {
@@ -28646,17 +28650,17 @@ window.KY = (function () {
         const groups = []; tb.forEach(f => { let g = groups.find(x => x.name === (f.group || '课文音频')); if (!g) groups.push(g = { name: f.group || '课文音频', n: 0 }); g.n++; });
         const status = (tb.length ? '<span class="tag ok">内置 ' + tb.length + ' 条</span> <small class="muted">' + esc(groups.map(g => g.name + ' ' + g.n).join(' · ')) + '</small>' : '') + (r ? '<span class="tag ok">' + esc(r.name) + ' · ' + K.fmtSize(r.size) + '</span>' : '') + (!tb.length && !r ? '<span class="muted">未导入</span>' : '');
         const listen = tb.length ? '<details class="ta-tracks"><summary>试听</summary>' + tb.map(f => '<button class="btn btn-sm" data-tb-play="' + esc(f.src) + '">' + icon('play') + esc(f.group === '课文音频' ? '' : f.group.replace('Listening & Speaking', 'L&S').replace('Communication', 'Comm') + ' ') + esc(f.label) + '</button>').join('') + '</details>' : '';
-        return '<tr><td style="white-space:normal"><b>Unit ' + u.id + '</b> ' + esc(u.en) + '</td><td style="white-space:nowrap">' + esc(u.book) + '</td><td style="white-space:normal">' + status + listen + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换本机' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
+        return '<tr><td style="white-space:normal"><b>' + esc(u.book) + ' Unit ' + D.unitNo(u.id) + '</b> ' + esc(u.en) + '</td><td style="white-space:nowrap">' + esc(u.book) + '</td><td style="white-space:normal">' + status + listen + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-ta-pick="' + u.id + '">' + icon('up') + (r ? '更换本机' : '选择音频') + '</button> ' + (r ? '<button class="btn btn-sm" data-ta-play="' + u.id + '">' + icon('play') + '试听</button> <button class="btn btn-sm btn-danger" data-ta-del="' + u.id + '">' + icon('trash') + '</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div><input type="file" id="ta-file" accept="audio/*" hidden>';
       const f = taList.querySelector('#ta-file');
       taList.querySelectorAll('[data-ta-pick]').forEach(b => b.addEventListener('click', () => { f.dataset.unit = b.dataset.taPick; f.click(); }));
       taList.querySelectorAll('[data-tb-play]').forEach(b => b.addEventListener('click', () => K.audioPlaySrc('tb:' + b.dataset.tbPlay, b.dataset.tbPlay)));
       taList.querySelectorAll('[data-ta-play]').forEach(b => b.addEventListener('click', () => K.audioPlay(+b.dataset.taPlay)));
-      taList.querySelectorAll('[data-ta-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('删除本机保存的 Unit ' + b.dataset.taDel + ' 课本音频？')) return; K.audioDel(+b.dataset.taDel).then(refreshAudio); }));
+      taList.querySelectorAll('[data-ta-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('删除本机保存的 Unit ' + D.unitNo(+b.dataset.taDel) + ' 课本音频？')) return; K.audioDel(+b.dataset.taDel).then(refreshAudio); }));
       f.addEventListener('change', () => {
         const file = f.files[0]; if (!file) return;
         const un = +f.dataset.unit;
-        K.audioSave(un, file).then(refreshAudio).then(() => K.toast('Unit ' + un + ' 课本音频已保存到本机', 'ok')).catch(() => K.toast('音频超过 20MB 或浏览器不支持本地存储', 'warn'));
+        K.audioSave(un, file).then(refreshAudio).then(() => K.toast('Unit ' + D.unitNo(un) + ' 课本音频已保存到本机', 'ok')).catch(() => K.toast('音频超过 20MB 或浏览器不支持本地存储', 'warn'));
         f.value = '';
       });
     };
@@ -28726,13 +28730,13 @@ window.KY = (function () {
   'use strict';
   const K = window.KY, D = K.D, { $, $$, esc, icon } = K;
   let promptUnit = 3;
-  // 各册 "短名 Unit 起–止“，如 ”七上 Unit 1–6 / 七下 Unit 7–12 / 八上 Unit 13–18 / 八下 Unit 19–24 / 九上 Unit 25–30"
-  const bookRange = sep => D.BOOKS.map(b => b.short + ' Unit ' + b.from + '–' + b.to).join(sep);
+  // 各册 "短名 Unit 起–止“（课本编号），如 ”七上 Unit 1–6 / 七下 Unit 7–12 / 八上 Unit 1–6 / 八下 Unit 7–12 / 九上 Unit 1–6"
+  const bookRange = sep => D.BOOKS.map(b => b.short + ' Unit ' + D.unitRange(b)).join(sep);
 
   function renderPrompts() {
     const root = $('#view-prompts');
     const u = D.UNITS.find(x => x.id === promptUnit) || D.UNITS[0];
-    const topic = u.book + ' Unit ' + u.id + ' ' + u.en + '（' + u.topic + '；课本 Function：' + u.func + '）';
+    const topic = u.book + ' Unit ' + D.unitNo(u.id) + ' ' + u.en + '（' + u.topic + '；课本 Function：' + u.func + '）';
     const mainText = D.PROMPTS.main.text.split(D.PROMPTS.main.topicPlaceholder).join(topic);
     const mainWithTips = mainText + '\n\n【本周纠音重点】' + u.ph.map(k => D.PHONEMES[k].ipa + ' ' + D.PHONEMES[k].name + '：' + D.PHONEMES[k].tip).join(' ') + '\n【本周目标表达】' + u.expressions.join(' ');
     root.innerHTML = `
@@ -28746,7 +28750,7 @@ window.KY = (function () {
           <div class="card-title">${icon('sparkles')}${esc(D.PROMPTS.main.title)} <span class="right">${esc(D.PROMPTS.main.sub)}</span></div>
           <div class="field-row" style="margin-bottom:10px">
             <label class="field" style="margin:0">本周话题</label>
-            <select class="input" id="pr-unit" style="flex:1;min-width:220px">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + x.id + ' · ' + esc(x.en) + ' · ' + esc(x.topic) + '</option>').join('')}</select>
+            <select class="input" id="pr-unit" style="flex:1;min-width:220px">${D.UNITS.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.book + ' Unit ' + D.unitNo(x.id) + ' · ' + esc(x.en) + ' · ' + esc(x.topic) + '</option>').join('')}</select>
             <label class="tag accent"><input type="checkbox" id="pr-tips" checked> 附加本周纠音重点与目标表达</label>
           </div>
           <div class="prompt-box" id="pr-main">${esc(mainWithTips)}</div>
@@ -28783,7 +28787,7 @@ window.KY = (function () {
     <div class="card" style="margin-top:16px">
       <div class="card-title">${icon('target')}话题库 <span class="right">仁爱版${bookRange(' + ')} · 含对话脚本 / 朗读短文 / 重点音素</span></div>
       <div class="table-wrap" style="border:0"><table class="hist-table" style="min-width:960px"><thead><tr><th>单元</th><th>课本板块</th><th>话题</th><th>目标表达</th><th>重点音素</th><th>朗读短文</th></tr></thead><tbody>
-        ${D.UNITS.map(x => '<tr><td style="white-space:normal"><b>' + esc(x.book) + ' Unit ' + x.id + '</b><br><small>' + esc(x.en) + '</small></td><td style="white-space:normal;font-size:13px">Function：' + esc(x.func) + '<br><small>语音：' + esc(x.pron) + '</small></td><td>' + esc(x.topic) + '</td><td style="white-space:normal;font-size:13px">' + x.expressions.map(esc).join('<br>') + '</td><td>' + x.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') + '</td><td>《' + esc(x.passage.title) + '》<br><small>' + esc(x.passage.src || '') + ' · ' + K.tokenize(x.passage.text).length + ' 词</small>' + (x.extra ? '<br><small>补充短文《' + esc(x.extra.title) + '》</small>' : '') + '</td></tr>').join('')}
+        ${D.UNITS.map(x => '<tr><td style="white-space:normal"><b>' + esc(x.book) + ' Unit ' + D.unitNo(x.id) + '</b><br><small>' + esc(x.en) + '</small></td><td style="white-space:normal;font-size:13px">Function：' + esc(x.func) + '<br><small>语音：' + esc(x.pron) + '</small></td><td>' + esc(x.topic) + '</td><td style="white-space:normal;font-size:13px">' + x.expressions.map(esc).join('<br>') + '</td><td>' + x.ph.map(k => '<span class="tag">' + esc(D.PHONEMES[k].ipa) + '</span>').join(' ') + '</td><td>《' + esc(x.passage.title) + '》<br><small>' + esc(x.passage.src || '') + ' · ' + K.tokenize(x.passage.text).length + ' 词</small>' + (x.extra ? '<br><small>补充短文《' + esc(x.extra.title) + '》</small>' : '') + '</td></tr>').join('')}
       </tbody></table></div>
     </div>`;
     root.querySelector('#pr-unit').addEventListener('change', e => { promptUnit = +e.target.value; renderPrompts(); });
@@ -28801,7 +28805,7 @@ window.KY = (function () {
     const vocabCount = { words: K.sum(D.UNITS.map(u => ((D.WORDS[u.id] || {}).words || []).length)), phrases: K.sum(D.UNITS.map(u => ((D.WORDS[u.id] || {}).phrases || []).length)) };
     root.innerHTML = `
     <div class="page-head">
-      <div><h1>使用说明</h1><div class="desc">AI学伴「口语天天练」v1.2 · 晋江市养正中学英语教研组 · 七至九年级语音与口语训练 · 单元对齐仁爱版（科普版）英语${D.BOOKS.map(b => b.name + ' Unit ' + b.from + '–' + b.to).join('、')}</div></div>
+      <div><h1>使用说明</h1><div class="desc">AI学伴「口语天天练」v1.2 · 晋江市养正中学英语教研组 · 七至九年级语音与口语训练 · 单元对齐仁爱版（科普版）英语${D.BOOKS.map(b => b.name + ' Unit ' + D.unitRange(b)).join('、')}</div></div>
     </div>
     <div class="grid grid-2">
       <div class="card">
@@ -28843,7 +28847,7 @@ window.KY = (function () {
         <details><summary>报告码是什么？</summary><p>一段以 KY1. 开头的文本，包含编号、单元、时长、学到的表达等，不含姓名。教师端“报告导入”粘贴即可汇总。</p></details>
         <details><summary>评分和“智能作业平台”的分数为什么不一样？</summary><p>本应用的朗读评分基于浏览器语音识别结果计算，用于练习反馈；正式数据以平台自动评分和课堂人工验收为准。</p></details>
         <details><summary>离线能用吗？</summary><p>本文件可双击离线打开：对话脚本、评分算法、教师看板都可用；只有语音识别和在线示范音需要网络。</p></details>
-        <details><summary>课本原音从哪里来？</summary><p>${D.BOOKS.map(b => b.name + ' Unit ' + b.from + '—' + b.to).join('、')}的课文音频来自教材配套资源，已随网页打包（${tbUnits.length} 个单元共 ${tbCount} 条，压缩为 64kbps 单声道 mp3，按课本 Listening & Speaking、Function、Pronunciation、Theme Reading、Oral Communication、Project & Review 板块分组）；也可在“数据导入 → 课本音频”按单元导入自己的 mp3，文件只保存在本机浏览器。离线副本须与 audio 文件夹放在一起才有原音，否则由浏览器语音合成朗读。</p></details>
+        <details><summary>课本原音从哪里来？</summary><p>${D.BOOKS.map(b => b.name + ' Unit ' + D.unitRange(b)).join('、')}的课文音频来自教材配套资源，已随网页打包（${tbUnits.length} 个单元共 ${tbCount} 条，压缩为 64kbps 单声道 mp3，按课本 Listening & Speaking、Function、Pronunciation、Theme Reading、Oral Communication、Project & Review 板块分组）；也可在“数据导入 → 课本音频”按单元导入自己的 mp3，文件只保存在本机浏览器。离线副本须与 audio 文件夹放在一起才有原音，否则由浏览器语音合成朗读。</p></details>
         <details><summary>单词专块的词表和读音从哪里来？</summary><p>词表按课本书后“各单元词汇表 / 常用表达”整理（${vocabCount.words} 个单词、${vocabCount.phrases} 个短语，★ 为课本标注的重点词），读音用教材配套的单元单词、短语音频：点词条只播这个词那一段（七上、七下已逐条核对；个别录音与课本用词不同的地方按录音原样播放）。八上只配套单词音频，短语点读为合成读音；八下、九上单词与短语都有配套音频。带虚线的词条是自动对齐没把握的，请核对后反馈“单元 + 单词”。语音测试用浏览器语音识别判断是否读对，只作练习反馈。</p></details>
         <details><summary>单元怎么对应教材？</summary><p>登录页按"${D.BOOKS.map(b => b.name).join(' / ')}"分组列出 ${D.UNITS.length} 个单元，每个单元的话题、目标表达、语音重点均对应课本的 Listening & Speaking、Function 和 Pronunciation 板块；朗读评测使用课本 Theme Reading 课文原文并配备课文原音，另附教师自编的补充短文。</p></details>
       </div>
