@@ -27069,8 +27069,24 @@ window.KY = (function () {
       setTimeout(() => res(out), 2500);
     })).catch(() => ({}));
   }
-  let audioSegTimer = null;
-  function audioStop() { clearTimeout(audioSegTimer); if (audioEl) { try { audioEl.pause(); } catch (e) { /* ignore */ } audioEl = null; } }
+  let audioSegTimer = null, audioSlowTimer = null, audioSeq = 0;
+  /* 已加载过的 <audio> 按音源复用（最多留 4 条）：同一条音轨里逐句 / 逐词跳转不再新建元素重新联网加载——
+     GitHub Pages 在国内首次加载一条音轨要十几秒，以前每个片段都新建播放器，顺序播放时前几个词还没读进来就被判"播完"跳过去了 */
+  const audioPool = {}, AUDIO_POOL_MAX = 4;
+  function audioStop() { clearTimeout(audioSegTimer); clearTimeout(audioSlowTimer); if (audioEl) { try { audioEl.pause(); } catch (e) { /* ignore */ } audioEl = null; } }
+  function audioFor(src) {
+    let el = audioPool[src];
+    if (el && el.error) { delete audioPool[src]; el = null; }          // 上次加载出错的丢掉重建
+    if (!el) {
+      const keys = Object.keys(audioPool);
+      if (keys.length >= AUDIO_POOL_MAX) { const old = audioPool[keys[0]]; delete audioPool[keys[0]]; if (audioEl === old) audioStop(); try { old.pause(); old.removeAttribute('src'); old.load(); } catch (e) { /* ignore */ } }
+      el = new Audio(src); el.preload = 'auto';
+    } else { delete audioPool[src]; }                                   // 刚用过的挪到队尾（淘汰从队头开始）
+    audioPool[src] = el;
+    return el;
+  }
+  /* 预先加载某条音轨（进到单元页就调用，点第一句 / 第一个词时不用等网络）；已经加载过的不重复请求 */
+  function audioWarm(src) { if (!src) return; try { audioFor(src); } catch (e) { /* ignore */ } }
   /* 返回 'playing' | 'paused' | 'none' */
   function audioPlay(unit) {
     return audioGet(unit).then(rec => {
@@ -27082,33 +27098,37 @@ window.KY = (function () {
     });
   }
   /* 播放任意音频源（内置课本原音文件或本机导入的 objectURL）；key 相同则暂停；
-     opts.from / opts.to（秒）= 只播其中一段（课文逐句点读）：同一条音轨内再点句子时复用已加载的音频直接跳转 */
+     opts.from / opts.to（秒）= 只播其中一段（课文逐句点读）：同一条音轨内再点句子时复用已加载的音频直接跳转。
+     事件：ky-audio-time（播放位置，key = 当前这次调用的 key）、ky-audio-start（真正开始出声）、ky-audio-end（播到 to 或整条放完） */
   function audioPlaySrc(key, src, opts) {
     opts = opts || {};
     speakToken++; try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     let el = audioEl;
     if (el && el.dataset.key === key) {
       if (opts.from == null) { audioStop(); return 'paused'; }
-    } else { audioStop(); el = new Audio(src); audioEl = el; el.dataset.key = key; el.dataset.unit = key.split(':')[0].replace(/^u/, ''); }
-    clearTimeout(audioSegTimer);
+    } else { audioStop(); el = audioFor(src); audioEl = el; el.dataset.key = key; el.dataset.unit = key.split(':')[0].replace(/^u/, ''); }
+    clearTimeout(audioSegTimer); clearTimeout(audioSlowTimer);
+    const my = ++audioSeq;                                              // 这次调用的编号：之前那次调用留下的定时器 / seeked 回调一律作废
     if (!el.dataset.bound) {
       el.dataset.bound = '1';
       el.onended = () => { if (audioEl === el) { audioEl = null; window.dispatchEvent(new Event('ky-audio-end')); } };
-      el.ontimeupdate = () => { if (audioEl === el) window.dispatchEvent(new CustomEvent('ky-audio-time', { detail: { key: key, t: el.currentTime } })); };
+      el.ontimeupdate = () => { if (audioEl === el) window.dispatchEvent(new CustomEvent('ky-audio-time', { detail: { key: el.dataset.key, t: el.currentTime } })); };
+      el.onplaying = () => { if (audioEl === el) { clearTimeout(audioSlowTimer); window.dispatchEvent(new CustomEvent('ky-audio-start', { detail: { key: el.dataset.key, t: el.currentTime } })); } };
     }
-    const seek = () => { try { el.currentTime = opts.from; } catch (e) { /* ignore */ } };
+    const seek = () => { if (my === audioSeq && audioEl === el) { try { el.currentTime = opts.from; } catch (e) { /* ignore */ } } };
     if (opts.from != null) { if (el.readyState >= 1) seek(); else el.addEventListener('loadedmetadata', seek, { once: true }); }
+    if (el.readyState < 3) { audioSlowTimer = setTimeout(() => { if (my === audioSeq && audioEl === el) toast('课本音频加载中，网络慢请稍候…', 'info'); }, 1500); }
     if (opts.to != null) {
       // 只播到第 to 秒：timeupdate 每秒只有约 4 次，用短定时器补精度；等跳转完成再开始判断
       const tick = () => {
-        if (audioEl !== el) return;
+        if (my !== audioSeq || audioEl !== el) return;
         if (el.seeking) { audioSegTimer = setTimeout(tick, 60); return; }
         if (el.currentTime >= opts.to - 0.04) { el.pause(); audioEl = null; window.dispatchEvent(new Event('ky-audio-end')); return; }
         audioSegTimer = setTimeout(tick, 60);
       };
       if (el.seeking) el.addEventListener('seeked', tick, { once: true }); else audioSegTimer = setTimeout(tick, 80);
     }
-    const p = el.play(); if (p && p.catch) p.catch(() => { if (audioEl === el) audioEl = null; audioError(src); });
+    const p = el.play(); if (p && p.catch) p.catch(() => { if (my === audioSeq && audioEl === el) { audioEl = null; audioError(src); } });
     return 'playing';
   }
   const audioTime = () => audioEl ? audioEl.currentTime : null;
@@ -27120,7 +27140,7 @@ window.KY = (function () {
     speechSupported, recognize, REC_ERR, speak, stopSpeak, pickVoice,
     tokenize, splitSentences, alignWords, scoreReading, phonemeAdvice, verdict, drawBars, drawLine, setupCanvas, FONT,
     encodeReport, decodeReport, download,
-    audioSave, audioGet, audioDel, audioAll, audioPlay, audioPlaySrc, audioStop, audioTime, fmtSize };
+    audioSave, audioGet, audioDel, audioAll, audioPlay, audioPlaySrc, audioWarm, audioStop, audioTime, fmtSize };
 })();
 
 </script>
@@ -27676,7 +27696,7 @@ window.KY = (function () {
     root.querySelector('#read-back').addEventListener('click', () => { stopRead(); readState = null; sub = 'home'; renderStudent(); });
     root.querySelector('#read-model').addEventListener('click', e => speakModel(p.text, e.currentTarget));
     const tbb = root.querySelector('#read-tb-audio');
-    if (tbb) tbb.addEventListener('click', () => { stopModel(); K.stopSpeak(); const res = K.audioPlaySrc('read:' + u.id, tbb.dataset.src); tbb.classList.toggle('speaking', res === 'playing'); });
+    if (tbb) { tbb.addEventListener('click', () => { stopModel(); K.stopSpeak(); const res = K.audioPlaySrc('read:' + u.id, tbb.dataset.src); tbb.classList.toggle('speaking', res === 'playing'); }); K.audioWarm(tbb.dataset.src); }   // 进页面就预读课文音轨，点第一句不用等网络
     root.querySelector('#read-passage').addEventListener('click', e => { const el = e.target.closest('.sent'); if (el) playSentence(+el.dataset.i); });
     const rm = root.querySelector('#read-material');
     if (rm) rm.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; stopRead(); readState.material = b.dataset.m; readState.result = null; readState.transcript = ''; renderStudent(); });
@@ -27852,7 +27872,7 @@ window.KY = (function () {
 
   /* ================= 单词专块：词表点读 / 语音测试 / 听写 ================= */
   let ws = null;                                   // { unit, kind:'words'|'phrases', tab:'list'|'say'|'dict', topic, q, dictMode:'e2z'|'z2e', count, rand, test, speaking }
-  let wordSeq = null, wordEnd = null;              // 顺序播放控制器 / 原音片段播完回调
+  let wordSeq = null, wordEnd = null, wordAbort = null;   // 顺序播放控制器 / 原音片段播完回调 / 片段被打断时的收尾回调
   const wlist = (u, kind) => (D.WORDS[u] && D.WORDS[u][kind]) || [];
   /* 词条文本：短语去掉括号里的补充说明 */
   const wtext = (it, kind) => kind === 'words' ? it.w : it.en.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -27862,29 +27882,35 @@ window.KY = (function () {
   const markWord = i => { if (ws) ws.speaking = i; $$('#view-student .word-chip').forEach(el => el.classList.toggle('speaking', i != null && +el.dataset.wi === i)); };
   function stopWords() {
     if (wordSeq) wordSeq.stop = true; wordSeq = null; wordEnd = null;
+    if (wordAbort) { const f = wordAbort; wordAbort = null; f(); }
     K.audioStop(); K.stopSpeak();
     if (rec) { rec.stop(); rec = null; }
     if (ws && ws.test) ws.test.rec = false;
     markWord(null);
   }
-  /* 播放一个词条：有教材原音和逐条时间点 → 原音片段（播完 resolve）；没有 → 合成读音 */
+  /* 播放一个词条：有教材原音和逐条时间点 → 原音片段（播完 resolve(true)；音频一直加载不出来 resolve(false)）；没有 → 合成读音。
+     兜底计时从“真正出声”（ky-audio-start）才开始：音轨首次加载可能要十几秒，以前从点下去就计时，前面几个词没读进来就被判播完跳过了 */
   function playWord(u, kind, i) {
     const it = wlist(u, kind)[i], a = D.vocabAudio(u, kind), cues = a && D.vocabCues(u, kind);
     if (!it) return Promise.resolve(false);
     K.stopSpeak();
     if (a && cues && cues[i]) {
       return new Promise(res => {
-        const c = cues[i]; let done = false;
-        const fin = () => { if (done) return; done = true; if (wordEnd === fin) wordEnd = null; res(true); };
-        wordEnd = fin;
-        setTimeout(fin, (c.e - c.s) * 1000 + 2500);     // 兜底：被别的播放打断、收不到结束事件时也要结束
-        K.audioPlaySrc('w:' + u + ':' + kind, a.src, { from: c.s, to: c.e });
+        const c = cues[i], key = 'w:' + u + ':' + kind; let done = false, guard = null, cap = null;
+        const onEnd = () => fin(true), abort = () => fin(false);          // 播到止点 = 正常结束；被别的播放打断 / 加载不出来 = 放弃
+        const fin = ok => { if (done) return; done = true; clearTimeout(guard); clearTimeout(cap); if (wordEnd === onEnd) wordEnd = null; if (wordAbort === abort) wordAbort = null; window.removeEventListener('ky-audio-start', onStart); res(ok); };
+        const onStart = e => { if (e.detail.key !== key) return; window.removeEventListener('ky-audio-start', onStart); clearTimeout(cap); guard = setTimeout(() => fin(true), (c.e - e.detail.t) * 1000 + 2500); };     // 兜底：出声后收不到结束事件时也要结束
+        wordEnd = onEnd;
+        wordAbort = abort;
+        window.addEventListener('ky-audio-start', onStart);
+        cap = setTimeout(() => fin(false), 20000);     // 20 秒还没出声 = 网络加载不出来，不再干等
+        K.audioPlaySrc(key, a.src, { from: c.s, to: c.e });
       });
     }
     K.audioStop();
     return K.speak(wtext(it, kind), { rate: 0.9 });
   }
-  const seqBtn = on => $$('#word-seq').forEach(b => { b.classList.toggle('speaking', on); b.innerHTML = on ? icon('stop') + '停止播放' : icon('play') + b.dataset.lab; });
+  const seqBtn = (on, loading) => $$('#word-seq').forEach(b => { b.classList.toggle('speaking', on); b.innerHTML = on ? icon('stop') + (loading ? '音频加载中…' : '停止播放') : icon('play') + b.dataset.lab; });
   /* 顺序播放：逐条播放并高亮，播放中再点一次停止 */
   async function playSeq(order) {
     if (wordSeq) { stopWords(); seqBtn(false); return; }
@@ -27893,9 +27919,16 @@ window.KY = (function () {
       if (st.stop) return;
       markWord(i);
       const el = $('#view-student .word-chip[data-wi="' + i + '"]'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      await playWord(ws.unit, ws.kind, i);
+      const slow = setTimeout(() => { if (wordSeq === st) seqBtn(true, true); }, 700);      // 0.7 秒还没出声就提示在加载
+      const started = () => { clearTimeout(slow); window.removeEventListener('ky-audio-start', started); if (wordSeq === st) seqBtn(true); };
+      window.addEventListener('ky-audio-start', started);
+      const ok = await playWord(ws.unit, ws.kind, i);
+      started();
       if (st.stop) return;
+      seqBtn(true);
+      if (!ok) { K.toast('课本音频加载不出来（网络慢），已停止顺序播放，稍后再试', 'warn', 3000); break; }
       await wait(900);
+      if (st.stop) return;
     }
     seqBtn(false); stopWords();
   }
@@ -27962,6 +27995,7 @@ window.KY = (function () {
     if (!ws) ws = { unit: cur.unit, kind: 'words', tab: 'list', topic: '', q: '', dictMode: 'e2z', count: 10, rand: true, test: null, speaking: null };
     const u = ws.unit, kind = ws.kind, all = wlist(u, kind), unit = unitById(u);
     const audio = D.vocabAudio(u, kind), cues = audio && D.vocabCues(u, kind);
+    if (audio && ws.tab === 'list') K.audioWarm(audio.src);     // 词表页预先读音轨：顺序播放 / 点第一个词不用等网络（听写等不放音的页不白耗流量）
     const topics = [...new Set(all.map(it => it.topic).filter(Boolean))];
     const ql = ws.q.trim().toLowerCase();
     const shown = all.map((it, i) => i).filter(i => (!ws.topic || all[i].topic === ws.topic) && (!ql || wtext(all[i], kind).toLowerCase().includes(ql) || all[i].zh.includes(ws.q.trim())));
